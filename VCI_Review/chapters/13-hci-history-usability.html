@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章 交互技术史与可用性评估 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details open><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a><a class="lv3" href="#hci-three-stages">13.1 交互技术、三段式与本讲范围</a><a class="lv3" href="#hci-ubicomp">13.2 普适计算</a><a class="lv3" href="#sec-2">13.3 移动设备四十年：把输入输出压缩进越来越小的机身</a><a class="lv3" href="#hci-early-phone-pda">13.3.1 从&quot;能打电话的砖头&quot;到&quot;能上网的折叠机&quot;</a><a class="lv3" href="#hci-palm-design">13.3.2 Palm：把个人数字助理做小、做快</a><a class="lv3" href="#hci-graffiti">13.3.3 Graffiti：单笔画字母表</a><a class="lv3" href="#hci-blackberry">13.3.4 黑莓：把邮件变成随身业务</a><a class="lv3" href="#hci-tabletpc-ipad">13.3.5 平板的两条路线：Windows TabletPC 与 iPad</a><a class="lv3" href="#hci-iphone">13.3.6 iPhone：电容屏与多点触摸</a><a class="lv3" href="#hci-android">13.3.7 Android：开源路线的收益与代价</a><a class="lv3" href="#hci-apple-milestones">13.3.8 iPod 与乔布斯的五个里程碑</a><a class="lv3" href="#sec-3">13.4 支撑移动交互的两条基础设施</a><a class="lv3" href="#hci-cellular">13.4.1 从 1G 到 5G</a><a class="lv3" href="#hci-wifi-bluetooth">13.4.2 WiFi 与蓝牙</a><a class="lv3" href="#sec-4">13.5 文本输入：把键盘塞进没有键盘的设备</a><a class="lv3" href="#hci-text-entry-overview">13.5.1 文本输入为什么至今没有被解决</a><a class="lv3" href="#hci-cirrin">13.5.2 Cirrin：词级的单笔画键盘</a><a class="lv3" href="#hci-shapewriter">13.5.3 ShapeWriter / SHARK：用形状代替逐键点击</a><a class="lv3" href="#hci-edgewrite">13.5.4 EdgeWrite：为手部障碍者设计的高精度输入</a><a class="lv3" href="#hci-wearables">13.5.5 手表与可穿戴设备上的文本输入</a><a class="lv3" href="#hci-auto-trilogy">13.5.6 &quot;Auto&quot; 三部曲</a><a class="lv3" href="#hci-auto-practice">13.5.7 从桌面到手机：自动化的两种形态</a><a class="lv3" href="#hci-ai-partner">13.5.8 AI for HCI：从工具到伙伴</a><a class="lv3" href="#sec-5">13.6 可用性评估：怎么判断一个交互技术好不好</a><a class="lv3" href="#hci-usability-eval">13.6.1 评估什么、用什么方法</a><a class="lv3" href="#hci-think-aloud">13.6.2 放声思考</a><a class="lv3" href="#hci-sus">13.6.3 系统可用性量表 SUS</a><a class="lv3" href="#hci-ab-test">13.6.4 正式 A/B 测试</a><a class="lv3" href="#hci-expert-eval">13.6.5 专家评估：启发式评估与认知性遍历</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 13 章 交互技术史与可用性评估</h1>
+<p>第 12 章把一个交互技术拆开看：用什么设备、怎么把它的性能量化。本章把时间轴拉长到四十多年，看这些技术是怎么一代代被替换掉的。整条线索可以用一句话概括：<strong>交互技术不是在&quot;变先进&quot;，而是在&quot;变便宜、变不需要学习&quot;</strong>——一个新技术只有先以低门槛的形态进入大规模日常使用，才有机会在真实使用中被反复打磨出真正需要的功能，最终把成本降到人人可用。移动设备史、文本输入史都是这条规律的例证，而可用性评估则是判断&quot;这次替换到底值不值&quot;的手段。</p>
+<h2 id="hci-three-stages">13.1 交互技术、三段式与本讲范围<a class="anchor" href="#hci-three-stages" aria-label="链接">#</a></h2>
+<p>**交互技术（interaction technique）**的定义来自 Foley 与 van Dam（1990）：在人机对话中，用某个物理输入/输出设备去完成某一类通用任务的一种方式（a way of using a physical input/output device to perform a generic task in a human-computer dialogue）。这个定义有三个不能省的限定词：物理设备、通用任务、人机对话。同一个通用任务（比如&quot;选中一个对象&quot;）用鼠标点、用手指点、用眼睛注视，是三种不同的交互技术，它们各自有各自的成本、精度和失败模式。</p>
+<p><strong>人机交互（Human-Computer Interaction, HCI）作为一门学科</strong>，ACM SIGCHI 在 1992 年给出的定义是：&quot;关于设计、评价和实现供人们使用的交互式计算机系统，并研究围绕这些方面的主要现象的科学。&quot;SIGCHI（Special Interest Group on Computer-Human Interaction）是 ACM 自 1982 年起设立的专业组。定义里的三个动词——设计、评价、实现——对应本课程的三块内容：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>要回答的问题</th>
+<th>课程里的对应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>感知与认知（Perception/Cognition）</td>
+<td>人的感知与认知能力如何限定设计空间</td>
+<td>用来把设计问题说清楚（articulate design issues）</td>
+</tr>
+<tr>
+<td>交互设计（Interaction Design）</td>
+<td>用什么设备、什么动作、什么反馈完成任务</td>
+<td>第 12 章的指点设备；本章的移动设备与文本输入</td>
+</tr>
+<tr>
+<td>交互评价（Interaction Evaluation）</td>
+<td>凭什么说新设计比旧设计好</td>
+<td>第 12 章的 Fitts 定律；本章 13.6 节</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 12 章讲指点设备时就是按这三块走的：先用感知/认知说明目标为什么要够大、够近，再用 Fitts 定律做评价。</p>
+<p>**三个阶段（Three Stages）**是本课程对交互技术史的分期：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入输出形态</th>
+<th>该阶段下的交互技术</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令行文字交互（Command-Line-based Textural Interaction）</td>
+<td>键盘敲命令，字符终端回显</td>
+<td>步进键（Step Keys）指点</td>
+</tr>
+<tr>
+<td>图形界面视觉交互（GUI-based Visual Interaction）</td>
+<td>鼠标/触摸屏 + 图形界面</td>
+<td>移动设备及其交互技术；计算机与手持设备上的文本输入；鼠标、触摸屏等指点设备</td>
+</tr>
+<tr>
+<td>基于传感的自然交互（Sensor-based Natural Interaction）</td>
+<td>摄像头、陀螺仪、眼动仪、力反馈设备</td>
+<td>触觉、眼动；3D 中的交互；XR（AR/VR/MR/ER）；远程传感器与眼动仪指点</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两个阶段被归为<strong>历史上的交互技术</strong>（Historical Interaction Techniques），第三阶段被标为<strong>从过去到未来</strong>（Past to Future）——它还没有定型。课件把第三阶段的内容（触觉、眼动、3D 交互、XR）安排在本讲之后的讲次，本讲只覆盖前两个阶段里的两块内容：<strong>移动设备及其交互技术</strong>、<strong>计算机与手持设备上的文本输入</strong>，再加上<strong>交互技术的评估方法</strong>。</p>
+<figure><img src="../assets/images/ch13-three-stages.png" alt="三个阶段的归属：命令行文字交互与图形界面视觉交互属于&quot;历史上的交互技术&quot;，基于传感的自然交互属于&quot;从过去到未来&quot;，右侧括号标出各阶段下的具体交互技术。课件 26-History of Interaction Tech.pdf p.3" loading="lazy"><figcaption>三个阶段的归属：命令行文字交互与图形界面视觉交互属于&quot;历史上的交互技术&quot;，基于传感的自然交互属于&quot;从过去到未来&quot;，右侧括号标出各阶段下的具体交互技术。<span class="src">课件 26-History of Interaction Tech.pdf p.3</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把 HCI 的前沿概括为&quot;更加自然的人机交互&quot;，并明确本讲只讲前面两个阶段，第三阶段（触觉、眼动、3D 交互、AR/VR）留到下一次课。同时提醒：交互技术更新极快，2022 年课堂上展示的实物就已经和今天不一样，所以课程把重点放在手机、平板、笔记本这三类设备上，而不是具体某个型号。（2026-12-14 讲稿 00:44:47–00:49:24）</p>
+</div>
+<h2 id="hci-ubicomp">13.2 普适计算<a class="anchor" href="#hci-ubicomp" aria-label="链接">#</a></h2>
+<p>**普适计算（Ubiquitous Computing，简称 ubicomp）**这个术语由施乐帕洛阿尔托研究中心（Xerox PARC）的 Mark Weiser 在 1988 年提出。两篇奠基文献是：</p>
+<ul>
+<li>Mark Weiser, &quot;The Computer for the 21st Century&quot;, <em>Scientific American</em>, pp. 94–104, 1991 年 9 月；</li>
+<li>Mark Weiser, &quot;Some Computer Science Issues in Ubiquitous Computing&quot;, <em>CACM</em>, 1993 年 7 月, 36(7), pp. 74–83。</li>
+</ul>
+<p>Weiser 1999 年因癌症去世，年仅 46 岁。</p>
+<p>他在 1993 年那篇论文第 76 页写下这段话：&quot;I called these three sizes of computers boards, pads, and tabs, and adopted the slogan that, for each person in an office, there should be hundreds of tabs, tens of pads, and one or two boards.&quot;——把计算机按尺寸分成三类：<strong>board</strong>（板，房间尺度的显示墙）、<strong>pad</strong>（本，手持尺度的平板）、<strong>tab</strong>（签，口袋尺度的便携设备），并提出口号：办公室里每个人应该拥有<strong>几百个 tab、几十个 pad、一两个 board</strong>。</p>
+<p>这句话的要点不在数量，而在<strong>尺度分级</strong>：不是造一台&quot;什么都能干的超级计算机&quot;，而是造很多台各自只干一件事、尺寸刚好匹配使用场景的小设备。它带来的交互后果是根本性的——</p>
+<ul>
+<li>计算单元从&quot;一台机器&quot;变成&quot;环境里散落的一批设备&quot;，人不再需要&quot;坐到电脑前&quot;才开始计算；</li>
+<li>交互从&quot;一个通用界面应付所有任务&quot;变成&quot;每个设备有自己的极简界面&quot;，这直接决定了后面 Palm、黑莓、iPhone 的设计取向；</li>
+<li>设备之间必须能互相发现、交换数据，这正是后来 WiFi、蓝牙、蜂窝网络这些通信技术要解决的问题。</li>
+</ul>
+<p>Weiser 的这个设想在 2010 年之后基本实现：手机、平板、手表、耳机、车载屏各自承担一个场景，彼此通过无线网络协同。今天所说的物联网（IoT）是同一思路的延伸。</p>
+<figure><img src="../assets/images/ch13-ubicomp.png" alt="《Scientific American》1991 年那篇文章的插图：tabs、pads、boards 三种尺度的设备散布在办公场景中，每种设备对应不同的使用距离与任务。课件 26-History of Interaction Tech.pdf p.6" loading="lazy"><figcaption>《Scientific American》1991 年那篇文章的插图：tabs、pads、boards 三种尺度的设备散布在办公场景中，每种设备对应不同的使用距离与任务。<span class="src">课件 26-History of Interaction Tech.pdf p.6</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师解释普适计算的核心是&quot;把计算单元融入生活&quot;：平板、pad、各种小型手写设备都作为独立的计算单元存在，未来计算机应该像电灯、像纸一样普遍，多到不需要刻意去想它。他同时指出这与物联网是同一个方向。（2026-12-14 讲稿 00:49:24–00:50:45）</p>
+</div>
+<h2 id="sec-2">13.3 移动设备四十年：把输入输出压缩进越来越小的机身<a class="anchor" href="#sec-2" aria-label="链接">#</a></h2>
+<p>移动设备史可以从&quot;机身越做越小、交互越来越接近手指本身&quot;这条线索读。课件的时间线图把五个节点用红圈标了出来，它们正是本节要讲的五个转折：<strong>IBM Simon（1994）→ Palm Pilot（1996）→ RIM Blackberry（1999）→ Apple iPhone（2007）→ Android（2008）</strong>。先看全貌：</p>
+<figure><img src="../assets/images/ch13-timeline.png" alt="1965–2010 年的设备时间线，红圈标出本节重点的五个转折点：IBM Simon（1994）、Palm Pilot（1996）、RIM Blackberry（1999）、Apple iPhone（2007）、Android for Phones（2008）。课件 26-History of Interaction Tech.pdf p.23" loading="lazy"><figcaption>1965–2010 年的设备时间线，红圈标出本节重点的五个转折点：IBM Simon（1994）、Palm Pilot（1996）、RIM Blackberry（1999）、Apple iPhone（2007）、Android for Phones（2008）。<span class="src">课件 26-History of Interaction Tech.pdf p.23</span></figcaption></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>年份</th>
+<th>设备</th>
+<th>关键交互创新</th>
+<th>它解决了什么交互问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1994</td>
+<td>IBM Simon</td>
+<td>去掉物理按键，改用单色电阻触摸屏</td>
+<td>手机第一次有了&quot;可操作的图形界面&quot;</td>
+</tr>
+<tr>
+<td>1996</td>
+<td>Nokia 9110 Communicator</td>
+<td>折叠机身 + 全尺寸物理键盘</td>
+<td>补上&quot;在手机上写长文本&quot;的短板</td>
+</tr>
+<tr>
+<td>1996</td>
+<td>Palm Pilot</td>
+<td>手写区 + 四个硬件按键 + 按使用频率裁剪界面</td>
+<td>让 PDA 小到能装进口袋，同时足够快</td>
+</tr>
+<tr>
+<td>1999</td>
+<td>RIM Blackberry</td>
+<td>双拇指全键盘 + 侧置滚轮 + 专有数据网络</td>
+<td>把邮件变成随身、即时、可靠的业务</td>
+</tr>
+<tr>
+<td>2001–2002</td>
+<td>Windows TabletPC</td>
+<td>笔输入 + 手写识别</td>
+<td>试图用笔取代键鼠（未成功）</td>
+</tr>
+<tr>
+<td>2001</td>
+<td>iPod</td>
+<td>点击轮（click wheel）</td>
+<td>用一个旋钮完成上千首歌的导航</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>iPhone</td>
+<td>电容屏 + 多点触摸 + 只留一个按键</td>
+<td>用手指直接取代键盘和手写笔</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>Android 首款手机</td>
+<td>开源 + 三个虚拟按键</td>
+<td>把智能手机变成开放的平台</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>iPad</td>
+<td>沿用手机交互，不模仿 PC 界面</td>
+<td>平板应当是&quot;大号手机&quot;而不是&quot;无键盘 PC&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hci-early-phone-pda">13.3.1 从"能打电话的砖头"到"能上网的折叠机"<a class="anchor" href="#hci-early-phone-pda" aria-label="链接">#</a></h3>
+<p>第一代移动电话（俗称&quot;大哥大&quot;）只负责通话，<strong>不具备交互功能</strong>：没有屏幕菜单、没有可编辑的联系人、没有任何需要用户&quot;操作&quot;的界面。交互能力是在 PDA（Personal Digital Assistant，个人数字助理）这条线上长出来的。</p>
+<p><strong>IBM Simon</strong> 是第一款智能手机，由 BellSouth 于 1994 年发售，售价 899 美元。它的关键决定是<strong>抛弃物理按键</strong>，整台机器只有一个单色电阻触摸屏，所有操作都点在屏幕上。这是一次很激进的取舍：它换来了一块可以显示任意界面的屏幕，代价是输入精度完全依赖触摸屏，而当时电阻屏的灵敏度远不如今天。</p>
+<p><strong>Nokia 9110 Communicator</strong>（1996）走的是另一条路——<strong>折叠机身</strong>。合上是普通手机，翻开后是一块屏幕加一个全尺寸物理键盘。它解决的是 Simon 没能解决的问题：在手机上写长文本。当时没有可靠的手写识别，也没有好用的屏幕键盘，物理键盘是唯一可靠的办法，代价是机身厚、打开才能用。</p>
+<p>这一时期的 PDA 典型功能只有两项：<strong>地址簿（address book）<strong>和</strong>日程表（calendar）</strong>。限制来自硬件：处理器不成熟、移动网络卡顿，机器整体&quot;很慢&quot;（slow），而且价格比台式机还贵。</p>
+<figure><img src="../assets/images/ch13-ibm-simon.png" alt="IBM Simon：整机只有一个单色电阻触摸屏，没有物理按键，所有操作都点在屏幕上。课件 26-History of Interaction Tech.pdf p.7" loading="lazy"><figcaption>IBM Simon：整机只有一个单色电阻触摸屏，没有物理按键，所有操作都点在屏幕上。<span class="src">课件 26-History of Interaction Tech.pdf p.7</span></figcaption></figure>
+<figure><img src="../assets/images/ch13-nokia-9110.png" alt="Nokia 9110 Communicator 翻开后的状态：上半是屏幕，下半是全尺寸物理键盘，用来补上&quot;手机写长文本&quot;的短板。课件 26-History of Interaction Tech.pdf p.7" loading="lazy"><figcaption>Nokia 9110 Communicator 翻开后的状态：上半是屏幕，下半是全尺寸物理键盘，用来补上&quot;手机写长文本&quot;的短板。<span class="src">课件 26-History of Interaction Tech.pdf p.7</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把这段总结为&quot;交互能力的第一次移植&quot;：大哥大根本不具备交互功能，IBM Simon 是第一款智能手机，它抛弃物理按键、用单色电阻触摸屏承载全部操作；诺基亚 9110 则用折叠式补上全键盘。并指出这一代设备的共同困境是处理器不成熟、移动网络卡顿、价格比台式机还贵（Simon 售价八九百美元）。（2026-12-14 讲稿 00:50:45–00:54:02）</p>
+</div>
+<h3 id="hci-palm-design">13.3.2 Palm：把个人数字助理做小、做快<a class="anchor" href="#hci-palm-design" aria-label="链接">#</a></h3>
+<p><strong>Palm</strong> 由 Jeff Hawkins 创立，他此前做过 GridPad（一种笔输入的平板）。Palm 的公司史是一条并购链：US Robotics（1995）→ 3Com（1997）→ Handspring（1998）→ Palm（2000）→ HP（2010）。第一款产品 1996 年发布，原名 <strong>Pilot</strong>，后因诉讼改名。</p>
+<p>Palm 在交互史上留下三样东西：</p>
+<p><strong>第一，用 HyperCard 做原型并开放给用户测试。</strong> HyperCard 是超文本（hypertext）的早期实现，也是万维网（WWW）的前身：它把内容组织成<strong>视图（view）</strong>，视图里放<strong>按钮（button）</strong>，按钮上挂<strong>超链接（hyperlink）</strong>，点按钮就发生<strong>视图跳转</strong>。Palm 用 HyperCard 搭出原型，再把原型交给真实用户做测试——这在 1996 年是相当超前的做法（当时万维网还没普及）。HyperCard 后来从一个简单的脚本语言一路扩展，演化出了万维网协议那一套机制。</p>
+<p><strong>第二，按使用频率裁剪界面。</strong> Palm 的设计原则记录在 Eric Bergman 与 Rob Haitani 的对话录《Designing the Palm Pilot: A conversation with Rob Haitani》（收于 <em>Information Appliances and Beyond</em>, Eric Bergman 编, 2000, 第 4 章）里，核心是：<strong>在小屏幕上要能快速到达关键功能</strong>，推论是&quot;只有少数几个命令会被高频使用&quot;。落到具体设计上就是——</p>
+<ul>
+<li><strong>把低频命令从主屏幕上拿掉，哪怕因此破坏对称性。</strong> 最典型的例子是&quot;新建&quot;和&quot;删除&quot;：新建是高频操作，直接放在主界面；删除是低频操作，藏在若干级页面之后。这<strong>违反了界面一致性（consistency）原则</strong>，但换来了更短的路径。</li>
+<li><strong>点一下就开始输入。</strong> 日程表（schedule）和待办（to-do）两项功能是&quot;点一下、然后直接打字&quot;，省掉中间的选择菜单。</li>
+<li><strong>整机只有四个硬件按键</strong>，对应四个最高频的应用：电话地址簿、打电话、日历、待办清单。这四个按键后来被 Windows 手机和安卓沿用。</li>
+</ul>
+<p><strong>第三，用 Graffiti 做数据输入</strong>（见 13.3.3）。</p>
+<p><strong>Palm Watch</strong>（Fossil 代工）2002 年发布、2003–2005 年出货，是把 Palm 平台搬到手腕上的第一次尝试，比 Apple Watch 早了十几年。规格是 160×160 的背光屏幕、<strong>触控笔藏在表带里</strong>、8 MB 内存、可充电电池、标准的 Palm 平台功能，售价 250 美元。它失败了，原因是三个硬伤：<strong>重、续航短、触控笔太小</strong>——在手表这么小的屏幕上用手写笔输入，手指和笔都比屏幕上的字符大，物理上就不成立。这个失败很有教育意义：一个交互技术能不能落地，不只取决于它&quot;能不能实现&quot;，还取决于它的模态是否匹配设备的物理尺度。</p>
+<figure><img src="../assets/images/ch13-palm-pilot.png" alt="Palm Pilot 正面：下半部分是手写区，上方四个硬件按键分别对应电话地址簿、打电话、日历、待办清单这四个最高频应用。课件 26-History of Interaction Tech.pdf p.10" loading="lazy"><figcaption>Palm Pilot 正面：下半部分是手写区，上方四个硬件按键分别对应电话地址簿、打电话、日历、待办清单这四个最高频应用。<span class="src">课件 26-History of Interaction Tech.pdf p.10</span></figcaption></figure>
+<figure><img src="../assets/images/ch13-palm-watch.png" alt="Palm Watch 的使用场景：触控笔要从表带里抽出来，在手表大小的屏幕上写字——笔尖与目标字符的尺度差是它失败的根本原因。课件 26-History of Interaction Tech.pdf p.11" loading="lazy"><figcaption>Palm Watch 的使用场景：触控笔要从表带里抽出来，在手表大小的屏幕上写字——笔尖与目标字符的尺度差是它失败的根本原因。<span class="src">课件 26-History of Interaction Tech.pdf p.11</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师用二八定律解释 Palm 的取舍：80% 的时间只用 20% 的功能，所以界面要围绕高频操作重构。典型例子是&quot;新建&quot;和&quot;删除&quot;不对称——新建放在主界面，删除藏在若干级页面之后，这是<strong>为了减少点击次数而主动牺牲一致性</strong>。日程表和待办都是&quot;点一下就输入&quot;，整机只有四个按键（电话地址簿、打电话、日历、待办），这套按键布局后来被 Windows 手机和安卓继承。（2026-12-14 讲稿 01:19:20–01:22:38）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;界面必须保持一致&quot;是常见的直觉性原则，Palm 恰恰违反了它。正确理解是：一致性本身不是目标，<strong>缩短高频路径</strong>才是目标；当两者冲突时，按使用频率加权决定保留哪一个。</p>
+</div>
+<h3 id="hci-graffiti">13.3.3 Graffiti：单笔画字母表<a class="anchor" href="#hci-graffiti" aria-label="链接">#</a></h3>
+<p>在电阻屏上，用笔逐个字符地写字母有两个问题：<strong>速度慢</strong>和<strong>识别率低</strong>（电阻屏远不如电容屏灵敏，笔画容易丢）。Graffiti 的思路是<strong>不去识别自然手写，而是定义一套专用字母表</strong>，让识别问题退化成模板匹配。</p>
+<p>Graffiti 的设计要点：</p>
+<ul>
+<li><strong>来源</strong>：Jeff Hawkins 见过施乐的 QuickWriting，在此基础上重新设计，目标只有一个——<strong>更好学</strong>（designed to be easier to learn）。</li>
+<li><strong>单笔画（unistroke）</strong>：除字母 &quot;X&quot; 需要两笔外，所有字符都<strong>一笔完成</strong>。一笔意味着没有笔画的先后顺序歧义，识别算法只需匹配形状。</li>
+<li><strong>分区</strong>：字母表分左右两个区域。数字画在右区，一些字母画在左区，而这两区里的笔画形状是<strong>重叠</strong>的（数字 &quot;0&quot; 和字母 &quot;O&quot; 几乎一样）。靠位置而不是形状来区分它们，这是把二维屏幕位置信息当作输入通道使用。</li>
+<li><strong>仍然需要练习</strong>：虽然比自然手写好学，但熟练使用仍要训练——这是所有专用字母表方案的共同代价。</li>
+</ul>
+<figure><img src="../assets/images/ch13-graffiti-alphabet.png" alt="Graffiti 字母表：四个分区分别给出字母、数字、符号与方向键的笔画，红色数字标出每种字符对应的笔画顺序；除 X 需两笔外其余均为一笔。课件 26-History of Interaction Tech.pdf p.9" loading="lazy"><figcaption>Graffiti 字母表：四个分区分别给出字母、数字、符号与方向键的笔画，红色数字标出每种字符对应的笔画顺序；除 X 需两笔外其余均为一笔。<span class="src">课件 26-History of Interaction Tech.pdf p.9</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>Graffiti <strong>不是手写识别</strong>，而是一套人为规定的单笔画字母表。它之所以能提高准确率，正是因为它放弃了&quot;识别任意手写&quot;这个目标。把它理解成&quot;更准的手写识别&quot;是错的。</p>
+</div>
+<h3 id="hci-blackberry">13.3.4 黑莓：把邮件变成随身业务<a class="anchor" href="#hci-blackberry" aria-label="链接">#</a></h3>
+<p><strong>RIM（Research in Motion）</strong> 的黑莓从 1999 年起步，第一款机型是 Blackberry 850，定位是<strong>电子邮件 + 寻呼机</strong>（email &amp; pager）。它成为商务标配，靠的是三个相互咬合的设计：</p>
+<p><strong>第一，专有数据网络。</strong> 早期黑莓走的是 RIM 自营的数据网络，后来才改用普通手机网络。这条专有网络带来两个别人拿不到的优势：<strong>安全性</strong>（邮件不经过公共网络）和<strong>即时推送</strong>（邮件到达即推送到设备，不需要用户主动去查）。对商务用户来说，&quot;邮件立刻到&quot;这个体验本身比任何界面创新都重要。</p>
+<p><strong>第二，双拇指键盘（two-thumb keyboard）。</strong> 键位被排成适合两个拇指同时按压的布局，拇指在键盘上移动的距离短，击键速度可以很高。这是把&quot;物理键盘&quot;这一交互技术做到极致的例子。</p>
+<p><strong>第三，滚轮（roller dial / scroll wheel）导航。</strong> 早期滚轮在机身正面，后来<strong>移到机身侧面</strong>，最终演化成二维导航（2D navigation）——先是一个方向滚动，再变成能上下左右移动的轨迹球。滚轮的意义是<strong>避免频繁滚屏</strong>：长邮件列表用滚轮一格格推，比用方向键按住不放快得多。</p>
+<p>黑莓的衰落同样有交互层面的原因，课件列了四条：全屏触摸屏的尝试很别扭（awkward attempts at full-screen touchscreen）；为了<strong>向后兼容旧应用</strong>而保留了过时的界面范式；第三方应用不足；API 迟迟做不好。这四条其实是同一个病因——<strong>用旧设备的约束去绑住新设备</strong>。当电容屏和多指手势成为主流时，黑莓必须同时维护&quot;为滚轮+键盘设计的旧应用&quot;和&quot;为触摸屏设计的新界面&quot;，两者在同一个系统里无法自洽。</p>
+<figure><img src="../assets/images/ch13-blackberry-wheel.png" alt="两代黑莓的导航部件：红圈标出机身的侧置滚轮与轨迹球——导航部件从正面移到侧面，再从一维滚动演化成二维导航。课件 26-History of Interaction Tech.pdf p.12" loading="lazy"><figcaption>两代黑莓的导航部件：红圈标出机身的侧置滚轮与轨迹球——导航部件从正面移到侧面，再从一维滚动演化成二维导航。<span class="src">课件 26-History of Interaction Tech.pdf p.12</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师强调黑莓的核心竞争力是&quot;专有数据网络带来的安全性与即时推送&quot;，并指出全键盘 + 右侧机械滚轮的组合是为了避免频繁滚屏。他同时给出一个判断：黑莓在全触摸屏时代的失败，根源是<strong>难以兼顾旧应用</strong>——尝试全触摸屏就必须放弃为键盘和滚轮设计的整套应用生态。（2026-12-14 讲稿 01:24:27–01:28:23）</p>
+</div>
+<h3 id="hci-tabletpc-ipad">13.3.5 平板的两条路线：Windows TabletPC 与 iPad<a class="anchor" href="#hci-tabletpc-ipad" aria-label="链接">#</a></h3>
+<p>平板这条线上有两次尝试，结论完全相反。</p>
+<p><strong>Windows TabletPC</strong>：2001 年发布规范（基于 Windows XP），2002 年出现第一批设备，比尔·盖茨 2002 年公开预测它会大获成功。它的技术前提是<strong>笔输入 + 手写识别</strong>，课件承认手写识别&quot;已经好很多，但仍然不够准确&quot;（much better, but still not sufficiently accurate）。真正致命的是下面三条：</p>
+<ul>
+<li><strong>Windows 的界面没有为笔重新设计</strong>（Windows UI not changed for pen）。为鼠标设计的界面元素尺寸、命中区域、悬停（hover）反馈，在笔下全部失效——笔没有&quot;悬停&quot;这个状态，也无法精确点中小的控件。</li>
+<li><strong>精度低于鼠标</strong>（lower accuracy than mouse）。笔尖有遮挡、笔有倾斜角度，实际点击精度不如鼠标。</li>
+<li><strong>纠错界面很差</strong>（quite poor UIs for correction）。手写识别一定会出错，出错之后的修改流程（选词、重写、撤销）没有做顺，于是错误无法快速纠正，用户就干脆不用手写了。</li>
+</ul>
+<p><strong>iPad</strong>（2010）走的是完全相反的路。课件对它的描述是：与 TabletPC 非常不同（very different）；它是一台<strong>媒体机器</strong>（media machine）；<strong>几乎不提供文本输入手段</strong>（little text entry facilities）；交互方式<strong>与手机相同，而不是模仿 PC</strong>（interactions same as a phone, instead of mimicking a PC）；核心诉求是<strong>易用性</strong>。</p>
+<p>把两条路线并排看：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Windows TabletPC（2002）</th>
+<th>iPad（2010）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>出发点</td>
+<td>让 PC 也能用笔操作</td>
+<td>造一个介于手机和 PC 之间的新设备</td>
+</tr>
+<tr>
+<td>系统</td>
+<td>直接搭载 Windows XP</td>
+<td>沿用与 iPhone 相同的操作系统</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>笔 + 手写识别 + 可拆卸全键盘</td>
+<td>手指触摸，文本输入手段极少</td>
+</tr>
+<tr>
+<td>界面范式</td>
+<td>PC 界面（为鼠标设计）</td>
+<td>手机界面（为手指设计）</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>手写识别不准、纠错界面差，未成主流</td>
+<td>成为主流形态</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师给出的结论是：<strong>平板不能直接套用 PC 端的操作系统，必须有专属于自己的人机交互体系</strong>。Windows 平板的失败不是因为手写识别技术不行（它比 Palm Pilot 时代已经好得多），而是因为把为鼠标设计的 Windows XP 界面原封不动搬上电阻屏，笔用起来始终不如鼠标。苹果的判断则是&quot;Pad 端应该跟一个大手机比较类似&quot;，尽可能减少与 PC 的重合，甚至主动扔掉文字输入设备。市场最终证明注重易用性的平板设计才是主流。（2026-12-14 讲稿 01:27:54–01:30:32、01:38:53–01:40:22）</p>
+</div>
+<h3 id="hci-iphone">13.3.6 iPhone：电容屏与多点触摸<a class="anchor" href="#hci-iphone" aria-label="链接">#</a></h3>
+<p><strong>iPhone</strong> 2007 年起售。课件说它&quot;在很多方面反传统智慧&quot;（went against the conventional wisdom in many aspects），具体是四条：</p>
+<ul>
+<li><strong>不要黑莓式的键盘</strong>（no blackberry-style keyboard）；</li>
+<li><strong>电容屏，支持多点触摸</strong>（capacitive screen, multi-touch）；</li>
+<li><strong>不要手写笔</strong>（no stylus）；</li>
+<li><strong>整机只有一个按键</strong>（only one button），把重心放在&quot;容易用&quot;上。</li>
+</ul>
+<p>这四条里最有技术含量的是<strong>电容屏</strong>。电阻屏与电容屏的差别是本节最需要掌握的技术细节：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>电阻式触摸屏（Resistive）</th>
+<th>电容式触摸屏（Capacitive）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构</td>
+<td>两层绝缘材料中间夹一层导电层</td>
+<td>屏幕底部交错排布的电极网络</td>
+</tr>
+<tr>
+<td>检测原理</td>
+<td>手指或笔压下使两层接触，测量空气层电阻的变化</td>
+<td>电极网络在表面形成稳定电场，手指改变了局部电场分布</td>
+</tr>
+<tr>
+<td>触点数量</td>
+<td>只能单点</td>
+<td>可多点追踪</td>
+</tr>
+<tr>
+<td>灵敏度</td>
+<td>低，需要用力压</td>
+<td>高，轻触即可</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>低</td>
+<td>高</td>
+</tr>
+<tr>
+<td>代表设备</td>
+<td>IBM Simon、Palm Pilot、Windows TabletPC</td>
+<td>iPhone（2007 起）及之后的智能手机</td>
+</tr>
+</tbody>
+</table></div>
+<p>这条技术差别解释了 iPhone 为什么能淘汰黑莓和 Palm：<strong>多点触摸让&quot;双指缩放&quot;&quot;双指旋转&quot;成为可能</strong>，这是单点触摸屏做不到的交互；高灵敏度让手指可以直接操作，不再需要笔。交互技术史上，&quot;输入设备换了&quot;往往比&quot;界面换了&quot;影响更大——界面可以改版，输入设备换不了。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师强调 iPhone 最重要的区别是<strong>最早在手机上使用电容屏</strong>：它更贵，但支持多点接触、灵敏度高。电阻屏是两层绝缘材料中间夹一层导电层，测量空气层电阻的变化，只能单点；电容屏在底部交错排布电极网络形成稳定电场，手指改变空间电场，可以做多点追踪，硬件也更贵。iPhone 只保留中心 home 键，淘汰了黑莓的全键盘，也抛弃了当时通用的返回键、菜单键和手写笔。（2026-12-14 讲稿 01:30:32–01:34:16）</p>
+</div>
+<figure><img src="../assets/images/ch13-iphone.png" alt="第一代 iPhone：正面只有一个 home 键，整块电容屏承载全部操作，没有物理键盘也没有手写笔。课件 26-History of Interaction Tech.pdf p.15" loading="lazy"><figcaption>第一代 iPhone：正面只有一个 home 键，整块电容屏承载全部操作，没有物理键盘也没有手写笔。<span class="src">课件 26-History of Interaction Tech.pdf p.15</span></figcaption></figure>
+<h3 id="hci-android">13.3.7 Android：开源路线的收益与代价<a class="anchor" href="#hci-android" aria-label="链接">#</a></h3>
+<p><strong>Android</strong> 2007 年公布，2008 年出现第一款手机。谷歌把系统<strong>免费提供给手机厂商</strong>，并且<strong>开源</strong>，底层基于 <strong>Linux 与 Java</strong>。这条路线与苹果的封闭路线正好相反：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Apple</th>
+<th>Android</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商业模式</td>
+<td>卖商品：手机 + 操作系统 + iOS 软件全家桶</td>
+<td>抢占用户入口：系统免费，靠生态获益</td>
+</tr>
+<tr>
+<td>系统开放性</td>
+<td>封闭，自家软硬件一体化</td>
+<td>开源，厂商可自由定制</td>
+</tr>
+<tr>
+<td>适配负担</td>
+<td>只需适配自家几种机型</td>
+<td>需适配约 70 万种不同设备类型、几百种屏幕尺寸</td>
+</tr>
+<tr>
+<td>后果</td>
+<td>体验一致，但机型少、用户量受限</td>
+<td>覆盖极广，代价是底层环境千差万别</td>
+</tr>
+</tbody>
+</table></div>
+<p>Android 的适配负担来自一个交互层面的事实：<strong>屏幕尺寸有几百种</strong>。任何按绝对像素设计的界面都会在某些设备上错位，所以安卓从一开始就必须把界面做成可伸缩、可重排的。课件特别点出安卓的<strong>三个主要虚拟按键</strong>（3 main virtual buttons）——这是它与 iPhone&quot;单键&quot;路线的一个显式分歧：虚拟按键可以随应用改变含义，实体按键不能。</p>
+<p>市场数据印证了这两条路线的结果。课件 p.17 给出的全球智能手机销量份额图（2007 年第一季度到 2018 年第一季度）显示：Symbian（诺基亚系）从约 65% 一路降到接近 0；Android 从 0 升到约 85%；iOS 全程稳定在 10%–20%；Blackberry 在 2008–2009 年前后达到约 20% 的峰值后归零；Windows 始终很低。<strong>市场的主导权从&quot;卖硬件的厂商&quot;转移到了&quot;提供平台的厂商&quot;</strong>，而这一转移的起点正是电阻屏被电容屏淘汰。</p>
+<figure><img src="../assets/images/ch13-android-buttons.png" alt="Android 主界面：红箭头指向屏幕底部三个虚拟导航按键，虚拟按键的含义可随应用改变，这是安卓与 iPhone 单实体键路线的分歧点。课件 26-History of Interaction Tech.pdf p.16" loading="lazy"><figcaption>Android 主界面：红箭头指向屏幕底部三个虚拟导航按键，虚拟按键的含义可随应用改变，这是安卓与 iPhone 单实体键路线的分歧点。<span class="src">课件 26-History of Interaction Tech.pdf p.16</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师解释两条路线的动机差异：谷歌在乎的是<strong>用户入口</strong>，所以走开源生态、把系统免费给厂商；苹果在乎的是<strong>卖商品</strong>，所以做手机 + 操作系统 + iOS 软件全家桶的封闭闭环。安卓依托 Linux + Java 支撑起包括车载、自动驾驶在内的大量终端，代价是必须适应千差万别的底层环境。市场层面，最早的主流是诺基亚，电阻屏衰落、电容屏兴起之后，份额才从诺基亚迭代到安卓。（2026-12-14 讲稿 01:34:16–01:38:53）</p>
+</div>
+<h3 id="hci-apple-milestones">13.3.8 iPod 与乔布斯的五个里程碑<a class="anchor" href="#hci-apple-milestones" aria-label="链接">#</a></h3>
+<p><strong>iPod</strong>（2001）是&quot;用一个交互技术创新支撑一整类产品&quot;的范例。它被称赞的是设计与用户界面，核心是<strong>独特的旋钮交互（unique dial interaction technique）</strong>：一个环形滚轮（click wheel），配合&quot;上一首/下一首&quot;等按键，就能<strong>在几千首歌里快速定位</strong>。课件用 highly tuned speed ratio 形容这个滚轮——<strong>滚轮转速与列表滚动速度之间的加速比被反复调校过</strong>，使浏览上千首歌单时既不会慢到令人抓狂，也不会快到跳过头。它用 5 GB 硬盘实现了&quot;把 1000 首歌装进口袋&quot;（1,000 songs in your pocket）。</p>
+<p>iPod 更重要的一点是<strong>它不只是一个播放器，而是一整套服务设计</strong>：iTunes 负责内容获取、账号体系与同步，用户登录账号就能从云端拿到歌单。课件用 &quot;iTunes → entire service design&quot; 来强调——交互设计的对象不只是一台设备，而是&quot;设备 + 内容 + 账号 + 同步&quot;这一整条链路。</p>
+<p>课件用一张表把乔布斯的五个里程碑并排，恰好是本节所有交互创新的浓缩：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>年份</th>
+<th>关键交互创新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Macintosh</td>
+<td>1984</td>
+<td>首次将图形用户界面广泛应用到个人计算机之上</td>
+</tr>
+<tr>
+<td>iMac</td>
+<td>1998</td>
+<td>&quot;不是电脑的电脑&quot;：软糖、台灯、相框</td>
+</tr>
+<tr>
+<td>iPod</td>
+<td>2001</td>
+<td>环形滚轮操作</td>
+</tr>
+<tr>
+<td>iPhone</td>
+<td>2007</td>
+<td>多点触摸</td>
+</tr>
+<tr>
+<td>iPad</td>
+<td>2010</td>
+<td>多点触摸</td>
+</tr>
+</tbody>
+</table></div>
+<p>这条线索说明一件事：<strong>多点触摸不是一次性的功能，而是一整套贯穿手机与平板的交互范式</strong>——它在 iPhone 上验证成功后，直接被 iPad 沿用，而不是像 TabletPC 那样另起一套笔输入体系。</p>
+<figure><img src="../assets/images/ch13-jobs-milestones.png" alt="乔布斯的五个里程碑：每一列给出产品名、年份与该产品的关键交互创新，从 1984 年的图形用户界面到 2010 年的多点触摸。课件 26-History of Interaction Tech.pdf p.20" loading="lazy"><figcaption>乔布斯的五个里程碑：每一列给出产品名、年份与该产品的关键交互创新，从 1984 年的图形用户界面到 2010 年的多点触摸。<span class="src">课件 26-History of Interaction Tech.pdf p.20</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师总结乔布斯的取向是<strong>极简主义、易用性、人性化</strong>，并逐条讲了这五个里程碑：Macintosh 首次把图形用户界面广泛应用到个人计算机之上；iMac 用一体式设计颠覆传统 PC 形象；iPod + iTunes 简化了整个音乐流程；iPhone 用多点触摸去掉物理键盘、开启移动互联网时代；iPad 填补手机与电脑之间的空白、支持多点触控游戏。（2026-12-14 讲稿 01:42:45–01:44:42）</p>
+</div>
+<p>课件在移动设备部分还提到 iMac G4（2002），因为它的机械臂造型酷似皮克斯动画里的小台灯而被称为 <strong>iLamp</strong>。它设计优雅、早期销量破百万，但机械臂结构<strong>无法支撑更重的屏幕</strong>（更大的屏幕意味着更好的散热与更大的重量），因此后续没有继续迭代。这是一个&quot;硬件结构限制交互形态&quot;的反例：不是不想做更大屏幕，而是支撑机构先到了极限。</p>
+<figure><img src="../assets/images/ch13-ipod-wheel.png" alt="iPod 的环形滚轮：外圈是点击轮，配合上方按键完成上千首歌的导航，滚轮转速与列表滚动速度的加速比被反复调校。课件 26-History of Interaction Tech.pdf p.19" loading="lazy"><figcaption>iPod 的环形滚轮：外圈是点击轮，配合上方按键完成上千首歌的导航，滚轮转速与列表滚动速度的加速比被反复调校。<span class="src">课件 26-History of Interaction Tech.pdf p.19</span></figcaption></figure>
+<h2 id="sec-3">13.4 支撑移动交互的两条基础设施<a class="anchor" href="#sec-3" aria-label="链接">#</a></h2>
+<p>前面讲的设备创新全部依赖一个前提：<strong>设备能连上网络</strong>。这一节把这条基础设施补上。</p>
+<h3 id="hci-cellular">13.4.1 从 1G 到 5G<a class="anchor" href="#hci-cellular" aria-label="链接">#</a></h3>
+<p>蜂窝移动通信按&quot;代际&quot;划分，<strong>划分的依据是数据传输的调制方式与逻辑</strong>，而不只是速度。课件正文的要点与页面内嵌图表给出的数值略有出入，下表以图表（讲稿也按图表讲）为准，括号内是课件正文的另一组数值：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代际</th>
+<th>时间</th>
+<th>技术特征</th>
+<th>速率</th>
+<th>它让什么成为可能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1G</td>
+<td>1980 年代</td>
+<td>模拟信号（analog）</td>
+<td>约 2.4 Kb/s</td>
+<td>只能语音通话</td>
+</tr>
+<tr>
+<td>2G</td>
+<td>1990（正文写 1992）</td>
+<td>GSM 数字数据，CDMA 版本随后</td>
+<td>约 64 Kb/s（正文写约 40 kbit/s）</td>
+<td>短信、文字上网</td>
+</tr>
+<tr>
+<td>3G</td>
+<td>2003（正文写约 2001）</td>
+<td>—</td>
+<td>约 2 Mb/s（正文写 200 kbit/s）</td>
+<td>彩信、可视电话</td>
+</tr>
+<tr>
+<td>4G</td>
+<td>2009（正文写约 2008）</td>
+<td>—</td>
+<td>约 100 Mb/s（正文写 100 Mbit/s 至 1 Gbit/s）</td>
+<td>流畅视频、移动应用生态</td>
+</tr>
+<tr>
+<td>5G</td>
+<td>2020</td>
+<td>—</td>
+<td>超过 1 Gb/s（正文写 1 至 10 Gbit/s）</td>
+<td>低延迟反馈、大容量连接、万物互联</td>
+</tr>
+<tr>
+<td>6G</td>
+<td>未来</td>
+<td>—</td>
+<td>—</td>
+<td>课件以问号留白</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键在于<strong>每一代解锁的是一类新的应用，而不是同一类应用更快一点</strong>。1G 到 2G 是从模拟到数字调制：数字信号传输密度更高、保密性更好，于是手机第一次能发短信、能上文字网页。3G 让影像电话和彩信可用，iPhone 发布时市场还在 2G，随即跨入 3G，App Store 上的应用才有带宽支撑。4G 达到 100 Mb/s 量级，短视频、网约车、外卖这类实时服务才成立。5G 的意义不只是&quot;下载电影更快&quot;，而是<strong>低延迟反馈 + 大容量连接</strong>：自动驾驶、远程医疗、工业 4.0 这类场景要的是端到端延迟足够小、同时接入足够多的设备。</p>
+<figure><img src="../assets/images/ch13-cellular-generations.png" alt="1G 到 5G 的代际演进图：横轴是年份，纵轴是速率量级，每一代对应一个数量级的跃升。课件 26-History of Interaction Tech.pdf p.21" loading="lazy"><figcaption>1G 到 5G 的代际演进图：横轴是年份，纵轴是速率量级，每一代对应一个数量级的跃升。<span class="src">课件 26-History of Interaction Tech.pdf p.21</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师明确说划分代际的关键是<strong>数据传输的逻辑（调制方式）</strong>，不是速度数字本身。1G 是模拟信号，每秒只能传几个 KB；2G 是数字调制，传输密度与保密性更高，能上网但限于文字，能发短信；3G 支持影像电话与彩信；4G 能流畅看视频，于是才有抖音、网约车、外卖这类应用；5G 超过 1 GB/s，老师强调它&quot;不只是下载电影更快，更重要的是低延迟反馈 + 大容量&quot;，对应自动驾驶、远程医疗、万物互联。（2026-12-14 讲稿 01:46:34–01:51:11）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件正文（p.21 左侧要点）与页面内嵌图表（p.21 右侧图）给出的年份和速率<strong>不一致</strong>：正文写 2G 1992 年约 40 kbit/s、3G 约 2001 年 200 kbit/s、4G 约 2008 年 100 Mbit/s–1 Gbit/s、5G 约 2020 年 1–10 Gbit/s；图表写 2G 1990 年 64 Kb/s、3G 2003 年 2 Mb/s、4G 2009 年 100 Mb/s、5G 2020 年超过 1 Gb/s。讲稿（01:46–01:51）按图表讲。做题时以图表为准，记住&quot;每代大约一个数量级&quot;的量级关系比记具体数字更可靠。</p>
+</div>
+<h3 id="hci-wifi-bluetooth">13.4.2 WiFi 与蓝牙<a class="anchor" href="#hci-wifi-bluetooth" aria-label="链接">#</a></h3>
+<p><strong>WiFi</strong> 的历史比很多人以为的早：1988 年就出现了，正式标准是 <strong>IEEE 802.11</strong>，后续是一整个家族（802.11a、b、g、n……）。它最初叫 <strong>WaveLan</strong>；卡内基梅隆大学（CMU）从 1997 年起成为第一个全面无线的校园，这个项目叫 <strong>wireless Andrew</strong>；&quot;Wifi&quot; 这个商标 1999 年才注册。</p>
+<p><strong>蓝牙（Bluetooth）</strong> 由爱立信 1994 年发起，2002 年与 2005 年标准化为 <strong>IEEE 802.15</strong>；名字 1997 年定，取自十世纪的丹麦国王。它的定位是<strong>短距离、恰好两个设备</strong>（short range, exactly 2 devices）——最初用途是手机连耳机，现在用于鼠标、键盘等外设。</p>
+<p>把两者放在一起：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>WiFi</th>
+<th>蓝牙（Bluetooth）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起点</td>
+<td>1988 年出现，标准为 IEEE 802.11（a/b/g/n…）</td>
+<td>1994 年爱立信发起，IEEE 802.15（2002、2005）</td>
+</tr>
+<tr>
+<td>曾用名/命名</td>
+<td>WaveLan；&quot;Wifi&quot; 商标 1999 年；CMU &quot;wireless Andrew&quot; 1997</td>
+<td>名字 1997 年，取自十世纪丹麦国王</td>
+</tr>
+<tr>
+<td>连接拓扑</td>
+<td>多个设备 → 一个接入点 → 互联网</td>
+<td>恰好两个设备点对点配对</td>
+</tr>
+<tr>
+<td>距离</td>
+<td>较远</td>
+<td>短距离</td>
+</tr>
+<tr>
+<td>最初用途</td>
+<td>校园、办公无线上网</td>
+<td>手机连耳机</td>
+</tr>
+<tr>
+<td>现在用途</td>
+<td>上网</td>
+<td>鼠标、键盘、手环、智能家居、耳机</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把两者的<strong>主要差异归结为频段</strong>：蓝牙工作在 2.4 GHz，干扰较小、稳定性更好，隔墙也能连；WiFi 频段更宽、上下行效率更高，但抗干扰性不那么强，容易受微波炉、车库遥控器这类设备干扰，隔墙会打折扣。连接方式上，WiFi 是多对一连互联网，蓝牙是一对一配对，用于手机与键盘、手环、智能家居、耳机、鼠标这类配件。（2026-12-14 讲稿 01:51:12–01:54:19）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;蓝牙和 WiFi 的差别是频段&quot;是课堂上的简化说法。事实是 802.11b/g/n 同样工作在 2.4 GHz 频段，与蓝牙是<strong>共用</strong>这一频段的。两者真正的结构差别在于<strong>连接拓扑与协议设计</strong>：WiFi 是多设备共享一个接入点、面向互联网接入；蓝牙是点对点配对、面向外设。因此&quot;抗干扰能力更强/更稳定&quot;来自蓝牙的跳频与短包设计，而不是它独占了某个频段。做题时按讲稿答频段即可，但不要把它当成完整解释。</p>
+</div>
+<h2 id="sec-4">13.5 文本输入：把键盘塞进没有键盘的设备<a class="anchor" href="#sec-4" aria-label="链接">#</a></h2>
+<blockquote>
+<p><strong>本节（课件 p.25–p.37）没有对应的课堂讲稿。</strong> 2026-12-14 的录音在 00:46:51 提到&quot;文本输入我们会额外花一个时间来讲&quot;，但随后的录音里并没有讲这一段（课间休息与论文视频之后直接进入移动设备史）。因此以下内容完全依据课件整理，凡涉及动机与取舍的判断都只来自课件本身的表述，没有老师口头的补充解释。</p>
+</blockquote>
+<h3 id="hci-text-entry-overview">13.5.1 文本输入为什么至今没有被解决<a class="anchor" href="#hci-text-entry-overview" aria-label="链接">#</a></h3>
+<p>文本输入（text entry）看起来是最基本的交互任务，但它在移动设备上<strong>至今没有被真正解决</strong>（not solved for mobile devices），所以这个方向的研究一直持续。相比之下，**文本编辑（text editing）<strong>和</strong>文本格式化（text formatting）**的研究要少得多——这是一个值得注意的失衡：输入法层面每年有大量新方法，而&quot;改一段已有的文字&quot;几乎无人问津。</p>
+<p>研究&quot;输入&quot;就必须先能<strong>度量输入速度</strong>。课件里反复出现的单位是 <strong>WPM（words per minute，每分钟词数）</strong>，行业惯例是 5 个字符算一个词。下文引用的数字——Cirrin 约 20 WPM、ShapeWriter 50–80 WPM、EdgeWrite 的 12.09 与 8.22 WPM——都是在这种口径下测得的。</p>
+<p>文本输入的历史有一个明显的&quot;平台期&quot;：<strong>在 Macintosh 之前有很多探索</strong>，分成两大类——</p>
+<ul>
+<li><strong>模态编辑（moded editing）</strong>：VI/VIM 这类，编辑器和命令模式是两个状态，命令用单键触发；</li>
+<li><strong>常规编辑（&quot;regular&quot; editing）</strong>：Bravo、Microsoft Word 这类，始终处于输入状态，功能通过菜单和快捷键触发。</li>
+</ul>
+<p>之后文本输入的范式<strong>稳定了很长时间，直到 iPhone 出现</strong>，智能手机才重新催生出一批新方法。</p>
+<figure><img src="../assets/images/ch13-evolution-of-writing.png" alt="&quot;The Evolution of Writing&quot;：从石板、羊皮纸与鹅毛笔，到打字机、早期 PC，再到用触控笔在 PDA 上写字——输入介质一直在变，变的是&quot;手指要移动多远、力气用多大&quot;。课件 26-History of Interaction Tech.pdf p.26" loading="lazy"><figcaption>&quot;The Evolution of Writing&quot;：从石板、羊皮纸与鹅毛笔，到打字机、早期 PC，再到用触控笔在 PDA 上写字——输入介质一直在变，变的是&quot;手指要移动多远、力气用多大&quot;。<span class="src">课件 26-History of Interaction Tech.pdf p.26</span></figcaption></figure>
+<h3 id="hci-cirrin">13.5.2 Cirrin：词级的单笔画键盘<a class="anchor" href="#hci-cirrin" aria-label="链接">#</a></h3>
+<p><strong>Cirrin</strong>（Jennifer Mankoff 与 Gregory D. Abowd, UIST'98, pp. 213–214）是笔输入的早期方案之一。它的核心设计：</p>
+<ul>
+<li>字母<strong>排在一个圆周上</strong>，笔在圆内移动，<strong>划过某个字母就输入它</strong>（crossing letters to enter them）；</li>
+<li>输入的基本单位是<strong>词</strong>而不是字母（word-level unistroke）——一笔可以在圆内连续划过构成一个词的若干字母；</li>
+<li>布局可以是<strong>字母序</strong>，也可以是<strong>优化布局</strong>；</li>
+<li>相对常规键盘，它的一个附带好处是<strong>减轻重复性劳损（RSI, Repetitive Strain Injury）</strong>——常规键盘的高频击键对手指关节负担大，而 Cirrin 的笔画更接近一次连续的滑动手势；</li>
+<li>实测速度<strong>约 20 WPM</strong>。</li>
+</ul>
+<p>Cirrin 的启发在于：<strong>&quot;笔迹&quot;可以当作一串有顺序的符号，而不是一幅图像</strong>。只要规定好字母的空间位置，&quot;划过&quot;这个动作就既容易被人执行、又容易被机器判定。</p>
+<figure><img src="../assets/images/ch13-cirrin.png" alt="Cirrin 的环形键盘：字母沿圆周排列，笔在圆内连续划过 &quot;finished&quot; 这个词的各个字母，一笔完成一个词。课件 26-History of Interaction Tech.pdf p.27" loading="lazy"><figcaption>Cirrin 的环形键盘：字母沿圆周排列，笔在圆内连续划过 &quot;finished&quot; 这个词的各个字母，一笔完成一个词。<span class="src">课件 26-History of Interaction Tech.pdf p.27</span></figcaption></figure>
+<h3 id="hci-shapewriter">13.5.3 ShapeWriter / SHARK：用形状代替逐键点击<a class="anchor" href="#hci-shapewriter" aria-label="链接">#</a></h3>
+<p><strong>ShapeWriter</strong> 来自 IBM 1999 年启动的 &quot;Shark&quot; 项目，作者是 Shumin Zhai（翟树民）。它把 Cirrin 的思路推进了一大步：<strong>不要求笔精确地落在字母上，只要求笔迹的形状对</strong>。</p>
+<ul>
+<li><strong>CHI'03</strong>（Zhai 与 Kristensson, &quot;Shorthand writing on stylus keyboard&quot;, pp. 97–104）：最初运行在一个<strong>优化过的键盘布局</strong>上，识别算法<strong>只使用形状信息</strong>（recognized using a handwriting recognition algorithm using only shape）——也就是说，即使笔完全偏离了按键位置，只要轨迹形状匹配就能识别。</li>
+<li><strong>UIST'04</strong>（Kristensson 与 Zhai, &quot;SHARK2: a large vocabulary shorthand writing system for pen-based computers&quot;, pp. 43–52）：扩展到<strong>大词表</strong>和 <strong>QWERTY 键盘</strong>，此时识别同时利用<strong>形状与位置</strong>（using shape and location）。形状给出模糊匹配，位置给出消歧。</li>
+<li>实测速度 <strong>50–80 WPM</strong>，远高于 Cirrin 的 20 WPM。</li>
+<li>商业化路径：先由创业公司 ShapeWriter 推出，另一条线由 <strong>Swype</strong> 独立开发，两者打了专利官司；<strong>2010 年与 2011 年先后被 Nuance 收购</strong>，如今这类滑行输入已经<strong>原生内置在 iPhone</strong> 里。</li>
+</ul>
+<p>为什么 50–80 WPM 比 Cirrin 的 20 WPM 高这么多？关键在于<strong>ShapeWriter 把&quot;打字&quot;重新定义成&quot;画一个词的整体形状&quot;</strong>：一个英文词的形状（起笔在哪、折向哪、终点在哪）在 QWERTY 键盘上具有很强的区分度，用户只需要写出这个词的&quot;轮廓&quot;，识别器就能在词表里找到唯一或少数几个候选。输入一个词不再需要 <span class="math-inline">\(n\)</span> 次精确命中，只需要一次连续的手势。</p>
+<figure><img src="../assets/images/ch13-shapewriter-shape.png" alt="ShapeWriter 的形状识别：左侧是在 QWERTY 键盘上画出的词轨迹，右侧是识别器把轨迹抽象成蜂窝格上的形状序列——形状匹配而非位置命中才是识别的依据。课件 26-History of Interaction Tech.pdf p.28" loading="lazy"><figcaption>ShapeWriter 的形状识别：左侧是在 QWERTY 键盘上画出的词轨迹，右侧是识别器把轨迹抽象成蜂窝格上的形状序列——形状匹配而非位置命中才是识别的依据。<span class="src">课件 26-History of Interaction Tech.pdf p.28</span></figcaption></figure>
+<figure><img src="../assets/images/ch13-shapewriter-iphone.png" alt="ShapeWriter 在 iPhone 上的运行状态：用户用蓝色笔画出 &quot;fun&quot; 的轨迹，屏幕上方候选栏给出 &quot;fun / gun / Dunn / Dun&quot; 四个候选。课件 26-History of Interaction Tech.pdf p.28" loading="lazy"><figcaption>ShapeWriter 在 iPhone 上的运行状态：用户用蓝色笔画出 &quot;fun&quot; 的轨迹，屏幕上方候选栏给出 &quot;fun / gun / Dunn / Dun&quot; 四个候选。<span class="src">课件 26-History of Interaction Tech.pdf p.28</span></figcaption></figure>
+<h3 id="hci-edgewrite">13.5.4 EdgeWrite：为手部障碍者设计的高精度输入<a class="anchor" href="#hci-edgewrite" aria-label="链接">#</a></h3>
+<p><strong>EdgeWrite</strong>（Jacob O. Wobbrock, Brad A. Myers, John A. Kembel, UIST'03, pp. 61–70）的出发点不是速度而是<strong>可及性</strong>：目标是让<strong>有身体障碍（physical disabilities）的人</strong>也能用 Palm Pilot。论文标题里的两个词说明了设计目标——<strong>高精度（high accuracy）<strong>与</strong>运动稳定性（stability of motion）</strong>。</p>
+<p>设计过程本身就是一条完整的&quot;问题 → 方案 → 失败 → 修正&quot;链条：</p>
+<ol>
+<li>先试<strong>屏幕键盘（on-screen keyboard）<strong>和</strong>手势（gestures）</strong>——两者都不行，手部障碍者无法完成精确点击和大幅度手势；</li>
+<li>改试<strong>屏幕的物理边缘（edges of the screen）</strong>——太慢，而且很难找到字符；</li>
+<li>于是<strong>用一块塑料覆盖板自己造出边缘</strong>（created our own edges with a plastic overlay），让设备有四条可靠的物理导轨；</li>
+<li><strong>自创一套单笔画字母表</strong>（invented our own unistroke alphabet），<strong>所有字母都通过&quot;撞角&quot;（hitting corners）输入</strong>；</li>
+<li><strong>大写</strong>通过&quot;结束时落在左上角&quot;实现；</li>
+<li>整套字母表是<strong>用用户指定流程（user-specified procedure）设计出来的</strong>，并刻意<strong>设计得容易学</strong>。</li>
+</ol>
+<p>&quot;撞角&quot;这个动作为什么可靠？因为<strong>角是二维平面上最稳定的目标</strong>：四条边构成一个矩形，角只有四个，手部抖动只会让笔沿边滑动，而不会离开导轨。牺牲的是速度，换来的是几乎不会误判——对目标用户来说这是正确的取舍。</p>
+<p><strong>EdgeWrite 的词级扩展</strong>（课件 p.31）：输入一个或多个字母后，可以<strong>把词补全项放到角上</strong>（add words to corners after one or more letters）。只需给出 <strong>4 个补全候选</strong>，覆盖率就高得惊人——<strong>重新进入同一个角</strong>或**画一个&quot;猪尾巴&quot;（pigtail）**即可触发词模式。实测数据：<strong>常规模式 12.09 WPM，词模式 8.22 WPM</strong>（对象是一位残障用户）。注意词模式反而更慢——课件没有解释这个倒挂；讲义的解读是：触发词模式本身要付出额外动作（重入同一个角或画&quot;猪尾巴&quot;），而该用户的手部运动成本很高，补全省下的笔画被触发动作抵消了。这套设计优先保证的是&quot;能完成&quot;，不是&quot;更快&quot;。</p>
+<figure><img src="../assets/images/ch13-edgewrite-alphabet.png" alt="EdgeWrite 的单笔画字母表：字母按 a–n、o–z、0–9 分三组给出，最后一组是大写规则（结束时落在左上角）；所有字符都通过沿塑料覆盖板的四条边移动并撞击角来完成。课件 26-History of Interaction Tech.pdf p.30" loading="lazy"><figcaption>EdgeWrite 的单笔画字母表：字母按 a–n、o–z、0–9 分三组给出，最后一组是大写规则（结束时落在左上角）；所有字符都通过沿塑料覆盖板的四条边移动并撞击角来完成。<span class="src">课件 26-History of Interaction Tech.pdf p.30</span></figcaption></figure>
+<figure><img src="../assets/images/ch13-edgewrite-coverage.png" alt="EdgeWrite 词补全的覆盖率：横轴是已输入的字母数（1 到 5），纵轴是给出 4 个补全候选时的词表覆盖率；紫色为不重新显示候选词，橙色为重新显示候选词。1 个字母约 49%，2 个约 74%，3 个约 92%，4 个约 98%，5 个约 99%。课件 26-History of Interaction Tech.pdf p.31" loading="lazy"><figcaption>EdgeWrite 词补全的覆盖率：横轴是已输入的字母数（1 到 5），纵轴是给出 4 个补全候选时的词表覆盖率；紫色为不重新显示候选词，橙色为重新显示候选词。1 个字母约 49%，2 个约 74%，3 个约 92%，4 个约 98%，5 个约 99%。<span class="src">课件 26-History of Interaction Tech.pdf p.31</span></figcaption></figure>
+<h3 id="hci-wearables">13.5.5 手表与可穿戴设备上的文本输入<a class="anchor" href="#hci-wearables" aria-label="链接">#</a></h3>
+<p>手表把文本输入的困难推到了极限：<strong>屏幕面积只有几平方厘米</strong>，手指比字符还大。课件列举的应对方案：</p>
+<ul>
+<li><strong>Palm Watch（2003）</strong> 有一个 Graffiti 手写区——在手表上照搬 Palm 的方案，结果是 13.3.2 里说的失败（笔太小、机身太重）；</li>
+<li><strong>Apple Watch</strong> 上的三类做法：第三方提供的<strong>微型键盘（tiny keyboards）</strong>、<strong>语音听写（speech dictation）</strong>、以及 v3.0（2017 年）新增的 <strong>Scribble 手写输入</strong>——用手指直接在屏幕上写字母；</li>
+<li>研究方向有 <strong>Zoomboard</strong>（Oney 2013）：把键盘放大到屏幕上让用户点，点完再缩放回正常布局，本质是用**缩放（zoom）**换取单次点击的命中面积。</li>
+</ul>
+<p>这里有一个贯穿全节的规律：<strong>屏幕越小，输入就越依赖&quot;用形状代替精确命中&quot;或&quot;用缩放换取命中面积&quot;</strong>。Cirrin 用位置代替命中，ShapeWriter 用形状代替位置，EdgeWrite 用物理导轨代替视觉定位，Zoomboard 用缩放代替小目标——都是同一条思路的不同版本。</p>
+<figure><img src="../assets/images/ch13-watch-scribble.png" alt="Apple Watch 的 Scribble 手写输入：用户用手指在表盘上直接写字母（图中正在写 &quot;Sta&quot;），屏幕下方是空格与退格键，右上角是 Cancel / Done。课件 26-History of Interaction Tech.pdf p.32" loading="lazy"><figcaption>Apple Watch 的 Scribble 手写输入：用户用手指在表盘上直接写字母（图中正在写 &quot;Sta&quot;），屏幕下方是空格与退格键，右上角是 Cancel / Done。<span class="src">课件 26-History of Interaction Tech.pdf p.32</span></figcaption></figure>
+<h3 id="hci-auto-trilogy">13.5.6 "Auto" 三部曲<a class="anchor" href="#hci-auto-trilogy" aria-label="链接">#</a></h3>
+<p>课件把三种&quot;系统主动帮忙&quot;的机制并列，称为 <strong>The &quot;Auto&quot; Trilogy</strong>。它们的区别在于<strong>系统什么时候动、动了什么</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>系统做了什么</th>
+<th>发生时机</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>自动填充（Auto-Fill）</strong></td>
+<td>在用户<strong>还没有输入任何东西</strong>之前，先为某个字段提供一个值</td>
+<td>输入之前</td>
+<td>订票表单里&quot;出发地&quot;一栏已经填好 PIT</td>
+</tr>
+<tr>
+<td><strong>自动纠错（Auto-Correction）</strong></td>
+<td>系统<strong>改写用户已经输入的内容</strong>，意图是纠正拼写或语法</td>
+<td>输入之后</td>
+<td><code>teh</code> → <code>the</code></td>
+</tr>
+<tr>
+<td><strong>自动补全（Auto-Completion）</strong></td>
+<td>系统根据用户已输入的内容<strong>追加新的字符</strong></td>
+<td>输入过程中</td>
+<td>代码编辑器在 <code>.</code> 之后弹出成员列表；搜索框补全 URL</td>
+</tr>
+</tbody>
+</table></div>
+<p>自动补全也叫<strong>自动预测（Auto-prediction）<strong>或</strong>词预测（word prediction）</strong>。三者<strong>经常被组合使用</strong>。</p>
+<p>自动填充有一个必须理解的行为细节——<strong>pending delete（待删除）</strong>：系统填进去的值处于&quot;随时可被覆盖&quot;的状态，<strong>用户一旦开始打字，这个预设值就被删掉</strong>，而不是被拼接在后面。这个设计避免了&quot;预设值 + 用户输入&quot;拼出错误内容，是自动填充能被普遍接受的前提。</p>
+<figure><img src="../assets/images/ch13-auto-fill.png" alt="自动填充的实例：表单字段在用户输入前就已填好 &quot;From: PIT&quot;，该值处于&quot;待删除&quot;状态，用户一敲键即被覆盖。课件 26-History of Interaction Tech.pdf p.33" loading="lazy"><figcaption>自动填充的实例：表单字段在用户输入前就已填好 &quot;From: PIT&quot;，该值处于&quot;待删除&quot;状态，用户一敲键即被覆盖。<span class="src">课件 26-History of Interaction Tech.pdf p.33</span></figcaption></figure>
+<figure><img src="../assets/images/ch13-auto-complete.png" alt="自动补全的实例：在 &quot;DEPART PIT&quot; 之后输入 &quot;ARRIVE new&quot;，系统弹出下拉候选列表供选择——系统追加的是新字符，而不是改写已有内容。课件 26-History of Interaction Tech.pdf p.33" loading="lazy"><figcaption>自动补全的实例：在 &quot;DEPART PIT&quot; 之后输入 &quot;ARRIVE new&quot;，系统弹出下拉候选列表供选择——系统追加的是新字符，而不是改写已有内容。<span class="src">课件 26-History of Interaction Tech.pdf p.33</span></figcaption></figure>
+<h3 id="hci-auto-practice">13.5.7 从桌面到手机：自动化的两种形态<a class="anchor" href="#hci-auto-practice" aria-label="链接">#</a></h3>
+<p><strong>桌面端（课件 p.34–p.35）</strong> 的自动化走的是&quot;有字典、有规则&quot;的路线：</p>
+<ul>
+<li><strong>拼写检查（spell checking）可以追溯到 1966 年</strong>，同一时期 Warren Teitelman 提出了 <strong>DWIM（Do What I Mean，&quot;照我说的意思做&quot;）</strong>——系统的目标是猜出用户的真实意图，而不是严格执行字面指令。</li>
+<li><strong>Microsoft Word</strong> 用<strong>词典</strong>做<strong>批量</strong>拼写与语法检查（batch spell &amp; grammar checking）；</li>
+<li>另一类做法是<strong>基于一份庞大的替换表做即时改写</strong>（immediate changes based on a large list of replacements）——不等用户确认，直接把常见错拼替换掉；</li>
+<li>这套机制后来<strong>推广到代码编辑器</strong>；</li>
+<li><strong>自动补全</strong>的典型场景是<strong>在代码里敲完 <code>.</code> 之后</strong>弹出成员列表，微软把它做成了 <strong>IntelliSense</strong>；<strong>GitHub Copilot（2021）</strong> 更进一步，能<strong>补出整个方法</strong>；Google Docs 的 <strong>smart compose</strong> 和浏览器的 <strong>URL 与搜索框</strong>也是同一机制。</li>
+</ul>
+<p><strong>移动端（课件 p.36）</strong> 的自动化则必须处理更极端的条件：</p>
+<ul>
+<li><strong>自动预测（auto-prediction）</strong>：系统猜你可能想输入什么，<strong>省掉后面要敲的部分</strong>，有时甚至<strong>在你还没开始输入时</strong>就给出候选；</li>
+<li><strong>自动纠错（auto-correction）</strong>：系统自动帮你修错；</li>
+<li>两者<strong>有时合并</strong>使用；</li>
+<li><strong>iPhone 把这三者全部同时用上</strong>。</li>
+</ul>
+<figure><img src="../assets/images/ch13-mobile-auto.png" alt="移动端的自动预测与自动纠错：上半部分是系统把 &quot;Whatch&quot; 扩展成 &quot;Whatchamacallit&quot;、把 &quot;wrotten&quot; 改成 &quot;written&quot;，下半部分是 iPhone 键盘上方的候选预测栏。课件 26-History of Interaction Tech.pdf p.36" loading="lazy"><figcaption>移动端的自动预测与自动纠错：上半部分是系统把 &quot;Whatch&quot; 扩展成 &quot;Whatchamacallit&quot;、把 &quot;wrotten&quot; 改成 &quot;written&quot;，下半部分是 iPhone 键盘上方的候选预测栏。<span class="src">课件 26-History of Interaction Tech.pdf p.36</span></figcaption></figure>
+<h3 id="hci-ai-partner">13.5.8 AI for HCI：从工具到伙伴<a class="anchor" href="#hci-ai-partner" aria-label="链接">#</a></h3>
+<p>课件 p.37 用一张对照表总结<strong>IntelliSense 与 Copilot</strong> 的差别，这是&quot;AI 参与交互&quot;的两代形态：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>IntelliSense</th>
+<th>Copilot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方法</td>
+<td>静态分析与模式识别（static analysis &amp; pattern recognition）</td>
+<td>生成式 AI、Transformer 模型</td>
+</tr>
+<tr>
+<td>作用范围</td>
+<td>局部上下文、语法树</td>
+<td>跨文件、自然语言</td>
+</tr>
+<tr>
+<td>工作方式</td>
+<td>确定性、可预测（deterministic, predictable）</td>
+<td>动态、依赖上下文（dynamic, contextual）</td>
+</tr>
+<tr>
+<td>局限</td>
+<td>难以处理复杂逻辑与边界情况；只提供基础语法帮助、缺乏更广的上下文；创造力与问题求解能力有限</td>
+<td>约 48% 的生成代码存在安全漏洞；可能给出错误或次优的建议；高级功能存在成本门槛</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表的口径是&quot;从工具到伙伴&quot;（From Tools to Partners），落点是 <strong>AI as an Invisible Partner</strong>——AI 不再是用户主动调用的一个功能，而是持续在旁边参与决策的伙伴。</p>
+<p>对交互设计来说，这意味着评价标准变了：IntelliSense 是确定性的，它给出什么、什么时候给出，都可以事先规定；Copilot 是动态的，它可能给出错误甚至有安全漏洞的代码（课件给出的数字是 48%）。<strong>当系统的建议不再可靠时，界面的重心必须从&quot;提高效率&quot;转向&quot;让用户能快速发现并纠正错误&quot;</strong>——这正是第 12 章讲过的可纠正性（correctability）在 AI 时代的重新登场。</p>
+<figure><img src="../assets/images/ch13-ai-for-hci.png" alt="IntelliSense 与 Copilot 的两栏对照：左栏是方法、范围、方式三项，右栏是各自的三条局限；底部横幅写着 &quot;From Tools to Partners → AI as an Invisible Partner&quot;。课件 26-History of Interaction Tech.pdf p.37" loading="lazy"><figcaption>IntelliSense 与 Copilot 的两栏对照：左栏是方法、范围、方式三项，右栏是各自的三条局限；底部横幅写着 &quot;From Tools to Partners → AI as an Invisible Partner&quot;。<span class="src">课件 26-History of Interaction Tech.pdf p.37</span></figcaption></figure>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出三种&quot;自动&quot;机制的实例，要求判断各自属于 Auto-Fill、Auto-Correction 还是 Auto-Completion，并说明判别依据（是&quot;输入前给值&quot;&quot;改写已输入内容&quot;还是&quot;追加新字符&quot;）。另一类考法是简述 IntelliSense 与 Copilot 在方法、作用范围、确定性与局限上的差别。</p>
+</div>
+<h2 id="sec-5">13.6 可用性评估：怎么判断一个交互技术好不好<a class="anchor" href="#sec-5" aria-label="链接">#</a></h2>
+<blockquote>
+<p><strong>本节（课件 p.38–p.47）同样只有课件、没有课堂讲稿</strong>（12-15 的课没有录音）。以下内容完全依据课件整理，课件里的两处强断言（&quot;放声思考是最好的方法&quot;&quot;正式 A/B 测试是金标准&quot;）按课件原样保留并在文中说明它们各自的适用口径。</p>
+</blockquote>
+<p>回到全章开头的问题：一个新技术被造出来之后，凭什么说它比旧的好？13.3 节里 iPhone 取代黑莓、iPad 取代 TabletPC 都是市场结果，但市场结果要等几年才出来，而且混杂了价格、渠道、生态等因素。**评估（evaluation）**要解决的是：在设计还在早期的时候，就用可重复的方式判断这个技术到底行不行。</p>
+<h3 id="hci-usability-eval">13.6.1 评估什么、用什么方法<a class="anchor" href="#hci-usability-eval" aria-label="链接">#</a></h3>
+<p><strong>先确定评估的维度。</strong> 课件 p.39 列出的可用性属性（Usability Properties）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>要回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>可学性（Learnability）</strong></td>
+<td>学起来有多难？</td>
+</tr>
+<tr>
+<td><strong>可发现性（Discoverability）</strong></td>
+<td>用户能不能自己琢磨出来？会不会压根不知道它是可以交互的？</td>
+</tr>
+<tr>
+<td><strong>易错性（Error-proneness）</strong></td>
+<td>用户多常犯错？</td>
+</tr>
+<tr>
+<td><strong>准确性（Accuracy）</strong></td>
+<td>用户要拿到想要的结果有多难？</td>
+</tr>
+<tr>
+<td><strong>可靠性（Reliability）</strong></td>
+<td>是不是每次都能成？</td>
+</tr>
+<tr>
+<td><strong>有效性（Effectiveness）</strong></td>
+<td>熟练用户的表现如何？绩效与速度（performance, speed）如何？</td>
+</tr>
+<tr>
+<td><strong>满意度（Satisfaction）</strong></td>
+<td>用户喜欢这个交互技术吗？有什么地方让它烦？</td>
+</tr>
+</tbody>
+</table></div>
+<p>这七项可以分成三组：<strong>可学性 + 可发现性</strong>描述&quot;上手阶段&quot;；<strong>易错性 + 准确性 + 可靠性</strong>描述&quot;执行阶段&quot;；<strong>有效性 + 满意度</strong>描述&quot;熟练与长期使用阶段&quot;。设计一个新的交互技术时，这三组往往互相冲突——把界面做得功能齐全会提升有效性但降低可学性，把输入设计得高效往往牺牲准确性。<strong>评估的价值就在于把这种冲突量化出来。</strong></p>
+<p><strong>再看方法。</strong> 课件 p.40（与 p.47 完全相同）列出六类评估方法：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>谁来做</th>
+<th>成本</th>
+<th>适用阶段</th>
+<th>能发现什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>用户模型（User Model）</strong></td>
+<td>设计者自己（用一个公式或一个心智模型）</td>
+<td>最低，不需要任何用户或原型</td>
+<td>方案还没做出来时</td>
+<td>性能上界、人的认知假设是否成立</td>
+</tr>
+<tr>
+<td><strong>启发式评估（Heuristic Evaluation）</strong></td>
+<td>可用性专家</td>
+<td>低，几小时到一天</td>
+<td>已有可交互原型</td>
+<td>违反已知准则之处</td>
+</tr>
+<tr>
+<td><strong>认知性遍历（Cognitive Walkthrough）</strong></td>
+<td>专家</td>
+<td>低到中</td>
+<td>界面与流程已定</td>
+<td>每一步&quot;用户需要知道什么、做什么&quot;是否说得通</td>
+</tr>
+<tr>
+<td><strong>用户测试（User Testing）</strong></td>
+<td>真实目标用户</td>
+<td>中到高</td>
+<td>原型或成品</td>
+<td>真实使用中的障碍与错误</td>
+</tr>
+<tr>
+<td><strong>问卷 / 系统可用性量表（Questionnaire, SUS）</strong></td>
+<td>真实目标用户</td>
+<td>低，但需要足够人数</td>
+<td>已有可用系统</td>
+<td>主观满意度</td>
+</tr>
+<tr>
+<td><strong>放声思考（Think-Aloud Method）</strong></td>
+<td>真实目标用户</td>
+<td>中</td>
+<td>原型或成品</td>
+<td>用户此刻的预期与困惑</td>
+</tr>
+</tbody>
+</table></div>
+<p>这六类的排序不是随意的：<strong>从上到下，成本上升、真实度上升、能发现的问题类型也从&quot;设计者自己的假设&quot;变成&quot;真实用户的真实反应&quot;</strong>。课件 p.46 把用户模型具体化为两项：<strong>Fitts 定律</strong>与<strong>心智模型（Mental Model）</strong>。Fitts 定律已经在第 12 章完整讲过——它正是一个&quot;不需要任何用户、只需要一个公式就能预测性能&quot;的评估工具，这是它最实用的地方。</p>
+<h3 id="hci-think-aloud">13.6.2 放声思考<a class="anchor" href="#hci-think-aloud" aria-label="链接">#</a></h3>
+<p>课件 p.41 给出一句很强的断言：<strong>&quot;Think-aloud usability evaluation is the best approach&quot;</strong>（放声思考可用性评估是最好的方法）。</p>
+<p><strong>做法</strong>：让用户在操作的<strong>每一刻</strong>说出他正在<strong>看什么、想什么、做什么、感受什么</strong>（say whatever they are looking at, thinking, doing, and feeling at each moment），观察者据此判断用户的<strong>预期</strong>是什么，以及系统的<strong>哪些方面让用户困惑</strong>。具体流程是：</p>
+<ol>
+<li>让<strong>目标用户</strong>（target users）执行<strong>真实任务</strong>（realistic tasks），研究者同时<strong>录像并观察</strong>；</li>
+<li>由此得到关于<strong>障碍（barriers）、困惑（confusions）以及哪些地方做得对</strong>的真实数据——注意它同时能发现问题和优点；</li>
+<li>形式很灵活：可以在<strong>实验室</strong>里做，可以<strong>远程</strong>做，也可以<strong>异步</strong>做（配合日志记录）；</li>
+<li>通常还会<strong>附一份关于参与者满意度的问卷</strong>，且这份问卷<strong>可以采用标准的、经过验证的量表</strong>（下一节的 SUS 就是其中之一）。</li>
+</ol>
+<p>放声思考之所以被课件称为&quot;最好&quot;，是因为它直接暴露了<strong>用户脑中的模型与系统实际行为的落差</strong>。任何其他方法都只能看到结果（做对了没有、用了多久），只有放声思考能看到<strong>过程</strong>——用户为什么先点了那里、他以为会发生什么、他卡住时在想什么。这些信息无法从完成时间和错误率里反推出来。</p>
+<h3 id="hci-sus">13.6.3 系统可用性量表 SUS<a class="anchor" href="#hci-sus" aria-label="链接">#</a></h3>
+<p>**SUS（System Usability Scale，系统可用性量表）**是一份标准化的主观量表，课件给出的来源是 usability.gov。原始量表由 <strong>10 条英文陈述</strong>组成，受试者对每条在 <strong>1–5 分</strong>的五点量表上打分（1 = Strongly Disagree 非常不同意，5 = Strongly Agree 非常同意）。十条陈述是：</p>
+<ol>
+<li>I think that I would like to use this system frequently.（我想我会经常使用这个系统。）</li>
+<li>I found the system unnecessarily complex.（我觉得这个系统不必要地复杂。）</li>
+<li>I thought the system was easy to use.（我觉得这个系统容易使用。）</li>
+<li>I think that I would need the support of a technical person to be able to use this system.（我需要技术人员支持才能使用这个系统。）</li>
+<li>I found the various functions in this system were well integrated.（我觉得这个系统的各项功能整合得很好。）</li>
+<li>I thought there was too much inconsistency in this system.（我觉得这个系统里有太多不一致。）</li>
+<li>I would imagine that most people would learn to use this system very quickly.（我想大多数人都能很快学会使用这个系统。）</li>
+<li>I found the system very cumbersome to use.（我觉得这个系统用起来很繁琐。）</li>
+<li>I felt very confident using the system.（我使用这个系统时感到很有信心。）</li>
+<li>I needed to learn a lot of things before I could get going with this system.（我需要先学很多东西才能开始使用。）</li>
+</ol>
+<p>这十条的设计有一个明显特征：<strong>正反交替</strong>。第 1、3、5、7、9 条是正向陈述，第 2、4、6、8、10 条是反向陈述。这样做是为了防止受试者<strong>不看题、顺着同一方向打分</strong>（acquiescence bias）。这也是使用 SUS 时最容易出错的地方：<strong>反向条目必须先反向计分</strong>，否则一个&quot;处处满意&quot;的人反而会得到低分。</p>
+<figure><img src="../assets/images/ch13-sus-scale.png" alt="SUS 的五点量表：1 = Strongly Disagree（非常不同意），5 = Strongly Agree（非常同意），受试者对 10 条陈述逐条打分。课件 26-History of Interaction Tech.pdf p.42" loading="lazy"><figcaption>SUS 的五点量表：1 = Strongly Disagree（非常不同意），5 = Strongly Agree（非常同意），受试者对 10 条陈述逐条打分。<span class="src">课件 26-History of Interaction Tech.pdf p.42</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>SUS 的十条陈述里第 2、4、6、8、10 条是<strong>反向</strong>表述（&quot;不必要地复杂&quot;&quot;需要技术支持&quot;&quot;太多不一致&quot;&quot;很繁琐&quot;&quot;要学很多东西&quot;）。一个满意度很高的人在这五条上应当打<strong>低分</strong>。忽略这一点、把十条分数直接相加，得到的结果与真实满意度完全相反。</p>
+</div>
+<h3 id="hci-ab-test">13.6.4 正式 A/B 测试<a class="anchor" href="#hci-ab-test" aria-label="链接">#</a></h3>
+<p>课件 p.43 给出另一句强断言：<strong>&quot;Formal A/B Studies are the gold standard&quot;</strong>（正式 A/B 测试是金标准）。</p>
+<p>做法与要点：</p>
+<ul>
+<li><strong>对照设置</strong>：把<strong>新交互技术与对照组（control）<strong>比较。对照可以是</strong>完成同一任务的旧方法</strong>，也可以是<strong>同一交互技术的两个版本</strong>；</li>
+<li><strong>数值指标</strong>：测速度、准确性等<strong>可量化的指标</strong>（numerical measures, like speed, accuracy）；</li>
+<li><strong>统计检验</strong>：必须使用<strong>适当的统计分析</strong>（use appropriate statistics），课件举的显著性水平是 <strong><span class="math-inline">\(p &lt; .01\)</span></strong>，用以证明观察到的差异<strong>不太可能只是噪声</strong>；</li>
+<li><strong>产出</strong>：为&quot;新交互技术更好&quot;提供<strong>证据</strong>（provides evidence）；</li>
+<li><strong>学术要求</strong>：这是<strong>发表学术论文的必要条件</strong>（required for academic papers）。</li>
+</ul>
+<p>课件配了一张柱状图，两组分别是 &quot;Task 1*&quot; 与 &quot;Task 2**&quot;，纵轴 0–40，<strong>每根柱子带误差线（error bars）</strong>，星号标记显著性。两根柱子分别代表新旧两个条件。<strong>误差线是这张图的关键</strong>：它显示的不是一个确定的数字，而是&quot;这个数字有多不确定&quot;。两根柱子有差异<strong>不等于</strong>新方法更好，只有当差异相对于误差线足够大、经统计检验显著时，才能下这个结论——这正是&quot;用适当的统计&quot;这句话的含义。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;均值有差异&quot;不等于&quot;新方法更好&quot;。A/B 测试的结论必须同时满足两点：<strong>数值指标确实有差异</strong>，且<strong>这个差异在统计上显著</strong>（课件给的门槛是 <span class="math-inline">\(p&lt;.01\)</span>）。只报均值不报误差与显著性，是无效结论。课件 p.43 的柱状图<strong>没有给出图例</strong>，因此图上颜色与新旧条件的对应关系无法从课件确定，做题时只需说明&quot;带误差线的两组柱状对比&quot;这一读法。</p>
+</div>
+<figure><img src="../assets/images/ch13-ab-test.png" alt="正式 A/B 测试的结果图：Task 1\* 与 Task 2\*\* 两组柱状对比，纵轴 0–40，每根柱子带误差线，星号标记统计显著性——差异必须大于误差线且通过显著性检验才能下结论。课件 26-History of Interaction Tech.pdf p.43" loading="lazy"><figcaption>正式 A/B 测试的结果图：Task 1\* 与 Task 2\*\* 两组柱状对比，纵轴 0–40，每根柱子带误差线，星号标记统计显著性——差异必须大于误差线且通过显著性检验才能下结论。<span class="src">课件 26-History of Interaction Tech.pdf p.43</span></figcaption></figure>
+<h3 id="hci-expert-eval">13.6.5 专家评估：启发式评估与认知性遍历<a class="anchor" href="#hci-expert-eval" aria-label="链接">#</a></h3>
+<p>前面四种方法都需要真实用户，成本高、周期长。<strong>专家评估（Expert Evaluations）<strong>是课件 p.44 所说的</strong>&quot;折扣式&quot;（discount）可用性评估方法</strong>——由可用性专家执行，成本远低于用户测试，代价是<strong>拿不到真实用户的反应</strong>。</p>
+<p><strong>启发式评估（Heuristic Evaluation, HE）</strong>：专家依据<strong>一套准则</strong>逐条检查界面。准则有很多套，最著名的是 <strong>Jakob Nielsen 的 10 条启发式准则</strong>（Jakob's Ten Usability Heuristics）。做法是<strong>系统性地走查整个界面</strong>（systematically go through entire interface），把每一处与准则相冲突的地方记下来形成问题清单。</p>
+<p><strong>认知性遍历（Cognitive Walkthrough）</strong>（课件 p.45）：与启发式评估的切入点不同。它要求评估者<strong>实际执行一组有代表性的任务</strong>，在<strong>每一步</strong>都回答&quot;用户在这一步需要知道什么、需要做什么&quot;（evaluating what user needs to know and do at each step），据此判断这一步是否说得通、是否会造成困惑。两者的差别可以概括为：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>启发式评估（HE）</th>
+<th>认知性遍历（Cognitive Walkthrough）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依据</td>
+<td>一套通用准则（Nielsen 十条等）</td>
+<td>用户在每一步的认知需求</td>
+</tr>
+<tr>
+<td>检查方式</td>
+<td>系统性走查整个界面</td>
+<td>沿着有代表性的任务流程逐步推演</td>
+</tr>
+<tr>
+<td>核心问题</td>
+<td>&quot;这里是否违反准则？&quot;</td>
+<td>&quot;用户在这一步知道该做什么吗？他能做出正确判断吗？&quot;</td>
+</tr>
+<tr>
+<td>更擅长发现</td>
+<td>界面规范类问题（一致性、反馈、错误提示）</td>
+<td>流程类问题（步骤遗漏、前置知识缺失）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>另一类专家方法是依据平台规范评估</strong>（evaluate based on platform standards）：各大平台都发布了自己的界面规范，例如 <strong>Apple 的 Human Interface Guidelines</strong>，Android、Windows 同样有。这类评估的好处是标准明确、可复用，坏处是<strong>遵守规范不等于好用</strong>——规范只保证&quot;不违背本平台的惯例&quot;，不保证这个设计对当前任务是对的。</p>
+<figure><img src="../assets/images/ch13-heuristics.png" alt="Jakob Nielsen 的十条可用性启发式准则示意图：以一张&quot;地图&quot;形式把十条准则组织起来，是启发式评估的依据。课件 26-History of Interaction Tech.pdf p.44" loading="lazy"><figcaption>Jakob Nielsen 的十条可用性启发式准则示意图：以一张&quot;地图&quot;形式把十条准则组织起来，是启发式评估的依据。<span class="src">课件 26-History of Interaction Tech.pdf p.44</span></figcaption></figure>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出若干评估场景（&quot;刚有想法、还没有原型&quot;&quot;有一个可点击原型、预算只有半天&quot;&quot;要证明新输入法比旧输入法快&quot;&quot;要找出用户为什么会点错按钮&quot;），要求分别选择合适的评估方法并说明理由。另一类考法是简述放声思考为什么被课件称为&quot;最好的方法&quot;、正式 A/B 测试为什么被称为&quot;金标准&quot;，并说明两者口径不同（前者是定性、直接看到用户思维过程；后者是定量、给出统计证据且是学术发表的要求）。</p>
+</div>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：<strong>记忆</strong>——三代交互技术的划分与各自代表技术；IBM Simon、Palm Pilot、黑莓、iPhone、Android、iPad、iPod 的年份与关键交互创新；1G–5G 的量级关系；WiFi（IEEE 802.11）与蓝牙（IEEE 802.15）的标准号与连接拓扑；Auto-Fill / Auto-Correction / Auto-Completion 三者的判别；六类评估方法的中英文名称。<strong>理解</strong>——电阻屏与电容屏的检测原理差别及其对交互能力的影响；Palm 为什么主动牺牲一致性；黑莓为什么在触摸屏时代失败；TabletPC 与 iPad 两条平板路线的根本分歧；ShapeWriter 为什么比 Cirrin 快得多；EdgeWrite 为什么用&quot;撞角&quot;；SUS 为什么要正反交替；放声思考与 A/B 测试各自能发现什么。<strong>辨析</strong>——&quot;自动填充 vs 自动纠错 vs 自动补全&quot;；&quot;启发式评估 vs 认知性遍历&quot;；&quot;均值有差异 vs 差异显著&quot;。</p>
+</div>
+
+<nav class="pager"><a class="prev" href="12-pointing-devices.html">← 第 12 章 交互技术与指点设备</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

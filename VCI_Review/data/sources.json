@@ -1,0 +1,290 @@
+{
+  "generated_by": "scripts/sources.py",
+  "scope_note": "考试范围自第 18 讲（18-simulation.pdf）起，以第三次区间测试之后的内容为主；内容以课件与讲稿为准，电子书课后题仅作补充。",
+  "decks": [
+    {
+      "file": "18-simulation.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 107,
+      "rendered_pages": "work/pages/18-simulation",
+      "extracted_text": "work/text/18-simulation_pdf.txt",
+      "assigned_chapters": [
+        "01",
+        "02",
+        "03",
+        "04"
+      ],
+      "cited_by_chapters": [
+        "01",
+        "02",
+        "03",
+        "04"
+      ],
+      "note": ""
+    },
+    {
+      "file": "19-animation-IK.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 43,
+      "rendered_pages": "work/pages/19-animation-IK",
+      "extracted_text": "work/text/19-animation-IK_pdf.txt",
+      "assigned_chapters": [
+        "05"
+      ],
+      "cited_by_chapters": [
+        "05"
+      ],
+      "note": ""
+    },
+    {
+      "file": "20-animation (data driven).pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 69,
+      "rendered_pages": "work/pages/20-animation__data_driven_",
+      "extracted_text": "work/text/20-animation_data_driven__pdf.txt",
+      "assigned_chapters": [
+        "06"
+      ],
+      "cited_by_chapters": [
+        "06"
+      ],
+      "note": ""
+    },
+    {
+      "file": "21-visualization-volvis.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 65,
+      "rendered_pages": "work/pages/21-visualization-volvis",
+      "extracted_text": "work/text/21-visualization-volvis_pdf.txt",
+      "assigned_chapters": [
+        "07",
+        "08"
+      ],
+      "cited_by_chapters": [],
+      "note": ""
+    },
+    {
+      "file": "22-flow-vis.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 53,
+      "rendered_pages": "work/pages/22-flow-vis",
+      "extracted_text": "work/text/22-flow-vis_pdf.txt",
+      "assigned_chapters": [
+        "09"
+      ],
+      "cited_by_chapters": [
+        "09"
+      ],
+      "note": ""
+    },
+    {
+      "file": "23-infovis-1.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 76,
+      "rendered_pages": "work/pages/23-infovis-1",
+      "extracted_text": "work/text/23-infovis-1_pdf.txt",
+      "assigned_chapters": [
+        "10"
+      ],
+      "cited_by_chapters": [],
+      "note": ""
+    },
+    {
+      "file": "23-infovis-2.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 76,
+      "rendered_pages": "work/pages/23-infovis-1",
+      "extracted_text": "work/text/23-infovis-2_pdf.txt",
+      "assigned_chapters": [
+        "10"
+      ],
+      "cited_by_chapters": [],
+      "note": ""
+    },
+    {
+      "file": "24-visual-analysis.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 23,
+      "rendered_pages": "work/pages/24-visual-analysis",
+      "extracted_text": "work/text/24-visual-analysis_pdf.txt",
+      "assigned_chapters": [
+        "11"
+      ],
+      "cited_by_chapters": [
+        "11"
+      ],
+      "note": ""
+    },
+    {
+      "file": "25-1-Interaction-Pointing-Devices.pptx",
+      "type": "pptx",
+      "in_scope": true,
+      "pages": 39,
+      "rendered_pages": "work/pages/25-1-interaction",
+      "extracted_text": "work/text/25-1-Interaction-Pointing-Devices_pptx.txt",
+      "assigned_chapters": [
+        "12"
+      ],
+      "cited_by_chapters": [],
+      "note": "PPTX 已用 PowerPoint 转成 work/pptx/25-1.pdf；隐藏页见 scripts/coverage.py 的 PTX_HIDDEN"
+    },
+    {
+      "file": "26-History of Interaction Tech.pdf",
+      "type": "pdf",
+      "in_scope": true,
+      "pages": 48,
+      "rendered_pages": "work/pages/26-History_of_Interaction_Tech",
+      "extracted_text": "work/text/26-History_of_Interaction_Tech_pdf.txt",
+      "assigned_chapters": [
+        "13"
+      ],
+      "cited_by_chapters": [
+        "13"
+      ],
+      "note": ""
+    }
+  ],
+  "transcripts": [
+    {
+      "file": "可视计算与交互概论 - 2026-11-09第1-2节 - 楚梦渝.md",
+      "date": "2026-11-09",
+      "in_scope": false,
+      "cited_by_chapters": [],
+      "note": "第 18 讲之前的内容，不在考试范围"
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-10第5-6节 - 楚梦渝.md",
+      "date": "2026-11-10",
+      "in_scope": false,
+      "cited_by_chapters": [],
+      "note": "第 18 讲之前的内容，不在考试范围"
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-16第1-2节 - 楚梦渝.md",
+      "date": "2026-11-16",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "01",
+        "02",
+        "03"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-17第5-6节 - 楚梦渝.md",
+      "date": "2026-11-17",
+      "in_scope": false,
+      "cited_by_chapters": [],
+      "note": "对应第 18 讲之前的课件，不在考试范围"
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-23第1-2节 - 楚梦渝.md",
+      "date": "2026-11-23",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "04"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-24第5-6节 - 楚梦渝.md",
+      "date": "2026-11-24",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-11-30第1-2节 - 楚梦渝.md",
+      "date": "2026-11-30",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "06"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-12-01第5-6节 - 楚梦渝.md",
+      "date": "2026-12-01",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "09"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-12-07第1-2节 - 楚梦渝.md",
+      "date": "2026-12-07",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "02",
+        "05"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-12-08第5-6节 - 楚梦渝.md",
+      "date": "2026-12-08",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "11"
+      ],
+      "note": ""
+    },
+    {
+      "file": "可视计算与交互概论 - 2026-12-14第1-2节 - 楚梦渝.md",
+      "date": "2026-12-14",
+      "in_scope": true,
+      "cited_by_chapters": [
+        "13"
+      ],
+      "note": ""
+    }
+  ],
+  "other_materials": [
+    {
+      "file": "notes/vci-part1.pdf",
+      "in_scope": false,
+      "note": "用户自己的笔记，非课程原始材料"
+    },
+    {
+      "file": "notes/vci-part2.pdf",
+      "in_scope": false,
+      "note": "用户自己的笔记，非课程原始材料"
+    },
+    {
+      "file": "vci-part2.pdf",
+      "in_scope": false,
+      "note": "用户自己的笔记，非课程原始材料"
+    },
+    {
+      "file": "notes/bresenham.pdf",
+      "in_scope": false,
+      "note": "第 18 讲之前的内容，不在考试范围"
+    },
+    {
+      "file": "vci-part2.tmu",
+      "in_scope": false,
+      "note": "用户自己的笔记源文件"
+    }
+  ],
+  "pending": [
+    {
+      "item": "Lab 材料",
+      "note": "用户尚未提供；到位后按 README「吸收新材料」一节并入对应章节与知识点"
+    }
+  ]
+}

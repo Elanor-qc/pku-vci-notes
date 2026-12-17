@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 章 可视化基础与数据类型 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details open><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a><a class="lv3" href="#vis-definition">7.1 什么是可视化</a><a class="lv3" href="#vis-mosaic-example">7.2 一个完整例子：把交叉表变成马赛克图</a><a class="lv3" href="#vis-three-stages">7.3 可视化的三个阶段</a><a class="lv3" href="#vis-history">7.4 学科历史与学术生态</a><a class="lv3" href="#vis-domains">7.5 四个基本方向</a><a class="lv3" href="#vis-data-types">7.6 数据的性质与结构</a><a class="lv3" href="#vis-scalar-field">7.7 标量场可视化：颜色与等值线</a><a class="lv3" href="#vis-marching-squares">7.8 Marching Squares：二维等值线怎么提</a><a class="lv3" href="#vis-marching-cubes">7.9 Marching Cubes：三维等值面怎么提</a><a class="lv3" href="#vis-vector-field">7.10 向量场可视化：图元与流线</a><a class="lv3" href="#vis-scalar-vector-combo">7.11 标量场与向量场的组合</a><a class="lv3" href="#vis-tensor-field">7.12 张量场可视化</a><a class="lv3" href="#vis-surface-vs-volume">7.13 表面还是体</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 7 章 可视化概述与场数据</h1>
+<p>本章是可视化部分的第一章。它回答三个问题：可视化到底在做什么（7.1–7.5）、可视化面对的数据有哪些性质与结构（7.6）、按数据性质分有哪些最基本的绘制手段（7.7–7.13）。体渲染在第 8 章展开，流场可视化在第 9 章展开，信息可视化与可视分析在第 10、11 章展开。</p>
+<h2 id="vis-definition">7.1 什么是可视化<a class="anchor" href="#vis-definition" aria-label="链接">#</a></h2>
+<p>可视化（visualization）这个词被用得很滥，但在本课程里它有明确的含义：<strong>为数据生成图像，使数据更容易、更准确、更直观地被理解</strong>（课件 p.4）。它的目的有两个——<strong>视觉思考（visual thinking）<strong>与</strong>视觉交流（visual communication）</strong>，对应到知识生产的两个环节：<strong>知识发现（knowledge discovery）<strong>与</strong>知识传播（knowledge communication）</strong>。前者是对数据的挖掘，后者是把挖掘出的信息传给别人。</p>
+<p>可视化不是&quot;把数字画成漂亮的图&quot;，而是<strong>让原本看不出来的东西变得看得出来</strong>。课件用两个例子说明这一点。</p>
+<p><strong>达芬奇的水流手稿</strong>（课件 p.2）。达芬奇在《Codex Leicester》里画了水流注入水面后的涡旋结构。他观察到一个当时无法解释的现象：只有一部分水沿着注入方向正常向前推进，<strong>很多水反而反向流回来</strong>。今天我们知道这是流体的不可压缩性造成的——水被推向前，前方出现低压区，新的水被补充过来，于是形成涡流。也就是说，这张手稿帮助人类发现了&quot;流体不可压&quot;这一违背日常直觉的底层规律。这是科学可视化的雏形。</p>
+<p><strong>Gapminder</strong>（课件 p.3）。&quot;一个国家最近发展得怎么样&quot;是个很抽象的问题。Gapminder 把 200 年间 200 个国家的数据画成一张动态气泡图：横轴是 GDP，纵轴是平均寿命，气泡面积是人口。拖动年份滑块，就能看到代表中国的气泡从 2004 年到 2022 年沿纵轴从约 70 岁爬到接近 80 岁，代表印度的气泡因人口骤增而迅速变大。抽象问题变成了可以直接观看的运动。</p>
+<figure><img src="../assets/images/ch07-gapminder.png" alt="Gapminder 的气泡图：横轴 GDP、纵轴平均寿命、气泡面积表示人口，每个气泡是一个国家；这种&quot;位置 + 面积 + 时间动画&quot;的组合让&quot;一个国家发展得怎么样&quot;这个抽象问题变成可以直接观看的运动。课件 21-visualization-volvis.pdf p.3" loading="lazy"><figcaption>Gapminder 的气泡图：横轴 GDP、纵轴平均寿命、气泡面积表示人口，每个气泡是一个国家；这种&quot;位置 + 面积 + 时间动画&quot;的组合让&quot;一个国家发展得怎么样&quot;这个抽象问题变成可以直接观看的运动。<span class="src">课件 21-visualization-volvis.pdf p.3</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，可视化是分析问题、观察问题底层机制的主要手段；达芬奇手稿记录的现象（只有一部分水向前、很多水反向流回）在当时是神奇的，今天我们用流体的不可压缩性就能解释——有的流体被推向前，前方出现低压区，就有新的水被补充过来，自然形成涡流。这就是一次早期的科学可视化，它帮助人类发现了&quot;流体不可压&quot;这种违背直觉的事实。（2026-11-30 讲稿 01:05:16–01:06:45）</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把可视化概括为&quot;基于视觉的思考和交流&quot;两件事：思考体现了对数据的挖掘，交流体现了信息的传递，这两点是可视化中最重要的内容。（2026-11-30 讲稿 01:08:53–01:09:42）</p>
+</div>
+<h2 id="vis-mosaic-example">7.2 一个完整例子：把交叉表变成马赛克图<a class="anchor" href="#vis-mosaic-example" aria-label="链接">#</a></h2>
+<p>要理解可视化到底加了什么信息，最直接的办法是看一个从头做到底的例子。课件 p.5–p.9 用的是一份约 600 人的统计：横轴是<strong>发色</strong>（黑 / 棕 / 红 / 金），纵轴是<strong>瞳色</strong>（蓝 / 绿 / 榛 / 棕），每个格子是同时具有这两种属性的人数。</p>
+<p><strong>第一步：只看表。</strong> 如果只把数字列成表，你大概能读出&quot;棕色头发的人多&quot;&quot;棕色瞳孔的人多&quot;，但读不出<strong>这两个变量之间有没有关联</strong>。这正是表格的局限：它把数字摆对了位置，却没有把&quot;关联&quot;这种关系变成可以一眼看出的视觉属性。</p>
+<p><strong>第二步：把总数画成矩形，再按两个属性切格子。</strong> 取一个面积代表总人数的矩形，横轴按发色切分，列宽等于该发色人数占总人数的比例；纵轴按瞳色切分，行高等于该瞳色人数占总人数的比例。这一步已经比表格直观——你能看到&quot;棕发 + 棕瞳&quot;那一块面积明显大。</p>
+<p><strong>第三步：发现这个画法是错的。</strong> 问题在于：这样切出来的格子面积等于<strong>边际分布的乘积</strong>，也就是&quot;假设发色与瞳色相互独立&quot;时的期望人数。但发色和瞳色并不独立——棕发的人更可能配棕瞳，不是均匀地配各种瞳色。课件给了两个具体数字：棕发 + 蓝瞳，按独立假设应该是 103 人，实际只有 84 人；棕发 + 棕瞳，按独立假设应该是 106 人，实际是 119 人。也就是说，<strong>朴素画法画出来的面积编码的是&quot;独立假设&quot;，不是真实数据</strong>。</p>
+<p><strong>第四步：让面积等于真实人数。</strong> 不再均匀切分，而是调整每个格子的宽高，使格子面积正比于该组合的实际人数。这一步之后，&quot;哪里比独立假设多、哪里少&quot;就直接体现为面积的大小差异。</p>
+<p><strong>第五步：把&quot;偏离独立假设的程度&quot;编码成颜色。</strong> 比独立假设更常见的组合涂绿，比独立假设更少的涂红。颜色与面积此时承载的信息是冗余的——课件自己在 p.9 指出这一点，并说更省的做法是保留原来的均匀网格、只用颜色表示偏离。</p>
+<figure><img src="../assets/images/ch07-mosaic-plot.png" alt="发色 × 瞳色的马赛克图（mosaic plot）：横轴发色（Black/Brown/Red/Blond），纵轴瞳色（Blue/Green/Hazel/Brown），每个矩形的面积正比于同时具有这两种属性的人数；绿色表示该组合比&quot;两变量独立&quot;的期望更常见，红色表示更少见。要看的是：面积已经不再是均匀网格，而是按真实联合人数调整过的；颜色进一步把&quot;偏离独立假设多少&quot;直接标出来。课件 21-visualization-volvis.pdf p.9" loading="lazy"><figcaption>发色 × 瞳色的马赛克图（mosaic plot）：横轴发色（Black/Brown/Red/Blond），纵轴瞳色（Blue/Green/Hazel/Brown），每个矩形的面积正比于同时具有这两种属性的人数；绿色表示该组合比&quot;两变量独立&quot;的期望更常见，红色表示更少见。要看的是：面积已经不再是均匀网格，而是按真实联合人数调整过的；颜色进一步把&quot;偏离独立假设多少&quot;直接标出来。<span class="src">课件 21-visualization-volvis.pdf p.9</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师强调，可视化除了直观以外，还必须<strong>准确</strong>：如果只是按边际比例均匀切格子，画出来的面积代表的是&quot;两个变量独立&quot;时的期望，而不是真实数据。他举了具体数字——棕发配蓝瞳按独立假设应为 103 人，实际只有 84 人；棕发配棕瞳按独立假设应为 106 人，实际是 119 人——所以必须调整面积，让它真正反映数据之间的相关性。（2026-11-30 讲稿 01:11:42–01:14:28）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>面积编码和颜色编码可以承载同一份信息，此时二者冗余。课件 p.9 明确指出：对这份数据，更好的设计是保留均匀网格、只用颜色表示&quot;相对独立假设的偏离&quot;，而不是同时用面积和颜色表达同一件事。设计可视化时要问一句：这个通道是不是已经在别处用过了？</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.9 自身的红色含义前后不一致：正文图例写的是 <strong>red = less common</strong>（比独立假设更少见），而页脚那段红色批注里举的例子却是 <strong>&quot;red means larger than the rectangle&quot;</strong>（比均匀网格的格子更大，即更常见）。图上实际画出来的红格子是 Blond 发 + Brown 瞳这类&quot;比期望少&quot;的组合，所以<strong>以正文图例为准</strong>。看课件时留意这种同一页里两种说法的情况。</p>
+</div>
+<p>这个例子也说明了可视化真正的价值：表格里看不出的&quot;发色与瞳色相关&quot;，在马赛克图里变成了面积与颜色的差异。课件 p.10 给出的 visualcapitalist 网站就是这个思路的工业化版本——把主流经济数据做成数据驱动的可视化，并支持实时交互筛选。</p>
+<h2 id="vis-three-stages">7.3 可视化的三个阶段<a class="anchor" href="#vis-three-stages" aria-label="链接">#</a></h2>
+<p>无论科学可视化还是信息可视化，一件可视化的工作都要经过三个阶段（课件 p.11）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>英文</th>
+<th>要回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设计</td>
+<td>visual design</td>
+<td>决定怎样最好地呈现数据——哪些信息要突出，用什么视觉通道（位置、面积、颜色、长度）表达什么量</td>
+</tr>
+<tr>
+<td>实现</td>
+<td>implementation</td>
+<td>开发算法把设计变成图像，并且通常要支持实时交互</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>evaluation</td>
+<td>客观地确定这套呈现手段对<strong>任务表现</strong>的影响</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键在于这三个阶段不是一次性的流水线，而是一个<strong>循环</strong>：最初的认知决定可视化的手段，实现之后要评测它是否真的完成了任务目标，再根据评测结果回头修改设计、补充实现。评测不是收尾工作，而是下一轮设计的输入。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，设计阶段要靠对任务本身的判断和对数据的朴素理解，先决定&quot;哪些信息很可能是我们希望展示的信息&quot;——关联信息可能用面积或柱形图表达，更高维的信息可能需要高维可视化手段；实现阶段要求高效计算，并且因为可视化往往是交互学科，实现必须支持实时的交互调整；评测阶段要确定这套展示手段是否真的完成了任务目标，再根据结果回头重新设计、补充实现，所以可视化是一个不断循环的过程。（2026-11-30 讲稿 01:16:55–01:18:59）</p>
+</div>
+<h2 id="vis-history">7.4 学科历史与学术生态<a class="anchor" href="#vis-history" aria-label="链接">#</a></h2>
+<p>可视化作为独立学科只有三十多年（课件 p.12）。图形学按会议历史算约五十年，可视化更年轻。第一个专门的可视化会议是 1990 年由 Arie Kaufman 等人组织起来的。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>名称</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会议</td>
+<td>IEEE VIS（原 IEEE Visualization）</td>
+<td>下分 SciVis、InfoVis、VAST 三个分会</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>EuroVis、PacificVis、ChinaVis</td>
+<td>区域会议</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>ACM SIGGRAPH</td>
+<td>偶尔收录可视化论文</td>
+</tr>
+<tr>
+<td>期刊</td>
+<td>IEEE Transactions on Visualization and Computer Graphics（TVCG）</td>
+<td>主流期刊，创刊主编为 Arie Kaufman</td>
+</tr>
+<tr>
+<td>期刊</td>
+<td>Computer Graphics Forum</td>
+<td>主流期刊</td>
+</tr>
+<tr>
+<td>期刊</td>
+<td>ACM Transactions on Graphics</td>
+<td>偶尔收录</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中 <strong>VAST</strong> 是 Visual Analytics Science and Technology，即&quot;可视分析&quot;方向的会议。</p>
+<h2 id="vis-domains">7.5 四个基本方向<a class="anchor" href="#vis-domains" aria-label="链接">#</a></h2>
+<p>课件 p.13 按领域把可视化分成三类，再单列一个方向：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>对象</th>
+<th>典型例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>科学可视化（scientific visualization）</td>
+<td>仿真与计算结果</td>
+<td>机械工程、流体动力学、空气动力学、天气仿真</td>
+</tr>
+<tr>
+<td>医学可视化（medical visualization）</td>
+<td>生物医学影像</td>
+<td>MRI / CT / PET / 超声、共聚焦显微镜、显微断层扫描</td>
+</tr>
+<tr>
+<td>信息可视化（information visualization）</td>
+<td><strong>本身没有内在空间组织</strong>的数据</td>
+<td>地图、数学、分子、股票、金融、政治、航线、社交网络、事件、交通、软件、文本、音乐</td>
+</tr>
+<tr>
+<td>可视分析（visual analytics，VAST）</td>
+<td>交互式分析</td>
+<td>强调与用户的实时交互，让领域专家的知识在交互过程中协助完成分析</td>
+</tr>
+</tbody>
+</table></div>
+<p>科学可视化的定义（课件 p.14）是：用计算机图形学创建视觉图像，以帮助理解复杂且往往海量的、表示科学概念或结果的数值数据。</p>
+<p>医学可视化从 1980 年代开始，课件把它分成两类：<strong>真实数据</strong>可视化（CT、MRI 等实际采集的影像）与<strong>合成数据</strong>可视化（如 2017 年的手术机器人）。讲稿特别强调医学可视化里一个反直觉的要求：<strong>医生往往不要真实感的渲染</strong>，而是要看到物体内部的病理信息——立体展示能帮医生定位病灶在空间中的具体位置。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，仿真在医学可视化里依然非常重要：人体不仅是立体的，还有血液流动等物理过程。国内的一些流体仿真软件会模拟心脏运动中血液进出心室的过程，这类模拟可以服务于人造心脏瓣膜的研究——研究它能否被心肌自动驱动完成开合。我们显然不能直接在人体上做这类实验，所以仿真与可视化就成了辅助设计与辅助教学的重要手段。（2026-11-30 讲稿 01:26:47–01:28:09）</p>
+</div>
+<h2 id="vis-data-types">7.6 数据的性质与结构<a class="anchor" href="#vis-data-types" aria-label="链接">#</a></h2>
+<p>无论哪一种可视化，最终处理的对象都是数据。课件 p.18 从两个维度给数据分类：<strong>数据性质</strong>与<strong>数据结构</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>分类</th>
+<th>含义与例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据性质</td>
+<td>标量（scalar）</td>
+<td>单个数值，没有方向。例：温度、压强、势能、特征值</td>
+</tr>
+<tr>
+<td></td>
+<td>向量（vector）</td>
+<td>有方向与大小，各分量互相正交。例：速度场</td>
+</tr>
+<tr>
+<td></td>
+<td>张量（tensor）</td>
+<td>各维天然正交的高阶量。例：应力张量</td>
+</tr>
+<tr>
+<td>空间结构</td>
+<td>表面数据（surface data）</td>
+<td>网格或参数化表示，只定义在曲面上</td>
+</tr>
+<tr>
+<td></td>
+<td>体数据（volume data）</td>
+<td>定义在三维空间中。按存储方式再分：规则网格（rectilinear，医学 CT/MRI 与科学仿真最常见）、曲线网格（curvilinear，科学仿真）、非结构网格（unstructured，科学仿真）</td>
+</tr>
+<tr>
+<td>时间结构</td>
+<td>时序数据（spatiotemporal）</td>
+<td>数据序列，随时间变化</td>
+</tr>
+<tr>
+<td>非空间结构</td>
+<td>表、图、树、流</td>
+<td>信息可视化的主要对象，例如好友关系网络是一张图</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表决定了后面所有章节的分工：标量场与张量场在本章讲，体数据在第 8 章讲，向量场（流场）在第 9 章讲，表 / 图 / 树在第 10 章讲。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，讲课的重点是可视化基础，因此无论科学可视化、信息可视化还是医学可视化，最终要处理的对象都是海量数据；数据有标量、向量、张量等基本性质，也需要按空间结构分类——表面采集的数据、体数据、时序数据，以及以图结构为代表的非空间结构数据。（2026-11-30 讲稿 01:29:28–01:31:13）</p>
+</div>
+<h2 id="vis-scalar-field">7.7 标量场可视化：颜色与等值线<a class="anchor" href="#vis-scalar-field" aria-label="链接">#</a></h2>
+<p>标量场（scalar field）是一个函数 <span class="math-inline">\(f(x_1,\dots,x_n):\mathbb{R}^n\to\mathbb{R}\)</span>，即 <span class="math-inline">\(n\)</span> 个自变量决定一个数值。高度场、温度场、压强场、势能场、矩阵的特征值场都是标量场。标量场的复杂度几乎都在<strong>空间分布</strong>上，所以基本手段只有两种。</p>
+<p><span id="vis-scalar-colormap"></span>
+<strong>手段一：颜色映射（color mapping）。</strong> 把数值直接映射成颜色。这是最直接的做法：一眼就能看出哪里高哪里低。缺点是精度有限——人眼分辨颜色深浅的能力远不如分辨位置与长度。</p>
+<p><span id="vis-contour"></span>
+<strong>手段二：等值线 / 等值面（contour / iso-surface）。</strong> 把满足 <span class="math-inline">\(F(x)=c\)</span> 的点连起来，<span class="math-inline">\(c\)</span> 称为等值（iso-value）。等值线把连续场离散成&quot;这条线上值相同&quot;，从而把梯度方向（垂直于等值线）也暴露出来。</p>
+<figure><img src="../assets/images/ch07-scalar-contour-grid.png" alt="标量场上的等值线：格点上给出的是离散数值（这里是 1、2、3），蓝色曲线是满足 F(x)=c 的等值线。它说明等值线不是数据里现成的东西，而是从网格点上的数值&quot;提取&quot;出来的。课件 21-visualization-volvis.pdf p.19" loading="lazy"><figcaption>标量场上的等值线：格点上给出的是离散数值（这里是 1、2、3），蓝色曲线是满足 <span class="math-inline">\(F(x)=c\)</span> 的等值线。它说明等值线不是数据里现成的东西，而是从网格点上的数值&quot;提取&quot;出来的。<span class="src">课件 21-visualization-volvis.pdf p.19</span></figcaption></figure>
+<figure><img src="../assets/images/ch07-scalar-colormap.png" alt="用颜色映射 + 等值线叠加呈现一个二维标量场：色带表示数值大小，白色细线是等值线。要看的是两种手段可以叠加使用——颜色给出全局的高低分布，等值线给出具体的等值位置与梯度方向。课件 21-visualization-volvis.pdf p.19" loading="lazy"><figcaption>用颜色映射 + 等值线叠加呈现一个二维标量场：色带表示数值大小，白色细线是等值线。要看的是两种手段可以叠加使用——颜色给出全局的高低分布，等值线给出具体的等值位置与梯度方向。<span class="src">课件 21-visualization-volvis.pdf p.19</span></figcaption></figure>
+<h2 id="vis-marching-squares">7.8 Marching Squares：二维等值线怎么提<a class="anchor" href="#vis-marching-squares" aria-label="链接">#</a></h2>
+<p>问题很具体：数据只给在网格的<strong>格点</strong>上，等值线却要画在格点之间，怎么算？</p>
+<p>Marching Squares（行进正方形，课件 p.20）的思路是&quot;逐个格子处理&quot;，分三步。</p>
+<p><strong>第一步：按等值阈值二值化。</strong> 给定等值 <span class="math-inline">\(c\)</span>，把每个格点的值与 <span class="math-inline">\(c\)</span> 比较，大于等于记 1、小于记 0。这一步把连续场变成了 0/1 的二值图像。</p>
+<p><strong>第二步：查表决定每个格子里的线段。</strong> 一个格子有四个角点，每个角点 0 或 1，共 <span class="math-inline">\(2^4=16\)</span> 种组合。每种组合对应一种&quot;等值线在这个格子里长什么样&quot;——有的是一条斜线段，有的是两条平行线段，有的什么都不画。把这 16 种情形预先画好存成查找表（look-up table），运行时按四个角点的 0/1 组合查表即可。</p>
+<p><strong>第三步：用原始数值插值修正端点位置。</strong> 查表只告诉你&quot;线段连哪两条边&quot;，没告诉你端点在边上的<strong>具体位置</strong>。这时回到原始数值，在边的两个端点之间做线性插值：若边上两端点的值分别是 <span class="math-inline">\(v_0\)</span>、<span class="math-inline">\(v_1\)</span>，等值为 <span class="math-inline">\(c\)</span>，则端点位置参数为</p>
+<div class="math-display">\[t=\frac{c-v_0}{v_1-v_0}\]</div>
+<p>这一步把折线变成了平滑曲线。课件 p.20 明确把这两步分开画了出来：先&quot;查表把线段放进格子&quot;得到粗折线，再&quot;看原始数值做线性插值&quot;得到准确位置。</p>
+<figure><img src="../assets/images/ch07-marching-squares.png" alt="Marching Squares 的前两步：左边是原始标量网格（1/2/3 三个数值）；中间是按等值阈值二值化之后的 0/1 网格（外圈 0、内圈 1）；右边是把 0/1 网格转成&quot;格子&quot;——注意这一格的画法是**实心黑点对应 0、空心白点对应 1**（外圈全是实心、内圈 3×3 全是空心）。每个由四个相邻格点围成的小方格是一个待处理的 cell。课件 21-visualization-volvis.pdf p.20" loading="lazy"><figcaption>Marching Squares 的前两步：左边是原始标量网格（1/2/3 三个数值）；中间是按等值阈值二值化之后的 0/1 网格（外圈 0、内圈 1）；右边是把 0/1 网格转成&quot;格子&quot;——注意这一格的画法是**实心黑点对应 0、空心白点对应 1**（外圈全是实心、内圈 3×3 全是空心）。每个由四个相邻格点围成的小方格是一个待处理的 cell。<span class="src">课件 21-visualization-volvis.pdf p.20</span></figcaption></figure>
+<figure><img src="../assets/images/ch07-marching-squares-table.png" alt="Marching Squares 的 16 种查找表情形：四个角点的 0/1 组合决定格子里的等值线段形状，Case 0（四个角点全空心）与 Case 15（四个角点全实心）都没有线段；Case 3、6、9、12 是一条轴对齐的线段；其余是斜线段。**这一格的画法与上一张相反：实心黑点对应 1、空心白点对应 0**，编号沿用维基百科的角点顺序（左下=1、右下=2、右上=4、左上=8），所以 Case 编号就是四个角点按位或出来的整数。课件 21-visualization-volvis.pdf p.20" loading="lazy"><figcaption>Marching Squares 的 16 种查找表情形：四个角点的 0/1 组合决定格子里的等值线段形状，Case 0（四个角点全空心）与 Case 15（四个角点全实心）都没有线段；Case 3、6、9、12 是一条轴对齐的线段；其余是斜线段。**这一格的画法与上一张相反：实心黑点对应 1、空心白点对应 0**，编号沿用维基百科的角点顺序（左下=1、右下=2、右上=4、左上=8），所以 Case 编号就是四个角点按位或出来的整数。<span class="src">课件 21-visualization-volvis.pdf p.20</span></figcaption></figure>
+<figure><img src="../assets/images/ch07-marching-squares-result.png" alt="Marching Squares 的后两步：上排是&quot;查表把线段放进格子&quot;得到的粗折线（蓝色），下排是&quot;用原始数值做线性插值修正端点位置&quot;之后的平滑曲线（蓝色）。对比上下两排可以看到插值这一步把折线变成了光滑的等值线。课件 21-visualization-volvis.pdf p.20" loading="lazy"><figcaption>Marching Squares 的后两步：上排是&quot;查表把线段放进格子&quot;得到的粗折线（蓝色），下排是&quot;用原始数值做线性插值修正端点位置&quot;之后的平滑曲线（蓝色）。对比上下两排可以看到插值这一步把折线变成了光滑的等值线。<span class="src">课件 21-visualization-volvis.pdf p.20</span></figcaption></figure>
+<pre><code class="hl">marching_squares(grid, c):
+    # 角点顺序必须与查找表一致：左下=1、右下=2、右上=4、左上=8
+    for each cell (四个相邻格点 p0..p3，按上面的位权排列):
+        idx = 0
+        for i in 0..3:
+            if value(p_i) &gt;= c: idx |= (1 &lt;&lt; i)
+        segments = LOOKUP[idx]          # 查表得到本 cell 内的线段（哪两条边相连）
+        for each segment (edge_a, edge_b):
+            # 端点位置必须回到原始数值做线性插值
+            pa = lerp_on_edge(edge_a, c)
+            pb = lerp_on_edge(edge_b, c)
+            emit_line(pa, pb)
+
+lerp_on_edge(edge, c):
+    v0, v1 = edge 两端点的原始数值
+    t = (c - v0) / (v1 - v0)           # 线性插值参数
+    return edge.p0 + t * (edge.p1 - edge.p0)
+</code></pre>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>查表和插值是两个不同的步骤，缺一不可：查表只决定连哪两条边，插值才决定端点落在边上的哪里。只查表不插值得到的等值线是锯齿状的折线；只插值不查表则不知道该连哪些边。</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.20 的两张图用了<strong>相反的黑白约定</strong>：&quot;Binary image to cells&quot; 那张是实心黑点 = 0、空心白点 = 1（外圈 0 画成实心）；而查找表那张是实心黑点 = 1、空心白点 = 0（沿用维基百科的 Case 编号）。这不是你记错了，课件本身就不一致。<strong>但它不影响算法</strong>：Case <span class="math-inline">\(k\)</span> 与 Case <span class="math-inline">\(15-k\)</span> 互为补集，两者的等值线形状完全相同（只是把内外翻转），所以无论按哪种约定编码，查出来的线段都一样。真正要固定的是<strong>角点编号顺序</strong>——左下 1、右下 2、右上 4、左上 8，编号错了查表才会错。</p>
+</div>
+<h2 id="vis-marching-cubes">7.9 Marching Cubes：三维等值面怎么提<a class="anchor" href="#vis-marching-cubes" aria-label="链接">#</a></h2>
+<p>Marching Cubes（行进立方体，课件 p.21）是 Marching Squares 在三维的直接推广。一个立方体有 8 个角点，每个角点 0 或 1，共 <span class="math-inline">\(2^8=256\)</span> 种组合。但直接存 256 个模型不现实——利用<strong>对称性</strong>（立方体的旋转与镜像，以及&quot;内外翻转&quot;这个补充情形），256 种组合可以归并成 15 种基本情形。课件 p.21 画的就是这 15 种（Case 0 到 Case 14），每种给出若干个三角形。</p>
+<figure><img src="../assets/images/ch07-marching-cubes.png" alt="Marching Cubes 的 15 种基本情形：灰色三角形是本立方体内生成的等值面片，**黑色小圆点标出的是被这层面片&quot;切掉&quot;的那些角点**（Case 0 没有圆点也没有三角形；Case 1 只有一个圆点，生成一个三角形；Case 2 有两个相邻圆点，生成一个四边形即两个三角形）。256 种角点组合经旋转、镜像与内外翻转归并为这 15 种。课件没有给图例说明圆点代表&quot;值大于等值&quot;还是&quot;小于等值&quot;，通常按惯例读作&quot;内部&quot;（值大于等值）。要看的是每种情形给出的都是一个或多个三角形，而不是一整块曲面——等值面是由这些小三角形拼接出来的。课件 21-visualization-volvis.pdf p.21" loading="lazy"><figcaption>Marching Cubes 的 15 种基本情形：灰色三角形是本立方体内生成的等值面片，**黑色小圆点标出的是被这层面片&quot;切掉&quot;的那些角点**（Case 0 没有圆点也没有三角形；Case 1 只有一个圆点，生成一个三角形；Case 2 有两个相邻圆点，生成一个四边形即两个三角形）。256 种角点组合经旋转、镜像与内外翻转归并为这 15 种。课件没有给图例说明圆点代表&quot;值大于等值&quot;还是&quot;小于等值&quot;，通常按惯例读作&quot;内部&quot;（值大于等值）。要看的是每种情形给出的都是一个或多个三角形，而不是一整块曲面——等值面是由这些小三角形拼接出来的。<span class="src">课件 21-visualization-volvis.pdf p.21</span></figcaption></figure>
+<p>医学影像是 Marching Cubes 最主要的应用场景：给 CT 数据一个等值，提取出来的就是皮肤表面；换一个更高的等值继续往里提取，得到的就是大脑皮层表面。</p>
+<figure><img src="../assets/images/ch07-isosurface.png" alt="二维等值线与三维等值面的对照：(a) 头部 CT 切片上的二维等值线，(b) 同一份数据提取出的三维等值面（头骨）。要看的是同一个标量场在二维与三维下提取结果的对应关系——二维里的一条闭合等值线，在三维里就是一个闭合曲面与该切片的交线。课件 21-visualization-volvis.pdf p.21" loading="lazy"><figcaption>二维等值线与三维等值面的对照：(a) 头部 CT 切片上的二维等值线，(b) 同一份数据提取出的三维等值面（头骨）。要看的是同一个标量场在二维与三维下提取结果的对应关系——二维里的一条闭合等值线，在三维里就是一个闭合曲面与该切片的交线。<span class="src">课件 21-visualization-volvis.pdf p.21</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师回顾了 Marching Cubes 的做法：先根据等值面确定 0/1 的分割（哪些在内部、哪些在外部），然后在每个小立方体内根据内外关系确定等值面长在哪里，一边行进一边构建表面。医学可视化中一个很重要的内容就是等值面提取——换一个等值继续深入提取，就能拿到大脑皮层表面这类内部结构。（2026-11-30 讲稿 01:33:42–01:35:10）</p>
+</div>
+<p>Marching Cubes 的局限也在这里：它一次只给你<strong>一个</strong>等值面，而等值面本身是不透明的。<strong>如果你既想看表面又想看内部，表面提取就不够用了</strong>——这正是第 8 章体渲染要解决的问题。</p>
+<h2 id="vis-vector-field">7.10 向量场可视化：图元与流线<a class="anchor" href="#vis-vector-field" aria-label="链接">#</a></h2>
+<p>向量场（vector field）里每个数据点带一个向量，最典型的就是流体的速度场。两种最基本的手段：</p>
+<p><span id="vis-vector-glyph"></span>
+<strong>图元（glyph）。</strong> 在每个数据点上画一条<strong>有方向、按大小缩放</strong>的线段：起点是该数据点，方向由向量分量 <span class="math-inline">\((v_x,v_y,v_z)\)</span> 决定。二维里用箭头，三维里用带体积的箭头或锥体。</p>
+<figure><img src="../assets/images/ch07-vector-glyph.png" alt="向量图元（glyph）：左边是只画方向的一组线段，右边是带箭头的二维图元与带体积的三维图元。要看的是图元把&quot;方向 + 大小&quot;两个量同时编码进了几何形状。课件 21-visualization-volvis.pdf p.22" loading="lazy"><figcaption>向量图元（glyph）：左边是只画方向的一组线段，右边是带箭头的二维图元与带体积的三维图元。要看的是图元把&quot;方向 + 大小&quot;两个量同时编码进了几何形状。<span class="src">课件 21-visualization-volvis.pdf p.22</span></figcaption></figure>
+<figure><img src="../assets/images/ch07-vector-arrowfield.png" alt="用箭头图元可视化一个二维向量场：每个箭头从一个采样点出发，指向该点的向量方向，长度反映大小。密集处会互相遮挡，这是图元法的主要缺点。课件 21-visualization-volvis.pdf p.22" loading="lazy"><figcaption>用箭头图元可视化一个二维向量场：每个箭头从一个采样点出发，指向该点的向量方向，长度反映大小。密集处会互相遮挡，这是图元法的主要缺点。<span class="src">课件 21-visualization-volvis.pdf p.22</span></figcaption></figure>
+<p>箭头图元的好处是<strong>直接</strong>：人眼能立刻捕捉到&quot;这里有涡旋&quot;&quot;这里有岔路&quot;。缺点是数据一密就互相遮挡，而且每个箭头只反映<strong>局部</strong>的向量，看不出整体结构。</p>
+<p><span id="vis-streamline"></span>
+<strong>流线（streamline）。</strong> 沿着向量场做积分得到的曲线，满足</p>
+<div class="math-display">\[\vec{x}(t)=\int_{t} \vec{V}\,\mathrm{d}t\]</div>
+<p>课件 p.23 给出了同一条定义的两种写法：微分形式 <span class="math-inline">\(\mathrm{d}\vec{x}=\vec{V}\,\mathrm{d}t\)</span>（位移等于速度乘时间）与积分形式；实际计算用离散形式</p>
+<div class="math-display">\[\vec{x}_{i+1}=\vec{x}_i+\vec{V}_i\,\Delta t\]</div>
+<p>也就是从初始位置出发，每一步用当前位置的<strong>瞬时速度</strong>推进一小步，把走过的位置连起来就是流线。</p>
+<figure><img src="../assets/images/ch07-streamline-curve.png" alt="流线是一条积分曲线：红色曲线上每一点的切线方向（红色箭头）就是该点此刻的速度方向。课件 21-visualization-volvis.pdf p.23" loading="lazy"><figcaption>流线是一条积分曲线：红色曲线上每一点的切线方向（红色箭头）就是该点此刻的速度方向。<span class="src">课件 21-visualization-volvis.pdf p.23</span></figcaption></figure>
+<figure><img src="../assets/images/ch07-streamline-steps.png" alt="流线的离散推进过程：从 Initial position 出发，每一步用当前位置的瞬时速度（Instantaneous velocity 箭头）前进一小步，逐步逼近 Final position。课件 21-visualization-volvis.pdf p.23" loading="lazy"><figcaption>流线的离散推进过程：从 Initial position 出发，每一步用当前位置的瞬时速度（Instantaneous velocity 箭头）前进一小步，逐步逼近 Final position。<span class="src">课件 21-visualization-volvis.pdf p.23</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，物理仿真更关心速度场本身，而在可视化里人们更关心流线、路径线这类从速度场中提取出来的线；这些方法是在航空器、导弹等设计任务中逐步发展起来的，也是后面科学可视化部分的重要内容。（2026-11-30 讲稿 01:35:36–01:36:31）</p>
+</div>
+<p>流线只是流场可视化的一类方法。课件 p.24 列举了同一份流场的多种画法：流线、粒子、拓扑方法、LIC（线积分卷积）、spot noise、涂抹（smeared）、扭曲（warped）、时间线（timelines）——课件自己写了&quot;Flow Visualization: a big subject!&quot;。这部分是第 9 章的内容。</p>
+<h2 id="vis-scalar-vector-combo">7.11 标量场与向量场的组合<a class="anchor" href="#vis-scalar-vector-combo" aria-label="链接">#</a></h2>
+<p>实际数据常常同时带多个场。天气就是最典型的例子：<strong>既要看温度场怎么分布（标量），又要看气流怎么旋转（向量）</strong>。这时就要把两种手段叠在同一张图上：颜色表达标量，方向表达向量。</p>
+<p>课件 p.25 给出的例子是用传统**风羽（wind barb）**表示风向风速，再叠加流线。风羽是气象学的标准图元：一根杆表示风向，杆上的小旗与小横线表示风速等级。</p>
+<figure><img src="../assets/images/ch07-scalar-vector-wind.png" alt="标量场与向量场叠加：风场用风羽（wind barb）表示方向与风速，温度场用颜色表示。要看的是同一张图上颜色（标量通道）与风羽 / 流线（向量通道）各自承担什么信息，两者互不遮挡。课件 21-visualization-volvis.pdf p.25" loading="lazy"><figcaption>标量场与向量场叠加：风场用风羽（wind barb）表示方向与风速，温度场用颜色表示。要看的是同一张图上颜色（标量通道）与风羽 / 流线（向量通道）各自承担什么信息，两者互不遮挡。<span class="src">课件 21-visualization-volvis.pdf p.25</span></figcaption></figure>
+<p>课件 p.26 推荐的 windy.com 就是这个思路的实时版本：它把各大气象卫星的数据汇总到一张地图上，同时呈现实时温度、风向、降雨、雷暴概率、空气质量，并支持交互——选择想看的物理量、做历史回顾或未来预测。</p>
+<h2 id="vis-tensor-field">7.12 张量场可视化<a class="anchor" href="#vis-tensor-field" aria-label="链接">#</a></h2>
+<p><span id="vis-cauchy-stress"></span>
+张量场（tensor field）常见于更偏科学可视化的场景，因为这类数据各维天然正交。课件 p.27 用的是<strong>柯西应力张量（Cauchy stress tensor）</strong> <span class="math-inline">\(\boldsymbol{\sigma}\)</span>。它的物理含义是：在连续体内部任取一个点和一个截面，截面法向为 <span class="math-inline">\(\mathbf{n}\)</span>，则该截面上的实际内力（traction）为</p>
+<div class="math-display">\[\mathbf{t}=\boldsymbol{\sigma}\,\mathbf{n}\]</div>
+<p>应力张量是二阶张量，也就是一个 <span class="math-inline">\(3\times3\)</span> 的矩阵。理解它的最好方式是<strong>手术切口</strong>：软组织内部每一点都有应力张量，你要选一个地方切开，就想知道哪里拉力紧、哪里松弛。沿着松弛的方向切，两侧软组织变形不大；如果在拉力很紧的地方切，切的瞬间大量弹性能释放，伤口可能直接崩裂。</p>
+<figure><img src="../assets/images/ch07-cauchy-stress.png" alt="柯西应力张量的几何含义：左图是坐标系 e_1,e_2,e_3；中图在连续体上取一个法向为 \mathbf{n} 的截面，截面上的内力为 \mathbf{t}；右图是另一侧法向为 -\mathbf{n} 的截面，内力为 -\mathbf{t}。要看的是 \mathbf{t}=\boldsymbol{\sigma}\mathbf{n} 这个关系——同一个 \boldsymbol{\sigma}，换一个截面法向就得到不同的内力。课件 21-visualization-volvis.pdf p.27" loading="lazy"><figcaption>柯西应力张量的几何含义：左图是坐标系 <span class="math-inline">\(e_1,e_2,e_3\)</span>；中图在连续体上取一个法向为 <span class="math-inline">\(\mathbf{n}\)</span> 的截面，截面上的内力为 <span class="math-inline">\(\mathbf{t}\)</span>；右图是另一侧法向为 <span class="math-inline">\(-\mathbf{n}\)</span> 的截面，内力为 <span class="math-inline">\(-\mathbf{t}\)</span>。要看的是 <span class="math-inline">\(\mathbf{t}=\boldsymbol{\sigma}\mathbf{n}\)</span> 这个关系——同一个 <span class="math-inline">\(\boldsymbol{\sigma}\)</span>，换一个截面法向就得到不同的内力。<span class="src">课件 21-visualization-volvis.pdf p.27</span></figcaption></figure>
+<p><span id="vis-tensor-glyph"></span>
+二阶张量怎么画？标准做法是<strong>取特征向量与特征值</strong>。特征向量是&quot;乘以这个矩阵之后方向不变&quot;的方向，也就是这个张量的主变化方向。课件 p.28 的图元法就是画一个椭球：椭球的主轴方向对齐特征向量，主轴长度对应特征值。</p>
+<figure><img src="../assets/images/ch07-tensor-glyph.png" alt="张量图元：左边三行是三种椭球图元（长条、扁盘、球），中间一列标出对应的特征向量轴（红蓝两色线段），右边一列是&quot;椭球家族&quot;——从极扁的盘到拉长的椭球，形状连续变化反映特征值之比。要看的是图元的形状与朝向完全由张量的特征分解决定。课件 21-visualization-volvis.pdf p.27" loading="lazy"><figcaption>张量图元：左边三行是三种椭球图元（长条、扁盘、球），中间一列标出对应的特征向量轴（红蓝两色线段），右边一列是&quot;椭球家族&quot;——从极扁的盘到拉长的椭球，形状连续变化反映特征值之比。要看的是图元的形状与朝向完全由张量的特征分解决定。<span class="src">课件 21-visualization-volvis.pdf p.27</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师用手术切口解释了应力张量可视化的意义：知道内部应力张量的分布后，你会想沿松弛的方向下刀，这样两边软组织的变形不会太剧烈；如果在很紧张的地方下刀，弹性势能会在切开的一瞬间释放出来，伤口可能崩裂。所以医疗上对这种很抽象的高阶张量数据有实际的可视化需求。（2026-11-30 讲稿 01:39:45–01:42:30）</p>
+</div>
+<p>课件 p.28 还指出张量场可视化本身也是一个大题目，主要有三大类方法：<strong>基于纹理（texture-based）</strong>、<strong>基于图元（glyph-based）</strong>、<strong>基于几何（geometry-based）</strong>。此外还可以先提取特征向量，把它当作一个向量场来画；或者提取几何连通信息做几何可视化。</p>
+<h2 id="vis-surface-vs-volume">7.13 表面还是体<a class="anchor" href="#vis-surface-vs-volume" aria-label="链接">#</a></h2>
+<p>本章最后要回答一个分岔问题：标量场在三维空间里分布时，到底该画<strong>表面</strong>还是画<strong>体</strong>？</p>
+<ul>
+<li><strong>表面可视化（iso-surfacing）</strong>：用 Marching Cubes 提取某个等值面，把表面画出来。你看到的是一个不透明的壳。</li>
+<li><strong>体可视化（volume rendering）</strong>：直接把三维标量场渲染出来，像一团有颜色的果冻。内部信息不会被遮住。</li>
+</ul>
+<figure><img src="../assets/images/ch07-surface-vs-volume.png" alt="表面可视化与体渲染的对照：左边是对一份人体 CT 数据做等值面提取（iso-surfacing）得到的表面渲染，只给出一个不透明的壳；右边是另一份数据——斑马鱼头部（zebra fish head）的体渲染，能同时看到表面与内部结构。课件只是把两种可视化方式并排放在一起，**两侧并不是同一份数据**。课件 21-visualization-volvis.pdf p.29" loading="lazy"><figcaption>表面可视化与体渲染的对照：左边是对一份人体 CT 数据做等值面提取（iso-surfacing）得到的表面渲染，只给出一个不透明的壳；右边是另一份数据——斑马鱼头部（zebra fish head）的体渲染，能同时看到表面与内部结构。<span class="src">课件只是把两种可视化方式并排放在一起，**两侧并不是同一份数据**。课件 21-visualization-volvis.pdf p.29</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，表面可视化展示的都是二维表面上的信息，适合不透明的物体；体渲染往往是真的需要内部数据、要把内部也渲染出来，因为那些数据在表面渲染里会被遮住。但体渲染明显比表面渲染更耗时耗力，所以只有在确实需要同时看到内部与表面数据时才值得用。（2026-11-30 讲稿 01:44:44–01:45:34）</p>
+</div>
+<p>体渲染怎么做，是第 8 章的全部内容。</p>
+
+<nav class="pager"><a class="prev" href="06-data-driven-animation.html">← 第 06 章 数据驱动的角色动画</a><a class="next" href="08-volume-rendering.html">第 08 章 体渲染 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

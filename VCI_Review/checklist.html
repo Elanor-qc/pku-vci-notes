@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识清单 · VCI 期末复习</title>
+<link rel="stylesheet" href="./assets/math/katex.min.css">
+<link rel="stylesheet" href="./assets/css/style.css">
+
+</head>
+<body data-root=".">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="./index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="./index.html">首页</a>
+    <a href="./checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="./chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="./chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="./chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="./chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="./chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="./chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="./chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="./chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="./chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="./chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="./chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="./chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="./chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+
+<h1>知识清单</h1>
+<p>按章节与主题列出全部知识点。勾选状态保存在本机浏览器中，刷新不会丢失；
+建议每天结束时用「导出进度」存一份 JSON 作为备份。</p>
+
+<div class="ck-toolbar">
+  <input type="search" id="ck-q" placeholder="搜索知识点…">
+  <label><input type="checkbox" data-level="S"> <span class="badge badge-S">S</span></label>
+  <label><input type="checkbox" data-level="A"> <span class="badge badge-A">A</span></label>
+  <label><input type="checkbox" data-level="B"> <span class="badge badge-B">B</span></label>
+  <label><input type="checkbox" data-level="C"> <span class="badge badge-C">C</span></label>
+  <select id="ck-mastery">
+    <option value="">全部掌握要求</option>
+    <option>了解</option><option>理解</option><option>记忆</option><option>辨析</option>
+    <option>计算</option><option>推导</option><option>实现</option>
+  </select>
+  <label><input type="checkbox" id="ck-undone"> 只看未完成</label>
+  <button type="button" id="ck-expand" data-state="open">全部折叠</button>
+  <button type="button" id="ck-reset">重置筛选</button>
+  <button type="button" id="ck-export">导出进度</button>
+  <button type="button" id="ck-import">导入进度</button>
+  <input type="file" id="ck-file" accept="application/json" hidden>
+  <button type="button" id="ck-clear">清空记录</button>
+</div>
+
+<div class="ck-progress">
+  <div class="ck-bar"><i id="ck-total-bar"></i></div>
+  <p class="ck-summary">全课程已完成 <b id="ck-total-text">0 / 0</b> 个知识点
+    （共 298 个：S 68 / A 141 / B 70 / C 19）</p>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div class="v" id="ck-lv-S">0 / 0</div><div class="k">S 级（核心重点）</div>
+    <div class="ck-bar" style="margin-top:.35rem"><i id="ck-lv-S-bar"></i></div></div>
+  <div class="stat"><div class="v" id="ck-lv-A">0 / 0</div><div class="k">A 级（重要知识）</div>
+    <div class="ck-bar" style="margin-top:.35rem"><i id="ck-lv-A-bar"></i></div></div>
+</div>
+
+<h2>各章进度</h2>
+<div class="stat-row"><div class="stat"><div class="v" id="ck-ch-01-sim-overview">0 / 0</div><div class="k">第 01 章 动画与物理仿真总览</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-01-sim-overview-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-02-spring-mass">0 / 0</div><div class="k">第 02 章 弹簧质点系统与时间积分</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-02-spring-mass-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-03-fem">0 / 0</div><div class="k">第 03 章 连续介质力学与有限元方法简介</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-03-fem-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-04-fluid">0 / 0</div><div class="k">第 04 章 流体仿真</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-04-fluid-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-05-skeleton-ik">0 / 0</div><div class="k">第 05 章 骨骼动画与反向运动学</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-05-skeleton-ik-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-06-data-driven-animation">0 / 0</div><div class="k">第 06 章 数据驱动的角色动画</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-06-data-driven-animation-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-07-vis-basics">0 / 0</div><div class="k">第 07 章 可视化基础与数据类型</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-07-vis-basics-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-08-volume-rendering">0 / 0</div><div class="k">第 08 章 体渲染</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-08-volume-rendering-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-09-flow-vis">0 / 0</div><div class="k">第 09 章 流场可视化</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-09-flow-vis-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-10-infovis">0 / 0</div><div class="k">第 10 章 信息可视化</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-10-infovis-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-11-visual-analytics">0 / 0</div><div class="k">第 11 章 可视分析</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-11-visual-analytics-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-12-pointing-devices">0 / 0</div><div class="k">第 12 章 交互技术与指点设备</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-12-pointing-devices-bar"></i></div></div><div class="stat"><div class="v" id="ck-ch-13-hci-history-usability">0 / 0</div><div class="k">第 13 章 交互技术史与可用性评估</div><div class="ck-bar" style="margin-top:.35rem"><i id="ck-ch-13-hci-history-usability-bar"></i></div></div></div>
+
+<h2>知识点</h2>
+<div id="ck-root"></div>
+
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="./assets/math/katex.min.js"></script>
+<script src="./assets/math/contrib/auto-render.min.js"></script>
+<script src="./assets/js/search-index.js"></script>
+<script src="./assets/js/app.js"></script>
+<script src="assets/js/checklist-data.js"></script>
+<script src="assets/js/checklist.js"></script>
+</body>
+</html>

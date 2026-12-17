@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 08 章 体渲染 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details open><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a><a class="lv3" href="#vol-why-volume">8.1 为什么要体渲染</a><a class="lv3" href="#vol-voxel">8.2 体素</a><a class="lv3" href="#vol-surface-vs-volume">8.3 表面渲染与体渲染的对比</a><a class="lv3" href="#vol-pixel-vs-voxel-order">8.4 像素序与体素序</a><a class="lv3" href="#vol-raycast-setup">8.5 光线投射的基本设置</a><a class="lv3" href="#vol-five-steps">8.6 基本光线投射算法的五个步骤</a><a class="lv3" href="#vol-interpolation">8.7 步骤一：插值</a><a class="lv3" href="#vol-gradient">8.8 步骤二：梯度估计</a><a class="lv3" href="#vol-transfer-function">8.9 步骤三：分类与传递函数</a><a class="lv3" href="#vol-shading">8.10 步骤四：着色</a><a class="lv3" href="#vol-compositing">8.11 步骤五：合成</a><a class="lv3" href="#vol-early-ray-termination">8.12 提前光线终止</a><a class="lv3" href="#vol-pre-post-classification">8.13 先分类还是后分类</a><a class="lv3" href="#vol-sampling-aliasing">8.14 透视投影、走样与采样策略</a><a class="lv3" href="#vol-acceleration">8.15 体渲染的加速</a><a class="lv3" href="#vol-splatting">8.16 体溅射</a><a class="lv3" href="#vol-hardware">8.17 专用硬件与通用图形硬件</a><a class="lv3" href="#vol-gaussian-splatting">8.18 高斯溅射</a><a class="lv3" href="#vol-mixing-surface-volume">8.19 表面与体混合</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 8 章 体渲染：光线投射、传递函数与溅射</h1>
+<p>第 7 章讲的是&quot;数据是什么&quot;，本章讲&quot;体数据怎么变成图像&quot;。核心是一条主线：体渲染有<strong>像素序</strong>（光线投射）和<strong>体素序</strong>（溅射）两种做法；光线投射的五个步骤里，<strong>传递函数</strong>决定最终画面长什么样，<strong>合成</strong>决定颜色怎么累积；为了实时，又引出采样策略、加速结构、专用硬件与 3D 高斯溅射。第 9 章的流场可视化会直接复用本章的光线投射与合成思想。</p>
+<h2 id="vol-why-volume">8.1 为什么要体渲染<a class="anchor" href="#vol-why-volume" aria-label="链接">#</a></h2>
+<p>第 7 章的等值面（iso-surface）方法把体数据里满足 <span class="math-inline">\(f(x,y,z)=c\)</span> 的那个面提取出来画成网格。它的前提是：<strong>你关心的信息恰好在一个表面上</strong>。但很多数据不是这样。</p>
+<p>课件 p.29 把标量场三维可视化分成两条路：等值面提取（iso-surfacing）与体渲染（volume rendering），并用斑马鱼头部（Zebra fish head）作为体渲染的例子。课件 p.32 用同一份数据做了对比：左边是把等值面 <span class="math-inline">\(f(x,y,z)=c\)</span> 光线追踪出来的结果，右边是同一份数据直接按体渲染画出来的结果。</p>
+<figure><img src="../assets/images/ch08-surface-vs-volume.png" alt="同一份体数据的两种画法。左：提取等值面 f(x,y,z)=c 并做光线追踪，只能看到一层不透明的表面；右：同一份数据直接做体渲染，内部的结构以半透明的方式叠加出来。要看的是右图里那些左图完全看不到的内部细节。课件 21-visualization-volvis.pdf p.32" loading="lazy"><figcaption>同一份体数据的两种画法。左：提取等值面 <span class="math-inline">\(f(x,y,z)=c\)</span> 并做光线追踪，只能看到一层不透明的表面；右：同一份数据直接做体渲染，内部的结构以半透明的方式叠加出来。要看的是右图里那些左图完全看不到的内部细节。<span class="src">课件 21-visualization-volvis.pdf p.32</span></figcaption></figure>
+<p>体渲染的出发点是：<strong>有些数据天然就是体，而不是面</strong>（课件 p.32 原话：Some data is more naturally modeled as a volume, not a surface）。既然数据本身定义在三维空间里，就不要先把它压成一个面再画，而是直接把它画出来。</p>
+<h2 id="vol-voxel">8.2 体素<a class="anchor" href="#vol-voxel" aria-label="链接">#</a></h2>
+<p>体数据离散化之后的基本单元叫<strong>体素（voxel）</strong>，即&quot;体积像素&quot;。课件 p.31 的定义是：体素构成一个被离散化之后的体对象（Voxels constituting a volumetric object after it has been discretized）。体素是规则网格上的一个小立方体，每个立方体上存一个（或多个）标量值。</p>
+<figure><img src="../assets/images/ch08-voxel.png" alt="体素示意。左：一个被离散化之后的体对象，整个立方体被切成规则的小立方体；右：把其中一部分体素挖掉，可以看到内部同样由体素构成。课件 21-visualization-volvis.pdf p.31" loading="lazy"><figcaption>体素示意。左：一个被离散化之后的体对象，整个立方体被切成规则的小立方体；右：把其中一部分体素挖掉，可以看到内部同样由体素构成。<span class="src">课件 21-visualization-volvis.pdf p.31</span></figcaption></figure>
+<p>理解体素时要注意两点。第一，体素是<strong>网格单元</strong>而不是网格节点：数据值通常存在节点上（科学仿真）或存在单元中心（医学 CT/MRI），插值时按存法取邻居。第二，体素只是数据的存储形式，它本身不带颜色也不带透明度——颜色和透明度是后面由<strong>传递函数</strong>（8.9 节）赋予的。</p>
+<h2 id="vol-surface-vs-volume">8.3 表面渲染与体渲染的对比<a class="anchor" href="#vol-surface-vs-volume" aria-label="链接">#</a></h2>
+<p>课件 p.33 的对照表把两者的差别讲得最清楚，这是本章最需要记住的一张表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>表面渲染（Surface Rendering）</th>
+<th>体渲染（Volume Rendering）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中间表示</td>
+<td>先把数据转换成表面图元（如三角形），再画这些图元</td>
+<td>不需要提取表面图元</td>
+</tr>
+<tr>
+<td>你看到的东西</td>
+<td>你看到的一切都是嵌入在三维空间里的<strong>二维表面</strong>；转换成几何图元的过程可能<strong>丢失或掩盖</strong>一部分数据</td>
+<td>数据是一个或多个（假定连续的）三维场，像一块有颜色的果冻一样被直接画出来</td>
+</tr>
+<tr>
+<td>数据被隐藏的概率</td>
+<td>高（不透明表面挡住后面）</td>
+<td>低（Data is less likely to be hidden）</td>
+</tr>
+<tr>
+<td>适合的对象</td>
+<td>不透明物体</td>
+<td>需要同时看到表面与内部</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把两者的分工讲得很直接：表面可视化要展示的是二维表面上的一些信息，经常用于不透明物体的不透明展示；而体渲染往往是你真的需要内部的数据、要把内部也渲染出来，因为这个数据很可能会被隐藏。他特别提醒：体渲染显然比表面渲染更加耗时耗力，所以只有在确实是内部数据和表面数据同时需要的情况下，才会去考虑体渲染。（2026-11-30 讲稿 01:44:11–01:45:34）</p>
+</div>
+<h2 id="vol-pixel-vs-voxel-order">8.4 像素序与体素序<a class="anchor" href="#vol-pixel-vs-voxel-order" aria-label="链接">#</a></h2>
+<p>体渲染有两种完全不同的遍历顺序，课件把它们分别放在 p.34 与 p.55 的标题里：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>做法</th>
+<th>课件位置</th>
+<th>典型方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>像素序</strong>（pixel order）</td>
+<td>遍历屏幕上的每个像素，沿视线往体数据里走，把沿途的贡献累积到这个像素上</td>
+<td>p.34</td>
+<td>光线投射（ray casting）</td>
+</tr>
+<tr>
+<td><strong>体素序</strong>（voxel order）</td>
+<td>遍历体数据里的每个体素，把它的贡献投影并累加到屏幕上的一个区域</td>
+<td>p.55</td>
+<td>体溅射（volume splatting）</td>
+</tr>
+</tbody>
+</table></div>
+<p>这两种顺序在数学上是同一个积分的两种求和次序，但工程特性完全不同：像素序的循环次数由<strong>屏幕分辨率 × 步数</strong>决定，代价与体数据大小无关，但天然串行、难以并行；体素序的循环次数由<strong>体素个数</strong>决定，天然可以并行，也更容易做到实时（8.15 节）。本课程的重点是像素序的光线投射。</p>
+<h2 id="vol-raycast-setup">8.5 光线投射的基本设置<a class="anchor" href="#vol-raycast-setup" aria-label="链接">#</a></h2>
+<p>课件 p.34 给出光线投射的三个要素：<strong>视点</strong>（眼睛）、<strong>成像平面</strong>（view plane）、<strong>数据集</strong>（data set）。对屏幕上的每一个像素，从视点向它发一条光线，这条光线穿过成像平面进入体数据，在体数据内部按固定步长取一系列<strong>采样点</strong>，把每个采样点的颜色与不透明度沿光线累积起来，最后写进这个像素。</p>
+<figure><img src="../assets/images/ch08-raycasting-setup.png" alt="光线投射的基本设置：右侧是视点，中间是成像平面（view plane），左侧是包着人体头部的体数据集（data set）。一条光线从视点出发，穿过成像平面上的一个像素，进入体数据；圆点标出光线在体数据内部取到的一系列采样点，点的明暗表示该处的贡献大小。课件 21-visualization-volvis.pdf p.34" loading="lazy"><figcaption>光线投射的基本设置：右侧是视点，中间是成像平面（view plane），左侧是包着人体头部的体数据集（data set）。一条光线从视点出发，穿过成像平面上的一个像素，进入体数据；圆点标出光线在体数据内部取到的一系列采样点，点的明暗表示该处的贡献大小。<span class="src">课件 21-visualization-volvis.pdf p.34</span></figcaption></figure>
+<p>三维投到二维这件事不好画，课件 p.35–p.40 用了一个教学上的简化：把&quot;三维体投到二维屏幕&quot;抽象成&quot;二维网格投到一维直线&quot;。网格就是数据集，那条斜线就是成像平面，三条箭头是三条光线，橙色圆点是当前正在处理的那个像素，网格里带白边的深色圆点是这条光线在体数据内部取到的采样点。</p>
+<figure><img src="../assets/images/ch08-raycasting-step.png" alt="把三维投影到二维抽象成二维投影到一维：网格是数据集（data set），斜线是成像平面（view plane），三条箭头是三条光线，橙色圆点是当前处理的像素，带白边的深色圆点是这条光线在网格内部取到的采样点。课件 21-visualization-volvis.pdf p.40" loading="lazy"><figcaption>把三维投影到二维抽象成二维投影到一维：网格是数据集（data set），斜线是成像平面（view plane），三条箭头是三条光线，橙色圆点是当前处理的像素，带白边的深色圆点是这条光线在网格内部取到的采样点。<span class="src">课件 21-visualization-volvis.pdf p.40</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师说明为什么要做这个抽象：课程需要把&quot;有一个视角、有一个成像表面、然后对具体数据做透视&quot;这件事讲清楚，而把三维投到二维抽象成二维投到一维会方便教学。在一维平面上照样发射光束，光束经过体数据网格；如果它谁都没有经过，那就是一个黑点，比较简单；有的像素经过了一些值，这时就要做体渲染的累积。（2026-11-30 讲稿 01:45:34–01:46:48）</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师强调，可视化这边的体渲染比图形学里的体渲染简单得多：光线完全不改变方向，不反射不折射，就是沿着投射方向做步进。图形学里面对真实感渲染的体渲染有一个很大的区别——大部分光线会在物体哪怕是内部发生偏折，你追踪的路线有可能是一条偏折的路线。（2026-11-30 讲稿 01:51:48–01:52:36）</p>
+</div>
+<h2 id="vol-five-steps">8.6 基本光线投射算法的五个步骤<a class="anchor" href="#vol-five-steps" aria-label="链接">#</a></h2>
+<p>课件 p.35–p.46 用同一张图逐步加码，把算法拆成五步。这五步是本章的骨架：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>名称</th>
+<th>做什么</th>
+<th>课件页</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Interpolation（插值）</td>
+<td>采样点不落在网格节点上，用周围节点的值插值出该点的场值</td>
+<td>p.41</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Gradient estimation（梯度估计）</td>
+<td>由邻居节点的差分估出该点的梯度，作为法线方向</td>
+<td>p.42</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Classification（分类）</td>
+<td>用传递函数把场值映射成颜色与不透明度</td>
+<td>p.43</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Shading（着色）</td>
+<td>用梯度方向与光照算出一个强度</td>
+<td>p.44</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Compositing（合成）</td>
+<td>把当前采样点的贡献按不透明度累积进这个像素</td>
+<td>p.45</td>
+</tr>
+</tbody>
+</table></div>
+<p>写成伪代码就是：</p>
+<pre><code class="hl"><span class="k">def</span><span class="w"> </span><span class="nf">ray_cast</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">eye</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">tf</span><span class="p">,</span> <span class="n">light</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">image</span><span class="o">.</span><span class="n">pixels</span><span class="p">():</span>                      <span class="c1"># 像素序：外层循环是屏幕像素</span>
+        <span class="n">ray</span> <span class="o">=</span> <span class="n">make_ray</span><span class="p">(</span><span class="n">eye</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>                        <span class="c1"># 累积颜色（已按不透明度加权）</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="mf">0.0</span>                                   <span class="c1"># 累积不透明度</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">t_enter</span>                           <span class="c1"># 进入体数据的位置</span>
+        <span class="k">while</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">ray</span><span class="o">.</span><span class="n">t_exit</span> <span class="ow">and</span> <span class="n">A</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>         <span class="c1"># A 达到 1 就提前终止（p.46）</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">ray</span><span class="o">.</span><span class="n">origin</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="n">ray</span><span class="o">.</span><span class="n">dir</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">trilinear</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>              <span class="c1"># 1. 插值</span>
+            <span class="n">g</span> <span class="o">=</span> <span class="n">central_difference</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>     <span class="c1"># 2. 梯度估计（只有用到梯度方向时才算）</span>
+            <span class="n">rgba</span> <span class="o">=</span> <span class="n">tf</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>                       <span class="c1"># 3. 分类（传递函数）</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">shade</span><span class="p">(</span><span class="n">rgba</span><span class="o">.</span><span class="n">rgb</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">light</span><span class="p">)</span>         <span class="c1"># 4. 着色</span>
+            <span class="n">C</span> <span class="o">=</span> <span class="n">mix</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">rgba</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">C</span><span class="p">)</span>                 <span class="c1"># 5. 合成：见 8.11 节的两个公式</span>
+            <span class="n">A</span> <span class="o">=</span> <span class="n">rgba</span><span class="o">.</span><span class="n">a</span> <span class="o">+</span> <span class="n">A</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">rgba</span><span class="o">.</span><span class="n">a</span><span class="p">)</span>
+            <span class="n">t</span> <span class="o">+=</span> <span class="n">dt</span>
+        <span class="n">write</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">C</span><span class="p">)</span>
+</code></pre>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：记忆五个步骤的<strong>名称与顺序</strong>；理解每一步的输入输出；能按伪代码写出主循环；辨析&quot;第 2 步可以省略&quot;的条件。</p>
+</div>
+<h2 id="vol-interpolation">8.7 步骤一：插值<a class="anchor" href="#vol-interpolation" aria-label="链接">#</a></h2>
+<p>光线是按固定步长 <span class="math-inline">\(\Delta t\)</span> 前进的，采样点 <span class="math-inline">\(x = o + t\,d\)</span> 一般<strong>不会恰好落在网格节点上</strong>。既然体数据只在节点上有值，采样点的值就必须由周围节点插值得到。</p>
+<figure><img src="../assets/images/ch08-interp-grid.png" alt="采样点不落在网格节点上：斜线是光线，绿色十字是光线上的一个采样点，它落在四个节点之间；橙色与绿色标出的是参与插值的邻居节点。课件 21-visualization-volvis.pdf p.41" loading="lazy"><figcaption>采样点不落在网格节点上：斜线是光线，绿色十字是光线上的一个采样点，它落在四个节点之间；橙色与绿色标出的是参与插值的邻居节点。<span class="src">课件 21-visualization-volvis.pdf p.41</span></figcaption></figure>
+<p>课件 p.41 用一个具体数字说明这件事。放大图里<strong>四个节点</strong>的值是：左上 200（绿色）、右上 0、左下 0、右下 0。注意图上还有两个<strong>空心小圆</strong>，它们不是节点，而是先沿左右两条竖边各做一次线性插值得到的中间结果：左边那个是 60，右边那个是 0。连着这两个中间结果画一条横线，采样点（短竖线标记）落在这条横线上，线性插值的结果是 15。</p>
+<figure><img src="../assets/images/ch08-interp-zoom.png" alt="插值的具体例子：四个节点值是左上 200（绿）、右上 0、左下 0、右下 0；空心小圆是沿左右竖边插值得到的中间值（左 60、右 0）；短竖线标出的采样点落在这两者之间的横线上，插值得到 15。课件 21-visualization-volvis.pdf p.41" loading="lazy"><figcaption>插值的具体例子：四个节点值是左上 200（绿）、右上 0、左下 0、右下 0；空心小圆是沿左右竖边插值得到的中间值（左 60、右 0）；短竖线标出的采样点落在这两者之间的横线上，插值得到 15。<span class="src">课件 21-visualization-volvis.pdf p.41</span></figcaption></figure>
+<p>这个 15 是怎么来的？设采样点在从 60 走向 0 的 <span class="math-inline">\(t\)</span> 处，一维线性插值给出</p>
+<div class="math-display">\[v(t) = (1-t)\cdot 60 + t\cdot 0 = 15 \quad\Longrightarrow\quad t = \frac{15-60}{0-60} = 0.75\]</div>
+<p>也就是说采样点位于从 60 走向 0 的 3/4 处。</p>
+<p><strong>这张图其实已经把双线性插值画完了</strong>，只是分成了两步：先沿两条竖边各插一次得到 60 和 0，再沿横线插一次得到 15。真实的采样点落在单元内部而不是边上，这时要用周围四个节点做<strong>双线性插值</strong>（二维）——三维体数据里就是<strong>三线性插值</strong>（trilinear）：沿 <span class="math-inline">\(x\)</span>、<span class="math-inline">\(y\)</span>、<span class="math-inline">\(z\)</span> 各做一次线性插值，共 8 个邻居节点。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.41 的图上那个 <strong>60 不是节点值</strong>，四个节点是 200 / 0 / 0 / 0。60 是沿左边那条竖边在 200 与 0 之间插值得到的中间结果（按图上位置约在 70% 处，<span class="math-inline">\(200\times(1-0.7)=60\)</span>；课件没有标出这个比例，需要自己从图上量）。把 60 当成节点值，是这张图最容易读错的地方。</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.41 的图是二维教学示意，讲稿在这一段说&quot;体素网格所以经常用双线性插值&quot;。到了三维体数据上真正用的是<strong>三线性插值</strong>：课件 p.54 的图注明确写了 raycaster 用 trilinear interpolation。答题时如果只写&quot;双线性&quot;而没说明这是二维示意下的说法，容易被扣分。</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，因为是在做光线追踪，光线上的点是每隔一定距离去取一个点，这个点不一定恰好落在网格的正中；如果没有恰好落在正中，就意味着这里的数据读取需要做网格数据的插值，而因为是体素网格，经常就用一个双线性插值把这个值获取到。（2026-11-30 讲稿 01:47:03–01:47:39）</p>
+</div>
+<h2 id="vol-gradient">8.8 步骤二：梯度估计<a class="anchor" href="#vol-gradient" aria-label="链接">#</a></h2>
+<p>拿到采样点的场值之后，很多时候还要额外算这个点上的<strong>梯度</strong>。课件 p.42 把结果写成</p>
+<div class="math-display">\[\text{Estimated Gradient} = (\Delta x,\ \Delta y,\ \Delta z)\]</div>
+<p>梯度在体渲染里有两个用途：一是当作该点的<strong>法线方向</strong>（等值面的法线就是梯度的方向），着色时要用；二是有些传递函数会用到梯度的大小（例如用梯度模长区分&quot;边界&quot;与&quot;均匀区域&quot;）。</p>
+<p>梯度的估计靠<strong>有限差分</strong>。对三维网格上的一点 <span class="math-inline">\((i,j,k)\)</span>，用六个邻居做中心差分：</p>
+<div class="math-display">\[\Delta x = \frac{f(i+1,j,k)-f(i-1,j,k)}{2},\quad
+\Delta y = \frac{f(i,j+1,k)-f(i,j-1,k)}{2},\quad
+\Delta z = \frac{f(i,j,k+1)-f(i,j,k-1)}{2}\]</div>
+<p>课件 p.54 的图注提到，这里的插值核是&quot;径向范围为 2.0 的高斯滤波器&quot;（a Gaussian filter with radial extent 2.0），说明实际系统里差分与插值常常用带权核而不是单纯的二点差分。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师说明梯度是怎么估出来的：拿到数据以后很多时候还会额外算一下这个数据的一些梯度信息，这是从格点的六个邻居点上，通过&quot;右边减左边、上面减下边、前面减后面&quot;的有限差分去拟合出来的梯度信息。有了这些梯度信息和值本身的一些信息以后，就有了可视化的基础。（2026-11-30 讲稿 01:47:39–01:48:25）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>第 2 步<strong>不是必须的</strong>。老师明确说要不要做取决于后面的可视化方式：如果用固定的颜色做可视化，就不一定需要 gradient；只有考虑梯度方向信息的时候才需要额外计算。考试问&quot;五个步骤哪一步可以省略、为什么&quot;时，答案在这里。</p>
+</div>
+<h2 id="vol-transfer-function">8.9 步骤三：分类与传递函数<a class="anchor" href="#vol-transfer-function" aria-label="链接">#</a></h2>
+<p>前两步给的是&quot;这个点上有什么数据&quot;，第三步要回答&quot;这个点该画成什么&quot;。这一步在可视化里由<strong>传递函数</strong>（transfer function，TF）完成，它是体渲染里最关键也最难设计的部分。</p>
+<p>课件 p.52 的定义是：传递函数以<strong>一个或多个标量数据值</strong>为输入，输出 <strong>RGBA</strong>；它被作用到每个体素上（或者作用到若干体素的插值结果上）；它可以非常简单（一张颜色查找表），也可以非常复杂。</p>
+<figure><img src="../assets/images/ch08-transfer-function.png" alt="传递函数在管线中的位置：左边是若干个数据体（data volumes），经过传递函数（transfer function）变成一个带颜色与不透明度的采样体（sample volume），再经渲染（rendering）得到最终图像（final image）。课件 21-visualization-volvis.pdf p.52" loading="lazy"><figcaption>传递函数在管线中的位置：左边是若干个数据体（data volumes），经过传递函数（transfer function）变成一个带颜色与不透明度的采样体（sample volume），再经渲染（rendering）得到最终图像（final image）。<span class="src">课件 21-visualization-volvis.pdf p.52</span></figcaption></figure>
+<p>注意这张图里&quot;data volumes&quot;是复数——输入可以是多模态数据（比如同时有密度和温度），传递函数把它们一起映射成颜色。课件 p.53 把最简单的情形画成一条曲线：横轴是场值 <span class="math-inline">\(f\)</span>，纵轴是不透明度 <span class="math-inline">\(\alpha\)</span>，而颜色 RGB 是 <span class="math-inline">\(f\)</span> 的另一组函数。</p>
+<figure><img src="../assets/images/ch08-tf-curve.png" alt="最简单的传递函数：横轴是场值 f，纵轴是不透明度 \alpha，三个三角形表示 f 的三个取值区间分别被赋予红色、青色、黄色；RGB 三个字母表示颜色同样是 f 的函数。课件 21-visualization-volvis.pdf p.53" loading="lazy"><figcaption>最简单的传递函数：横轴是场值 <span class="math-inline">\(f\)</span>，纵轴是不透明度 <span class="math-inline">\(\alpha\)</span>，三个三角形表示 <span class="math-inline">\(f\)</span> 的三个取值区间分别被赋予红色、青色、黄色；RGB 三个字母表示颜色同样是 <span class="math-inline">\(f\)</span> 的函数。<span class="src">课件 21-visualization-volvis.pdf p.53</span></figcaption></figure>
+<p>课件 p.43 给了一个具体的分类表，把密度值切成四段，每段对应一种组织、一组颜色和一个不透明度：</p>
+<p><span id="vol-classification-table"></span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>密度区间</th>
+<th>类别</th>
+<th>颜色</th>
+<th>不透明度 <span class="math-inline">\(\alpha\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–30</td>
+<td>Air（空气）</td>
+<td>—</td>
+<td><span class="math-inline">\(\alpha=0\)</span></td>
+</tr>
+<tr>
+<td>30–100</td>
+<td>Bone（骨头）</td>
+<td>gray（灰）</td>
+<td><span class="math-inline">\(\alpha=1\)</span></td>
+</tr>
+<tr>
+<td>100–130</td>
+<td>Muscle（肌肉）</td>
+<td>pink（粉）</td>
+<td><span class="math-inline">\(\alpha=.2\)</span></td>
+</tr>
+<tr>
+<td>130–255</td>
+<td>Blood（血液）</td>
+<td>red（红）</td>
+<td><span class="math-inline">\(\alpha=.5\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch08-classification.png" alt="按密度分类的传递函数表：密度 0–30 为空气（\alpha=0，不画），30–100 为骨头（灰色，\alpha=1），100–130 为肌肉（粉色，\alpha=.2），130–255 为血液（红色，\alpha=.5）。右上角是 RGBα 随密度变化的曲线示意。课件 21-visualization-volvis.pdf p.43" loading="lazy"><figcaption>按密度分类的传递函数表：密度 0–30 为空气（<span class="math-inline">\(\alpha=0\)</span>，不画），30–100 为骨头（灰色，<span class="math-inline">\(\alpha=1\)</span>），100–130 为肌肉（粉色，<span class="math-inline">\(\alpha=.2\)</span>），130–255 为血液（红色，<span class="math-inline">\(\alpha=.5\)</span>）。右上角是 RGBα 随密度变化的曲线示意。<span class="src">课件 21-visualization-volvis.pdf p.43</span></figcaption></figure>
+<p>这张表就是传递函数最朴素的形态——一张<strong>颜色查找表</strong>。它同时说明了两件事：一是空气的 <span class="math-inline">\(\alpha=0\)</span>，所以完全不需要渲染，这是体渲染里最便宜的跳过条件；二是同一份密度数据可以因为不同的表而呈现完全不同的画面。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，最终决定体渲染在屏幕上长什么样子的，很重要的一件事情就是 classification 里面的 transfer function，它有点类似于光照里的着色模型，所以要花多一点时间讲。原始数据可能是密度，也可能是多模态的数据，比如还有温度场或其他信息，这些都是在体渲染空间里要可视化的高维数据；但高维数据最终只能以某一种颜色标签的形式被显示，这个转化过程就与 transfer function 密切相关。需要注意到颜色不仅是 RGB，还包括透明度 α 的信息。前面这部分比较需要领域专家的支持——比如做某个细菌或细胞的可视化，领域内约定俗成认为某些密度比较高的东西渲染成绿色，一些需要被关注到的结构性信息渲染成红色，所以一般会让专家来设计这种颜色对应表。（2026-12-01 讲稿 00:07:27–00:09:58）</p>
+</div>
+<p>课件 p.53 用人类牙齿 CT 做了一个完整的例子：左边是牙齿的 CT 切片，蓝框圈出要放大的区域；中间是按密度着色后的结果；右边是着色与合成之后的结果。</p>
+<figure><img src="../assets/images/ch08-tf-tooth.png" alt="人类牙齿 CT 的传递函数例子：左为牙齿的 CT 切片（蓝框是要放大的区域），中为按密度映射成红/黄/青后的结果，右为再经过着色与合成（Shading, Compositing）后的结果。课件 21-visualization-volvis.pdf p.53" loading="lazy"><figcaption>人类牙齿 CT 的传递函数例子：左为牙齿的 CT 切片（蓝框是要放大的区域），中为按密度映射成红/黄/青后的结果，右为再经过着色与合成（Shading, Compositing）后的结果。<span class="src">课件 21-visualization-volvis.pdf p.53</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师用牙齿的例子说明为什么需要传递函数：牙齿本身构成比较复杂，有骨头的部分、有里头偏神经的部分，神经这块还会有一些血液；如果只把跟密度相关的标量场直接做可视化，可能不够表达它本身丰富的语义信息。所以要设计 transfer function，把一定的密度映射成红色（很可能是血液，密度比较低的部分），一部分映射成绿色，一部分蓝色，一部分黄色，这样每个地方都有了对应的颜色信息，再通过 shading 和 alpha blending 完成最终渲染。可以看到最后的渲染结果还叠加了一些表面渲染的功劳——牙齿上有高光。总的来说 transfer function 的选择不是唯一的，跟要渲染的东西很密切相关，还是一个比较复杂的事情。（2026-12-01 讲稿 00:10:06–00:12:18）</p>
+</div>
+<p>课件 p.53 自己也给出了结论：简单情形是把数据值 <span class="math-inline">\(f\)</span> 映射成颜色与不透明度；复杂情形要把<strong>梯度和其他属性</strong>也纳入考虑；<strong>设计一个有效的传递函数仍然是一件困难的事</strong>（Still a difficult task to design an effective TF!）。</p>
+<p><span id="vol-tf-design"></span></p>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出几种传递函数设计，问哪个能&quot;把某类组织单独显示出来&quot;或&quot;去掉空气&quot;——关键在于读懂 <span class="math-inline">\(\alpha\)</span> 的含义（<span class="math-inline">\(\alpha=0\)</span> 等于不画）与映射区间。另一种考法是问&quot;传递函数的输入输出分别是什么&quot;，标准答案是&quot;（一个或多个）标量数据值 <span class="math-inline">\(\to\)</span> RGBA&quot;。</p>
+</div>
+<h2 id="vol-shading">8.10 步骤四：着色<a class="anchor" href="#vol-shading" aria-label="链接">#</a></h2>
+<p>分类给出的是&quot;这个点是什么颜色、多不透明&quot;，但屏幕上最终显示的亮度还要考虑光照。课件 p.44 的图里画了四个方向：<strong>Normal</strong>（法线，来自第 2 步的梯度）、<strong>Light</strong>（入射光）、<strong>Light reflected</strong>（反射光，虚线）、<strong>Eye</strong>（视线）。入射光与法线的夹角和法线与反射光的夹角都是 <span class="math-inline">\(\beta\)</span>（反射定律），反射光与视线的夹角是 <span class="math-inline">\(\gamma\)</span>。</p>
+<figure><img src="../assets/images/ch08-shading.png" alt="着色示意：法线朝上，入射光来自左上，反射光（虚线）朝右上，视线朝右；入射光与法线、法线与反射光的夹角都是 \beta，反射光与视线的夹角是 \gamma。课件 21-visualization-volvis.pdf p.44" loading="lazy"><figcaption>着色示意：法线朝上，入射光来自左上，反射光（虚线）朝右上，视线朝右；入射光与法线、法线与反射光的夹角都是 <span class="math-inline">\(\beta\)</span>，反射光与视线的夹角是 <span class="math-inline">\(\gamma\)</span>。<span class="src">课件 21-visualization-volvis.pdf p.44</span></figcaption></figure>
+<p>课件给出的强度公式是</p>
+<div class="math-display">\[\text{Light Intensity} = \text{Intensity} \cdot \cos(\gamma)\]</div>
+<p>其中 <span class="math-inline">\(\text{Intensity}\)</span> 是光源强度，<span class="math-inline">\(\gamma\)</span> 是<strong>反射光方向与视线方向</strong>的夹角。也就是说课件这里给的是一个高光型（specular-like）的项：反射光越对准眼睛，亮度越高。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>不要把 <span class="math-inline">\(\gamma\)</span> 记成&quot;入射光与法线的夹角&quot;。课件 p.44 图上 <span class="math-inline">\(\beta\)</span> 才是入射光/反射光与法线的夹角（两侧相等），<span class="math-inline">\(\gamma\)</span> 是反射光与视线的夹角，而公式里用的是 <span class="math-inline">\(\cos(\gamma)\)</span>。另外，真实的体渲染通常会同时算漫反射（与法线和入射光夹角有关）与高光，课件只给了一个简化的余弦项。</p>
+</div>
+<p>讲稿在这一段的说法与课件的公式侧重不同，值得一并记住：常见做法是简单地用梯度方向去选一个强度角度，做一个线性的点乘。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，这一步跟真实感图形学不一样：一般图形学到这里需要用一个着色模型，往往是根据光源位置、根据物体表面的属性反射折射去算的一个光照；但在可视化这边需要自己去设计 transfer function，把读到的场值、梯度值转换成一种可视化的展示。最简单的一种是直接根据密度值去设定 RGB 三通道的颜色，比如这个点刚好在绿色的密度区域它就是绿色的。（2026-11-30 讲稿 01:48:25–01:49:17）</p>
+</div>
+<h2 id="vol-compositing">8.11 步骤五：合成<a class="anchor" href="#vol-compositing" aria-label="链接">#</a></h2>
+<p>第 5 步把当前采样点的贡献累积到像素上。课件 p.45 给出两个公式：</p>
+<figure><img src="../assets/images/ch08-compositing.png" alt="课件给出的合成公式：new color = front color · front α + back color · (1 − front α)；new α = front α + back α · (1 − front α)。课件 21-visualization-volvis.pdf p.45" loading="lazy"><figcaption>课件给出的合成公式：new color = front color · front α + back color · (1 − front α)；new α = front α + back α · (1 − front α)。<span class="src">课件 21-visualization-volvis.pdf p.45</span></figcaption></figure>
+<div class="math-display">\[\text{new color} = \text{front color}\cdot \text{front }\alpha + \text{back color}\cdot(1-\text{front }\alpha)\]</div>
+<div class="math-display">\[\text{new }\alpha = \text{front }\alpha + \text{back }\alpha\cdot(1-\text{front }\alpha)\]</div>
+<p>读法：<strong>front</strong> 是当前这个（更靠近视点的）采样点，<strong>back</strong> 是这条光线上已经累积下来的颜色与不透明度。第一个式子说：当前采样点越不透明，它自己的颜色占的比重越大；它越透明，后面已经累积的颜色透过来的越多。第二个式子说：累积不透明度按&quot;至少有一个不透明&quot;的概率公式增长——<span class="math-inline">\(1-(1-\alpha_f)(1-\alpha_b)\)</span>，也就是&quot;两个都不透明&quot;的补。</p>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>课件公式里的 <strong>back color 是已经按不透明度加权过的累积颜色</strong>（即 premultiplied 形式），所以式子里不再除以累积不透明度。如果你自己实现时把累积颜色存成&quot;未加权的平均色&quot;，就必须先乘上累积 <span class="math-inline">\(\alpha\)</span> 再代入，否则颜色会偏亮。</p>
+</div>
+<p>举一个可以手算的例子：沿一条光线先后遇到三个采样点，依次是红色 <span class="math-inline">\(\alpha=0.5\)</span>、蓝色 <span class="math-inline">\(\alpha=0.5\)</span>、绿色 <span class="math-inline">\(\alpha=1.0\)</span>，初始 <span class="math-inline">\(C=(0,0,0)\)</span>、<span class="math-inline">\(A=0\)</span>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步</th>
+<th>采样点</th>
+<th>累积颜色 <span class="math-inline">\(C\)</span></th>
+<th>累积 <span class="math-inline">\(A\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>—</td>
+<td><span class="math-inline">\((0,0,0)\)</span></td>
+<td><span class="math-inline">\(0\)</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td>红 <span class="math-inline">\((1,0,0)\)</span>，<span class="math-inline">\(\alpha=0.5\)</span></td>
+<td><span class="math-inline">\((0.5,0,0)\)</span></td>
+<td><span class="math-inline">\(0.5\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>蓝 <span class="math-inline">\((0,0,1)\)</span>，<span class="math-inline">\(\alpha=0.5\)</span></td>
+<td><span class="math-inline">\((0.25,0,0.5)\)</span></td>
+<td><span class="math-inline">\(0.75\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>绿 <span class="math-inline">\((0,1,0)\)</span>，<span class="math-inline">\(\alpha=1.0\)</span></td>
+<td><span class="math-inline">\((0,1,0)\)</span></td>
+<td><span class="math-inline">\(1.0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>第 3 步之后 <span class="math-inline">\(A=1\)</span>，后面再往里走也不会改变这个像素了——这就引出下一节的提前终止。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把这一步讲成 alpha blending：每一步去和前面的颜色值做一个 alpha blending，一直累积到最终的屏幕空间。颜色的更新就是用一个 alpha blending，根据不透明度过去积累的一些信息和这个新的前景的信息去进行不透明度的叠加，不透明度也要进行新的更新，然后继续追踪下一个节点，最后完成整个基于 ray casting 的简单体渲染过程。（2026-12-01 讲稿 00:06:58–00:07:27；2026-11-30 讲稿 01:51:15–01:51:43）</p>
+</div>
+<h2 id="vol-early-ray-termination">8.12 提前光线终止<a class="anchor" href="#vol-early-ray-termination" aria-label="链接">#</a></h2>
+<p>课件 p.46 在五步流程图下加了一行注：early ray termination when reaching full opacity——当累积不透明度达到 1 时，这条光线就不必再往里走了。8.11 的算例里第 3 步之后 <span class="math-inline">\(A=1\)</span>，剩下的采样点对最终像素没有任何贡献，跳过它们是纯粹的加速。</p>
+<p>这是一个<strong>精确</strong>的优化（不是近似）：因为合成公式里后面每一项都乘了 <span class="math-inline">\((1-A)\)</span>，<span class="math-inline">\(A=1\)</span> 时后面所有项的权重都是 0。它的效果取决于数据：对于不透明的物体（骨头、金属），光线很快就被挡满，加速明显；对于高度透明的数据（烟雾、稀薄组织），几乎不会触发。</p>
+<h2 id="vol-pre-post-classification">8.13 先分类还是后分类<a class="anchor" href="#vol-pre-post-classification" aria-label="链接">#</a></h2>
+<p>课件 p.47 给了一个变体流程：把第 3 步的 Classification 提到第 1 位，变成 1. Classification → 2. Interpolation → 3. Gradient estimation → 4. Shading → 5. Compositing。这两种顺序就是体渲染里著名的<strong>预分类</strong>（pre-classification / pre-shading）与<strong>后分类</strong>（post-classification / post-shading）。</p>
+<p>课件 p.54 用两张流程图把差别画清楚了，图注的原文要点是：</p>
+<ul>
+<li><strong>(a) 预着色体渲染</strong>：原始密度体先被分类并着色，体渲染器随后对得到的<strong>颜色体与不透明度体</strong>做插值，并对采样值做合成。右边那个立方体（<span class="math-inline">\(8^3\)</span> 体素）是用溅射从预着色的颜色/不透明度体渲染出来的，插值用了径向范围 2.0 的高斯滤波器。</li>
+<li><strong>(b) 后着色体渲染</strong>：体渲染器对<strong>原始密度体</strong>做插值，然后这些采样值再被分类、着色、合成。右边的立方体是用光线投射器在密度体上以后着色模式渲染的，插值用三线性插值。</li>
+</ul>
+<figure><img src="../assets/images/ch08-pre-post-pipeline.png" alt="两条标准体渲染管线。(a) 预着色：外层&quot;for all voxels&quot;里先 classify 再 shade，产出 color volume 与 opacity volume，内层&quot;for all rays&quot;里只做 interpolate sample 与 composite；(b) 后着色：只有一个&quot;for all rays&quot;循环，依次做 interpolate sample → classify → shade → composite。课件 21-visualization-volvis.pdf p.54" loading="lazy"><figcaption>两条标准体渲染管线。(a) 预着色：外层&quot;for all voxels&quot;里先 classify 再 shade，产出 color volume 与 opacity volume，内层&quot;for all rays&quot;里只做 interpolate sample 与 composite；(b) 后着色：只有一个&quot;for all rays&quot;循环，依次做 interpolate sample → classify → shade → composite。<span class="src">课件 21-visualization-volvis.pdf p.54</span></figcaption></figure>
+<figure><img src="../assets/images/ch08-pre-post-cubes.png" alt="同一份数据在两种管线下的结果：上为预着色（先分类着色，再用溅射对颜色/不透明度体插值），边缘被抹糊；下为后着色（对密度体插值后再分类着色），边缘明显更锐利。课件 21-visualization-volvis.pdf p.54" loading="lazy"><figcaption>同一份数据在两种管线下的结果：上为预着色（先分类着色，再用溅射对颜色/不透明度体插值），边缘被抹糊；下为后着色（对密度体插值后再分类着色），边缘明显更锐利。<span class="src">课件 21-visualization-volvis.pdf p.54</span></figcaption></figure>
+<p>关键差别在于<strong>插值的对象</strong>：预分类插值的是颜色与不透明度，后分类插值的是原始密度。跨过类别边界时，前者会把两种类别的颜色混成中间色，后者则先插出中间密度、再由传递函数决定它属于哪一类，所以边界更干净。</p>
+<figure><img src="../assets/images/ch08-pre-post-volumes.png" alt="预分类与后分类在同一份体数据上的效果对比：左为预分类，出现大量块状与条纹伪影；右为后分类，结构清晰、过渡平滑。课件 21-visualization-volvis.pdf p.54" loading="lazy"><figcaption>预分类与后分类在同一份体数据上的效果对比：左为预分类，出现大量块状与条纹伪影；右为后分类，结构清晰、过渡平滑。<span class="src">课件 21-visualization-volvis.pdf p.54</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把选择标准讲成了效率问题：先做分类的话，要处理的数据量就是你数据本身的 3D 体数据的数据量；另一个选择是做后处理，一上来就进入渲染流程，在渲染内部动态决定中间某一个位置的点该按 transfer function 分为哪一个类别、该怎么渲染怎么合成。选择哪一个更好跟数据有非常大的相关性，核心目标主要是考虑效率——因为对于相同的参数来说，渲染的结果本质上应该完全一样，唯一影响的是效率。如果要渲染的是一个很表面的事情，ray casting 打到表面以后基本上立马就不透明了，后面的像素基本不贡献任何颜色值，这种情况下第二条管线更优秀，因为不用给整个体数据全都去做 classification 和 shading；如果要渲染的是相当透明的东西、想看到内部某个点的具体属性，而且外部很多点甚至没有任何贡献，这种时候第一条管线更有力——哪怕一开始的体数据很密，做完大量前向筛选之后真正要体渲染的数据大大减少。对真实数据来说这两件事往往不容易均衡，所以一般会让用户去设定 transfer function，再根据它的具体情况选择做提前的还是后处理的渲染。（2026-12-01 讲稿 00:12:18–00:15:30）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>讲稿说&quot;相同参数下两者结果本质上完全一样，只影响效率&quot;，但课件 p.54 的对比图显示预分类有明显伪影、后分类明显更干净。两者并不矛盾但也不能混为一谈：讲稿强调的是<strong>在理想（无限分辨率）意义下</strong>结果一致，而图上可见的差别来自插值对象不同——预分类插值颜色与不透明度会在类别边界产生中间色。如果考题问&quot;两种方式有什么区别&quot;，两个层面都要答：效率层面（先分类把开销前置并可跳过大量数据）与质量层面（插值对象不同导致边界清晰度不同）。</p>
+</div>
+<h2 id="vol-sampling-aliasing">8.14 透视投影、走样与采样策略<a class="anchor" href="#vol-sampling-aliasing" aria-label="链接">#</a></h2>
+<p>到这里算法本身已经完整了，剩下的是采样质量。课件 p.48 换成<strong>透视投影</strong>（perspective projection）：光线不再平行，而是从视点发散出去。发散带来一个后果——离视点近的地方光线密、采样充分，离视点远的地方光线稀、采样不足。固定步长加上固定的屏幕分辨率，就会让远景的采样率不够，出现<strong>走样</strong>（aliasing）。</p>
+<figure><img src="../assets/images/ch08-perspective-aliasing.png" alt="透视投影下的走样：光线从视点发散穿过成像平面进入体数据网格，蓝色的 × 标出采样点；靠近视点的一侧采样密，远离的一侧采样稀，固定步长下远景就采样不足。课件 21-visualization-volvis.pdf p.48" loading="lazy"><figcaption>透视投影下的走样：光线从视点发散穿过成像平面进入体数据网格，蓝色的 × 标出采样点；靠近视点的一侧采样密，远离的一侧采样稀，固定步长下远景就采样不足。<span class="src">课件 21-visualization-volvis.pdf p.48</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，在体数据这边如果做透视的可视化，就会遇到采样频率不同的问题：前面采样频率比较充分，但拉远了之后背景上采样的频率就会大大降低，这时一个固定的采样频率、一个固定的屏幕分辨率，就可能导致远景的采样率不够而带来走样问题，这也是贯穿整门课程的一部分内容。体数据这边也有具体方案，比如可以做超分辨率，或者做层次化的分辨率，这些也是可视化这边比较有趣的加速手段。（2026-11-30 讲稿 01:53:52–01:54:54）</p>
+</div>
+<p><span id="vol-perspective-aliasing"></span></p>
+<p>课件 p.49 给的第一种补救是<strong>超采样</strong>（super sampling）：每个像素发多条光线、每条光线取更密的采样点。课件自己给的评价是 &quot;Too Expensive!&quot;——代价是采样数成倍增长。</p>
+<figure><img src="../assets/images/ch08-supersampling.png" alt="超采样：每个像素发多条光线、每条光线上取更密的采样点（蓝色 × 的数量明显多于 p.48）。采样不足的问题缓解了，但计算量成倍增长，课件标注为&quot;Too Expensive!&quot;。课件 21-visualization-volvis.pdf p.49" loading="lazy"><figcaption>超采样：每个像素发多条光线、每条光线上取更密的采样点（蓝色 × 的数量明显多于 p.48）。采样不足的问题缓解了，但计算量成倍增长，<span class="src">课件标注为&quot;Too Expensive!&quot;。课件 21-visualization-volvis.pdf p.49</span></figcaption></figure>
+<p><span id="vol-super-sampling"></span></p>
+<p>课件 p.50 给的第二种补救是<strong>自适应采样</strong>（adaptive sampling）：把体数据沿视线方向分成三段，步长依次是 <span class="math-inline">\(d\)</span>、<span class="math-inline">\(d\)</span>、<span class="math-inline">\(2d\)</span>——靠近视点的一段步长小（密），中间一段步长同为 <span class="math-inline">\(d\)</span>，最远的一段步长加倍（稀）。这样在总采样点数不变的前提下，把采样预算挪到最需要的地方。这一页的出处是 Kreeger, Dachille, Chen, Bitter, Kaufman, <em>VolVis 98</em>。</p>
+<figure><img src="../assets/images/ch08-adaptive-sampling.png" alt="自适应采样：沿视线方向把体数据分成三段，步长依次为 d、d、2d（图中橙色竖线是分界），近处采样密、远处采样稀。课件 21-visualization-volvis.pdf p.50" loading="lazy"><figcaption>自适应采样：沿视线方向把体数据分成三段，步长依次为 <span class="math-inline">\(d\)</span>、<span class="math-inline">\(d\)</span>、<span class="math-inline">\(2d\)</span>（图中橙色竖线是分界），近处采样密、远处采样稀。<span class="src">课件 21-visualization-volvis.pdf p.50</span></figcaption></figure>
+<p><span id="vol-adaptive-sampling"></span></p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p><strong>超采样和自适应采样都没有对应的课堂讲稿。</strong> 老师在这一段只讲了走样的成因（采样频率随距离变化），随后提到的方案是&quot;超分辨率&quot;和&quot;层次化的分辨率&quot;，那是 8.15 节的加速手段，与 p.49 的超采样、p.50 的 <span class="math-inline">\((d,d,2d)\)</span> 自适应采样不是同一件事。课件 p.49 自己对超采样的评价是 &quot;Too Expensive!&quot;，p.50 的 <span class="math-inline">\((d,d,2d)\)</span> 出处是 Kreeger 等人的 <em>VolVis 98</em>——这两页只能靠课件本身掌握。</p>
+</div>
+<h2 id="vol-acceleration">8.15 体渲染的加速<a class="anchor" href="#vol-acceleration" aria-label="链接">#</a></h2>
+<p>课件 p.51 列了一组加速手段，可以按&quot;跳过什么&quot;来理解：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>跳过 / 减少什么</th>
+<th>代价或前提</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiple / adaptive resolution（多级或自适应分辨率）</td>
+<td>远处或平坦区域用低分辨率数据，原理类似纹理里的 MIPMAP</td>
+<td>需要多分辨率表示，切换处可能不连续</td>
+</tr>
+<tr>
+<td>Empty Space Leaping（空白空间跳跃）</td>
+<td>跳过没有任何贡献的空间（如空气）</td>
+<td>需要预先知道哪里是空的</td>
+</tr>
+<tr>
+<td>Volume segmentation（体分割）</td>
+<td>只渲染分割出的感兴趣区域</td>
+<td>需要可靠的分割</td>
+</tr>
+<tr>
+<td>Octree or BSP space subdivision（八叉树或 BSP 空间划分）</td>
+<td>用层次结构快速定位有数据的区域</td>
+<td>需要建树；数据更新时树要重建</td>
+</tr>
+<tr>
+<td>Early ray termination（提前光线终止）</td>
+<td>不透明度已满之后的部分（8.12）</td>
+<td>精确无损，但对透明数据无效</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch08-octree.png" alt="体数据的八叉树分解：把体数据递归地一分为八，直到每个子块都足够均匀；下方的树状图展示了这种层次划分。课件 21-visualization-volvis.pdf p.51" loading="lazy"><figcaption>体数据的八叉树分解：把体数据递归地一分为八，直到每个子块都足够均匀；下方的树状图展示了这种层次划分。<span class="src">课件 21-visualization-volvis.pdf p.51</span></figcaption></figure>
+<p>这五种方法里，提前终止是唯一不改变结果的；其余四种都依赖对数据的额外假设（哪里空、哪里重要、哪里平坦）。</p>
+<h2 id="vol-splatting">8.16 体溅射<a class="anchor" href="#vol-splatting" aria-label="链接">#</a></h2>
+<p>回到 8.4 节的另一种遍历顺序。课件 p.55–p.57 是同一页的三步展开（页脚 61/62/63）：p.55 给出文字描述与体素核，p.56 加上投影箭头和第一条足迹曲线，p.57 加上第二条。对<strong>体溅射</strong>（volume splatting）的描述是：</p>
+<ul>
+<li>体数据 = 一个三维插值核的场（field of 3D interpolation kernels），每个网格体素上放一个核；</li>
+<li>每个核在屏幕上留下一个二维<strong>足迹</strong>（footprint）；</li>
+<li>该体素的贡献 = 足迹 <span class="math-inline">\(\times\)</span>（颜色 <span class="math-inline">\(C\)</span>，不透明度）；</li>
+<li>加权后的足迹累积成最终图像。</li>
+</ul>
+<figure><img src="../assets/images/ch08-splatting.png" alt="体溅射示意：左边是体素核（voxel kernels），两个圆代表相邻体素上的插值核；右边是屏幕（screen），核投影后在屏幕上留下的两条一维分布曲线就是足迹（screen footprints = splats）。课件 21-visualization-volvis.pdf p.57" loading="lazy"><figcaption>体溅射示意：左边是体素核（voxel kernels），两个圆代表相邻体素上的插值核；右边是屏幕（screen），核投影后在屏幕上留下的两条一维分布曲线就是足迹（screen footprints = splats）。<span class="src">课件 21-visualization-volvis.pdf p.57</span></figcaption></figure>
+<p>对应的循环结构与光线投射正好相反：</p>
+<pre><code class="hl"><span class="k">def</span><span class="w"> </span><span class="nf">splat</span><span class="p">(</span><span class="n">volume</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">tf</span><span class="p">,</span> <span class="n">kernel</span><span class="p">):</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>                    <span class="c1"># 屏幕上的累积不透明度</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">zeros</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span> <span class="o">+</span> <span class="p">(</span><span class="mi">3</span><span class="p">,))</span>             <span class="c1"># 屏幕上的累积颜色</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">volume</span><span class="o">.</span><span class="n">voxels</span><span class="p">():</span>                 <span class="c1"># 体素序：外层循环是体素</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">tf</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>                    <span class="c1"># 分类（+ 着色）</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">footprint</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">screen_pos</span><span class="p">)</span>    <span class="c1"># 该核在屏幕上的二维足迹</span>
+        <span class="n">C</span> <span class="o">+=</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span>           <span class="c1"># 贡献 = 足迹 ×（C, 不透明度）</span>
+        <span class="n">A</span> <span class="o">+=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">a</span>
+    <span class="k">return</span> <span class="n">composite</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span>
+</code></pre>
+<p>溅射的最大优势是<strong>快</strong>：它没有沿光线的步进，每个体素只做一次投影和一次加权累加，天然适合并行与硬件实现。代价是足迹会互相重叠，重叠处的累加需要仔细设计权重，否则容易出现亮度不均或走样。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师把体渲染的技术演进顺序讲清楚了：按时间顺序是先出现体渲染，接着出现了体素的 splatting，后续这个技术才演化成了 3D 高斯，现在 3D 高斯是大家比较熟知的这样一个技术。溅射的想法是：做完 classification 之后，可能只是某一些数据点上有数据，而且这些数据点还希望被渲染成绿色或者红色，那就用空间中的一些 3D 体素球去代表这些离散的数据，渲染的时候直接把这些体素球投影到屏幕上。课件举的是 2D 投影到 1D 的例子，所以它会从一个体素球直接投影过去、考虑线上的累加；如果是 3D 的话，这里应该是一个椭球，它在屏幕上投影一个椭圆，并且这个椭圆一定是内部的颜色 α 比较高一些，然后向两边逐渐衰减，其实就是一个高斯椭球这样的情形。经过这样的投掷也是一个非常快速的体数据可视化手段；因为 ray casting 暂时还做不到实时，所以 splatting 还是比较有优势的一件事情。（2026-12-01 讲稿 00:16:00–00:18:10）</p>
+</div>
+<h2 id="vol-hardware">8.17 专用硬件与通用图形硬件<a class="anchor" href="#vol-hardware" aria-label="链接">#</a></h2>
+<p>溅射之所以快，离不开硬件。课件 p.58 列了这一方向的两代专用硬件与两件美国专利：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>年份 / 编号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VolumePro</td>
+<td>1999</td>
+<td>体渲染专用硬件</td>
+</tr>
+<tr>
+<td>Cube Engine（第五代 Cube 芯片设计与实现）</td>
+<td>2000</td>
+<td>后续代</td>
+</tr>
+<tr>
+<td>US Patent 6,674,430</td>
+<td>—</td>
+<td>&quot;Apparatus and Method for Real-Time Volume Processing and Universal 3D Rendering&quot;</td>
+</tr>
+<tr>
+<td>US Patent 7,133,041</td>
+<td>—</td>
+<td>&quot;Apparatus and Method for Volume Processing and Rendering&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>两件专利的共同发明人（课件原文列出）是 Arie Kaufman、Baoquan Chen、Ingmar Bitter、Frank Dachille、Kevin Kreeger——注意其中 Arie Kaufman 也是第 7 章提到的可视化会议与 TVCG 期刊的发起者。</p>
+<p>除了专用硬件，课件 p.59 给了一条用<strong>通用图形硬件</strong>做体渲染的路线：把一组平行平面切进体数据，把每个切片作为纹理映射的平面画出来，再在屏幕上把这些平面合成起来。</p>
+<figure><img src="../assets/images/ch08-parallel-slices.png" alt="用通用图形硬件做体渲染：把一组平行平面（绿色与红色的切片）切进体数据，每个切片作为纹理映射的平面画出来，再在屏幕上合成。课件 21-visualization-volvis.pdf p.59" loading="lazy"><figcaption>用通用图形硬件做体渲染：把一组平行平面（绿色与红色的切片）切进体数据，每个切片作为纹理映射的平面画出来，再在屏幕上合成。<span class="src">课件 21-visualization-volvis.pdf p.59</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师指出，对于光栅化来说依然是硬件支持会比较好，所以一度也有一些专门的硬件设备来做基于体素球的 splatting 可视化，能够实现一些实时的体数据可视化。除了体素技术之外，有的时候还会用一些层析的加速：本来是一个连续的体数据，但可以沿着视线方向、尽可能垂直于视线方向去做一些切片，把这些切片的数据做一些快速的可视化，然后把这些切片直接投在屏幕上，这样也能做到更快速的渲染。（2026-12-01 讲稿 00:18:10–00:19:08）</p>
+</div>
+<h2 id="vol-gaussian-splatting">8.18 高斯溅射<a class="anchor" href="#vol-gaussian-splatting" aria-label="链接">#</a></h2>
+<p>溅射在今天的直接后代是<strong>3D 高斯溅射</strong>（3D Gaussian Splatting）。课件 p.60 给出的核函数是</p>
+<div class="math-display">\[f_p = \sigma \cdot \exp\!\left(-\tfrac{1}{2}(p-u)^{\mathsf{T}}\,\Sigma^{-1}\,(p-u)\right)\]</div>
+<p>其中 <span class="math-inline">\(p\)</span> 是空间中的采样点，<span class="math-inline">\(u\)</span> 是高斯的中心（均值），<span class="math-inline">\(\Sigma\)</span> 是协方差矩阵（决定椭球的形状与朝向），<span class="math-inline">\(\sigma\)</span> 是整体强度（不透明度）。<span class="math-inline">\((p-u)^{\mathsf{T}}\Sigma^{-1}(p-u)\)</span> 是马氏距离的平方：它把&quot;离中心多远&quot;按椭球的各个轴加权，所以 <span class="math-inline">\(\Sigma\)</span> 的特征向量给出椭球的主轴方向，特征值给出各轴的长度。这正是 8.16 节讲稿里说的&quot;椭圆内部 α 比较高、向两边逐渐衰减&quot;的高斯椭球。</p>
+<p>课件 p.61 引用的论文是 <em>3D Gaussian Splatting for Real-Time Radiance Field Rendering</em>，其流程是：输入多视角图像（Input Images），用一堆带朝向的 3D 高斯去拟合场景，用体渲染（Volume Rendering）把高斯投影并合成出图像，再与真值图像比较得到渲染损失（Rendering Loss）并反向优化高斯的参数。</p>
+<figure><img src="../assets/images/ch08-gaussian-overview.png" alt="3D 高斯溅射的流程：左边是场景中大量带朝向的 3D 高斯（黑色线框小棱锥表示朝向），中间是输入的多视角图像（Input Images），右边是用体渲染合成出的图像与真值图像做比较得到渲染损失（Rendering Loss）。课件 21-visualization-volvis.pdf p.60" loading="lazy"><figcaption>3D 高斯溅射的流程：左边是场景中大量带朝向的 3D 高斯（黑色线框小棱锥表示朝向），中间是输入的多视角图像（Input Images），右边是用体渲染合成出的图像与真值图像做比较得到渲染损失（Rendering Loss）。<span class="src">课件 21-visualization-volvis.pdf p.60</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>把 3D 高斯溅射说成&quot;体渲染的一种&quot;是不准确的：它用<strong>光栅化</strong>把高斯直接画到屏幕上，而不是沿光线积分；课件 p.60 的图注里也标了 screen。本课程把它放在体溅射之后讲，是因为它是溅射思想（把离散单元投影成屏幕足迹再累加）的现代版本，而不是因为它沿用了光线投射。</p>
+</div>
+<h2 id="vol-mixing-surface-volume">8.19 表面与体混合<a class="anchor" href="#vol-mixing-surface-volume" aria-label="链接">#</a></h2>
+<p>体渲染把内部画出来了，但有时还不够——很多工程数据同时关心表面轮廓和内部结构。课件 p.62 给出一条混合管线：Surface Extraction → Surface Rendering → Silhouettes → Hatching → Mixing。</p>
+<figure><img src="../assets/images/ch08-mixing-pipeline.png" alt="表面与体混合的管线：表面提取（Surface Extraction）→ 表面渲染（Surface Rendering）→ 轮廓线（Silhouettes）→ 排线（Hatching）→ 混合（Mixing）。最后一张图把半透明的体渲染与线条画叠在一起。课件 21-visualization-volvis.pdf p.62" loading="lazy"><figcaption>表面与体混合的管线：表面提取（Surface Extraction）→ 表面渲染（Surface Rendering）→ 轮廓线（Silhouettes）→ 排线（Hatching）→ 混合（Mixing）。最后一张图把半透明的体渲染与线条画叠在一起。<span class="src">课件 21-visualization-volvis.pdf p.62</span></figcaption></figure>
+<p>其中<strong>轮廓线</strong>（silhouette）的提取方法值得记住：当表面某处的法线与视线方向<strong>垂直</strong>时，说明这个面与视线方向<strong>平行</strong>，它很可能就是物体的边界。课件 p.63 展示了把体渲染结果与轮廓线叠起来的效果。</p>
+<figure><img src="../assets/images/ch08-mixing-result.png" alt="混合结果：左为纯体渲染（半透明，看得到内部但边界模糊），中为提取出的轮廓线（蓝线为外轮廓，红线为内部结构），右为两者叠加后的结果。课件 21-visualization-volvis.pdf p.63" loading="lazy"><figcaption>混合结果：左为纯体渲染（半透明，看得到内部但边界模糊），中为提取出的轮廓线（蓝线为外轮廓，红线为内部结构），右为两者叠加后的结果。<span class="src">课件 21-visualization-volvis.pdf p.63</span></figcaption></figure>
+<p>这一页的出处是 Xiaoru Yuan 与 Baoquan Chen 的 <em>Illustrating Surfaces in Volume</em>，发表于 2004 年的 Joint EUROGRAPHICS – IEEE TCVG Symposium on Visualization。课件 p.64 给的两个应用是<strong>燃油喷射仿真</strong>（Simulation of fuel injection）与<strong>高势能蛋白质的物理仿真</strong>（Physical simulation of a high potential protein）。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师说明这条管线的动机与适用场景：体渲染可能还是不足够的，还可以把它做得更生动一些，这就可能要和表面渲染结合。举例来说，某些物体它的表面和它的内部都是你关心的数据，那么最开始可能先做一些表面的提取，然后做表面的渲染，甚至还可以做一些非真实感的渲染——回顾一下非真实感渲染也有讲过，你可以去提取边界，提取边界其实就是算一下表面和视线方向正好这个法线和视线方向是垂直的，那就说明这个面和视线方向是平行的，那就意味着这个面很可能是个边界；做一个这样的边界的绘制，就是一个非真实感的技术。有了表面、有了边界，也讲过一些体渲染的技术，甚至还可以再加一些纹理，最终得到一个比较混合的、又比较高效的数据绘制。这样一种表面和体渲染相结合的可视化方案，很多时候比较适合工业上工程器件的设计，主要帮助我们有一个立体的、内部大概是什么结构的展示，表面主要是提取它的轮廓让我们对表面特征有一定理解；这里是对汽车的加油枪和气缸等内容做的可视化。（2026-12-01 讲稿 00:19:08–00:21:06）</p>
+</div>
+
+<nav class="pager"><a class="prev" href="07-vis-basics.html">← 第 07 章 可视化基础与数据类型</a><a class="next" href="09-flow-vis.html">第 09 章 流场可视化 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,663 @@
+[
+  {
+    "id": "point-interaction-technique",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术基础",
+    "name": "交互技术的定义、三要素与设计流程",
+    "core": "交互技术是用物理输入输出设备在人机对话中完成通用任务的方式；三要素为用户、任务、设备。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "1-5"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:05:09"
+      },
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:26:44"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：人机交互最核心的三件事是给定需求（要完成怎样的交互任务）、具体设计、评估（效率、成功率、用户是否习惯并能记住）。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出 Foley & van Dam 的定义并说明用户/任务/设备三个要素；说明输入输出始终从计算机视角看；区分物理控件与虚拟控件。",
+    "anchor": "point-interaction-technique"
+  },
+  {
+    "id": "point-why-hard",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术基础",
+    "name": "为什么交互技术难设计",
+    "core": "决策数量惊人、个体差异大、细节直接决定人的性能，还要支持键盘辅助、中止撤销与国际化。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "6-7"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:29:41"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：用户多种多样、各有偏好；这个学科很难量化——用户体验往往是定性的而非定量的，比如鼠标移动一英寸屏幕光标究竟该移动多少，没有具体量化的答案。",
+    "mastery": [
+      "理解"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：列举四类困难并各举一例；说明为什么这些困难使交互技术无法凭直觉设计。",
+    "anchor": "point-why-hard"
+  },
+  {
+    "id": "point-metrics",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术评价",
+    "name": "交互技术的质量指标与泛化性",
+    "core": "八项指标为效率、错误率、可学习性、可发现性、可记忆性、美学情绪、满意度、一致性；另需考察泛化性。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "8"
+      },
+      {
+        "file": "25-1.pdf",
+        "pages": "PPTX 隐藏页第 10 页（无对应 PDF 页）"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:32:32"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：按钮太小会增加操作难度、带来误操作；可学习性与可发现性差的表现是需要很长的说明书；可记忆性最好让人肢体就能记住，这样操作会变成熟练动作、用户留存率高。",
+    "mastery": [
+      "理解",
+      "记忆",
+      "辨析"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：列举八项指标并说明它们为何常互相冲突；说明泛化性的四个维度（使用频次、应用范围、输入取值、维度与规模），特别是从 5 个项里选与从 1000 个项里选需要完全不同的交互技术。",
+    "anchor": "point-metrics"
+  },
+  {
+    "id": "point-affordance",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术评价",
+    "name": "可供性（Affordance）",
+    "core": "事物被感知到的与实际的属性，决定它可能怎么被使用；利用好时用户看一眼就知道该做什么。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "9"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:34:26"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：如果笼统抽象地只提一个指标，人机交互认为最重要的是可供性（功能可见性）；安全门要设计成很大的红色；反例是推拉门——把手让人直觉去拉，与它本身是 push 相反。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：解释可供性的定义并用门把手反例说明；辨析可供性与易用性、美观的区别；说明外观暗示为何压过文字说明。",
+    "anchor": "point-affordance"
+  },
+  {
+    "id": "point-device-definition",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备",
+    "name": "指点设备的定义与核心任务",
+    "core": "指点设备让人指明特定位置或对象，是后续操作的前奏；核心任务是选中，评价指标是准确与速度。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "11"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:38:11"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：最简单的指点设备是人手——我要讲什么就去指一下；指点设备主要工作在 2D 空间，3D 指点设备也在研究但尚不成熟。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出指点设备的定义，说明为什么“选中”是核心任务，以及由此得到的两条核心评价指标。",
+    "anchor": "point-device-definition"
+  },
+  {
+    "id": "point-device-table",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备",
+    "name": "指点设备的种类与横向对比",
+    "core": "鼠标、跟踪球、触摸板、步进键、光笔、摇杆、指点杆、数位板、触摸屏、大屏、远程设备与眼动仪的对比。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "12"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:39:21"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：鼠标、球形追踪球、可触摸的屏幕、触控笔、远程的激光笔与游戏手柄、以及眼动追踪都属于指点设备。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "课程结构核心",
+    "possible_exam": "可能考法：比较两类设备在直接/间接、绝对/相对、是否有 hover、状态数上的差异；说明各设备的主要优点与缺点。",
+    "anchor": "point-device-table"
+  },
+  {
+    "id": "point-cursor-selection",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备",
+    "name": "指针光标、文本光标与选中项",
+    "core": "指针光标显示指向哪里，文本光标显示下一个字符位置，选中项是下一条命令的作用对象。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "13-14"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:41:07"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：早期设备通常把指针和文本光标绑定（Vim 至今如此），现在通常可以在两个不同位置；选中之后要用高亮突出；人机交互真正困难的是在还没有方案时提出方案，而不是方案推广之后。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：辨析三种位置标记并说明它们早期为何绑定、后来为何分离；说明为什么通常只有一个活动选中。",
+    "anchor": "point-cursor-selection"
+  },
+  {
+    "id": "point-buttons",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备",
+    "name": "指针按钮与事件词汇",
+    "core": "按钮把连续指向变成离散事件：按下抬起、单击、按住、拖拽、双击、修饰键与手指计数。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "15"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:44:15"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：button 很重要的意义是增加了指示与选择任务的丰富程度——可以按压后马上释放、可以按住不放保持状态、可以按压同时移动、可以做双击。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：列举按钮能产生的事件词汇（MouseDown/MouseUp、click、press & hold、drag、double-click、triple-click、shift-click、control-drag、TouchStart/TouchEnd、手指计数）；说明双击不一定要求很快或在同一位置。",
+    "anchor": "point-buttons"
+  },
+  {
+    "id": "point-early-devices",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "光笔与步进键",
+    "core": "光笔靠笔内相机捕捉屏幕图案并按时序定位，缺点是分辨率低、需举手、大猩猩臂；步进键是离散移动。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "16-17"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:46:16"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：光笔出现在大概 1950 年，当时非常昂贵，前端放了一个很小的相机；缺点是屏幕分辨率比较低，另外要举着手保持在空中姿态，会出现类似鼠标手的问题，当时被戏称为大猩猩臂。早期比较成功的是步进键，通常和文字光标一起使用。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明光笔的定位原理与三条缺点；说明步进键的移动时间为何与距离成线性关系。",
+    "anchor": "point-early-devices"
+  },
+  {
+    "id": "point-mouse",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "鼠标与控制-显示增益曲线",
+    "core": "鼠标 1967 年发明于 SRI；CD 增益非线性，Windows 单调饱和而 macOS 非单调先升后降。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "18"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:49:19"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：鼠标物理移动一英寸、光标该移动多少，是经历了一阵子人机交互磨合才确认的方案；Windows 和苹果确定了两条不同曲线——Windows 慢速时近似线性但屏幕空间有限所以速度有上限，苹果的曲线非单调，超过某速度反而变慢，好处是避免用户经常以非常高的速度移动鼠标。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：解释为什么增益必须是非线性的；比较 Windows 与 macOS 两条曲线的形状与设计意图；说明滚轮鼠标与光电鼠标的差别。",
+    "anchor": "point-mouse"
+  },
+  {
+    "id": "point-clutching",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "Clutching（抬鼠复位）",
+    "core": "相对设备移到边界后需抬起挪回再放下，类似汽车离合；触摸板同理，触摸屏没有这个问题。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "PPTX 隐藏页第 21 页（无对应 PDF 页）"
+      }
+    ],
+    "transcript": [],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "",
+    "mastery": [
+      "理解"
+    ],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：解释 clutching 的成因，说明它为什么使非线性增益曲线有意义，以及为什么触摸屏不需要 clutching。",
+    "anchor": "point-clutching"
+  },
+  {
+    "id": "point-rate-devices",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "摇杆、跟踪球与 IBM 指点杆",
+    "core": "摇杆分速率控制（有回中弹簧）与位置控制；跟踪球是倒置的鼠标、始终相对；指点杆是速率控制等长摇杆。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "19-21"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-08第5-6节",
+        "loc": "01:53:10"
+      },
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:08:21"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：摇杆最早主要面向飞行驾驶，后来发展到游戏设备；trackball 相当于把滚轮鼠标倒过来；IBM 小红点曾让一些用户只买 IBM 笔记本，联想收购后在这个系列上依然保留。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：区分速率控制与位置控制摇杆；说明指点杆的四个关键设计点（杆的材质、按键位置、传递函数、训练）。",
+    "anchor": "point-rate-devices"
+  },
+  {
+    "id": "point-graphics-tablet",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "数位板（digitizer）",
+    "core": "笔、游标或手指在非显示屏的表面上移动；可额外测量按压力与笔角度，主要面向 CAD/CAM。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "22"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:11:03"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：数位板最初面向高精度设计需求（CAD/CAM）；它不仅可以输入笔划，还可以感知笔的角度，用户可以通过调整倾斜角与按压力实现不同的输入。",
+    "mastery": [
+      "理解"
+    ],
+    "level": "B",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明数位板与触摸屏的关键差别（输入面是否为显示屏）以及它能额外测量的两个物理量。",
+    "anchor": "point-graphics-tablet"
+  },
+  {
+    "id": "point-touch-and-remote",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备史",
+    "name": "触摸屏、大屏与远程交互",
+    "core": "触摸屏最直接但精度模糊且遮挡；大屏要考虑响应谁；激光笔、Kinect 等远程交互非常不准确且易疲劳。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "23-25；PPTX 隐藏页第 34 页"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:12:25"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：触摸屏最直接符合人类最早的交互习惯，缺点是准确性相比鼠标和步进键存在模糊，而且用手会遮挡屏幕空间；大屏要考虑单人还是多人交互，微软 2015 年起研究 Surface Hub 支持多人协作；远程操作都非常不准确，所以经常用按键做精确控制，而且容易疲劳。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：比较手指与触控笔在自然度、准确度、屏幕可容纳内容、遮挡四项上的权衡；说明远程交互设备的共同局限。",
+    "anchor": "point-touch-and-remote"
+  },
+  {
+    "id": "point-direct-indirect",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备的设计维度",
+    "name": "直接 vs 间接、绝对 vs 相对",
+    "core": "直接设备位置即所指、无光标、更自然但精度低；间接设备必须学习但习惯后更准更快；绝对对应直接，相对对应间接。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "26"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:15:46"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：直接设备更自然、可以更快地选取，但精确性有限、用手会遮挡、还有手抖；间接设备最大的缺点是必须被学习——鼠标移动多远的物理距离在屏幕上应该移动多长的距离，是经过一段时间设计与用户磨合才形成的惯例，习惯之后会逐渐更精确、效率也比较好。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：给出设备判断它属于直接还是间接、绝对还是相对；说明触摸板为什么两者皆可；解释间接设备“移动方向是任意的”这一问题。",
+    "anchor": "point-direct-indirect"
+  },
+  {
+    "id": "point-states",
+    "chapter": "12-pointing-devices",
+    "topic": "指点设备的设计维度",
+    "name": "支持的状态数与 hover",
+    "core": "hover 是指着但未按下，鼠标有而触摸屏基本没有；电阻式只能单点、电容式支持多点，状态数决定了电阻式被淘汰。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "27"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:19:30"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：按钮越多能支持的状态越多，但按钮太多既有精确控制的难易度问题，也有学习成本问题；鼠标核心要区分的状态是已选中与未选中、按键拖拽与单纯移动；电阻式只能接受单点触控，最终被电容式取代，也是状态数带来的后果。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明 hover 为何是重要状态、哪些设备没有 hover；比较电阻式与电容式的原理、触点数与成本，并解释产业结局。",
+    "anchor": "point-states"
+  },
+  {
+    "id": "point-fitts-experiments",
+    "chapter": "12-pointing-devices",
+    "topic": "Fitts 定律",
+    "name": "Card/English/Burr 1978 的实验与拟合",
+    "core": "对数坐标下鼠标与摇杆呈直线（时间随距离对数增长），步进键实为线性；用最小二乘拟合估计 a 与 b。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "28-34"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:22:44"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：横轴距离用对数坐标、纵轴时间用正常尺度——鼠标和摇杆基本是线性的，说明它们按对数增长；步进键看起来像指数，但因为是对数坐标，事实上它和距离本身是线性关系；宽度实验里鼠标下降趋势缓一些，步进键下降更剧烈。1978 年论文用最小二乘线性拟合估计 a 和 b，误差小就认为实验足以支撑模型。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：解释为什么在对数坐标下鼠标是直线而步进键是曲线；说明如何用最小二乘验证模型；解释摇杆拟合中 K_D 随距离变化意味着什么。",
+    "anchor": "point-fitts-experiments"
+  },
+  {
+    "id": "point-fitts-law",
+    "chapter": "12-pointing-devices",
+    "topic": "Fitts 定律",
+    "name": "Fitts 定律的数学模型与难度指数",
+    "core": "T = a + b·log2(D/W+1)；ID 只取决于比值 D/W，距离减半与宽度加倍完全等价。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "29-33；PPTX 隐藏页第 39、40 页"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:29:25"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：1978 年论文提出数学模型，认知部分的时间大概是固定常数 a，其余与设备自身反应速度 b 相关；这个模型可能对也可能不对，至少在 1978 年它是一个符合费茨定律理论、也符合当时许多指点设备实验效果的假设。",
+    "mastery": [
+      "理解",
+      "记忆",
+      "计算",
+      "辨析"
+    ],
+    "level": "S",
+    "level_basis": "课程结构核心",
+    "possible_exam": "可能考法：给定 a、b、D、W 计算 T；说明各符号含义、单位与取值范围；解释 ID 只取决于 D/W 以及“距离加倍宽度也加倍时 ID 不变”；比较“加宽目标”与“移近目标”哪种更有效并说明理由；说明公式的适用前提与 a、b 必须由实验拟合。",
+    "anchor": "point-fitts-law"
+  },
+  {
+    "id": "point-bubble-cursor",
+    "chapter": "12-pointing-devices",
+    "topic": "指向研究",
+    "name": "Bubble Cursor（区域光标）",
+    "core": "光标变成半径动态变化的圆，恰好覆盖且仅覆盖一个目标；按 Fitts 定律有效宽度增大、有效距离减小。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "35"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:34:24"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：蓝色圈的半径恰好等于当前位置到最近气泡的距离，所以一定覆盖且仅覆盖某一个气泡；移动过程中总是能覆盖某一个物体，点选距离被大大缩小，无形中放大了要选的有效区域——按费茨定律看，它同时减少了距离并增大了宽度。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：用 Fitts 定律说明 Bubble Cursor 为什么有效；解释“恰好覆盖一个”这一约束为什么必要；出处为 Grossman & Balakrishnan, CHI'05, pp. 281–290。",
+    "anchor": "point-bubble-cursor"
+  },
+  {
+    "id": "point-drag-and-pop",
+    "chapter": "12-pointing-devices",
+    "topic": "指向研究",
+    "name": "Drag-and-Pop",
+    "core": "把运动方向上可接收对象拉近光标，目标大小不变而距离缩短，从而降低大屏拖拽时间。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "36"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:37:02"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：在非常大的触控平板上如果直接套用电脑操作系统，把文件移动到垃圾箱或文件夹需要很长的拖拽距离；可以把这个文件支持编辑的那些操作全部放到离文件更近的位置，让用户以非常短的距离完成拖拽，最终大小完全一样。",
+    "mastery": [
+      "理解"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：比较 Bubble Cursor 与 Drag-and-Pop 分别改变了 Fitts 定律的哪一项；出处为 Baudisch et al., Interact 2003, Zurich, pp. 57–64。",
+    "anchor": "point-drag-and-pop"
+  },
+  {
+    "id": "point-sketchpad",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术史",
+    "name": "Ivan Sutherland 的 Sketchpad（1963）",
+    "core": "TX-2 上的光笔系统，发明直接操纵、橡皮筋线、约束绘图与原型-实例绘图等交互技术。",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "16（照片）；细节见 PPTX 隐藏页第 43、44 页"
+      }
+    ],
+    "transcript": [],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：列举 Sketchpad 发明的交互技术（直接操纵、橡皮筋线、约束绘图、原型-实例绘图、任意缩放、开关旋钮、三维与隐藏线消除、第一张流程图）；解释原型-实例绘图与今天“类与实例”的关系。",
+    "anchor": "point-sketchpad"
+  },
+  {
+    "id": "point-parc-apple",
+    "chapter": "12-pointing-devices",
+    "topic": "交互技术史",
+    "name": "Xerox PARC 与 Apple 的产品化",
+    "core": "PARC 1970–1982 发明工作站、激光打印、以太网、Alto、位图显示、Smalltalk、MVC、WYSIWYG；因能力陷阱错失商业化",
+    "ppt": [
+      {
+        "file": "25-1.pdf",
+        "pages": "37-38"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-12-14第1-2节",
+        "loc": "00:38:38"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：施乐在微软和苹果之前是比较著名的电子计算机设计厂商，PARC 在 1970–1982 年间有非常多发明；由于能力陷阱——以前的成功可能阻碍新的机会——施乐没能及时商业化；乔布斯借助合作机会拿到了施乐早期很多设计的使用权限，1980 年苹果雇用了大量 PARC 员工，带来 cut/copy/paste。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：列举 PARC 在硬件、软件、用户界面三方面的主要发明并解释能力陷阱；说明施乐与苹果之间的技术转移过程（1979 年 Alto 演示、1980 年苹果雇用 Larry Tesler）。",
+    "anchor": "point-parc-apple"
+  }
+]

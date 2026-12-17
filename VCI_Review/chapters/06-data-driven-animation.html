@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 章 数据驱动的角色动画 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details open><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a><a class="lv3" href="#sec-2">6.1 动作捕捉：把真人的动作变成数据</a><a class="lv3" href="#mocap-motivation">6.1.1 动捕解决什么问题</a><a class="lv3" href="#mocap-mechanical">6.1.2 机械动捕：外骨骼</a><a class="lv3" href="#mocap-inertial">6.1.3 惯性动捕：IMU 与漂移</a><a class="lv3" href="#mocap-optical">6.1.4 光学动捕：红外标记点系统</a><a class="lv3" href="#mocap-triangulation">6.1.5 从红外图像恢复标记点的三维位置</a><a class="lv3" href="#mocap-markerless">6.1.6 无标记动捕与稀疏传感器</a><a class="lv3" href="#mocap-device-comparison">6.1.7 各类动捕设备的取舍</a><a class="lv3" href="#sec-3">6.2 从数据到动画</a><a class="lv3" href="#mocap-motion-data">6.2.1 动作数据的表示与使用流水线</a><a class="lv3" href="#sec-4">6.3 动作重定向（Motion Retargeting）</a><a class="lv3" href="#mocap-retarget-problem">6.3.1 要解决什么问题</a><a class="lv3" href="#mocap-retarget-pipeline">6.3.2 重定向流水线</a><a class="lv3" href="#mocap-ik-rig">6.3.3 IK Rig：在语义层面描述骨架</a><a class="lv3" href="#sec-5">6.4 动作过渡（Motion Transition）</a><a class="lv3" href="#mocap-transition-blend">6.4.1 为什么需要过渡</a><a class="lv3" href="#mocap-rotation-interp">6.4.2 旋转矩阵不能直接插值</a><a class="lv3" href="#mocap-facing-frame">6.4.3 Facing Frame：随角色移动的朝向坐标系</a><a class="lv3" href="#mocap-facing-align">6.4.4 朝向对齐：把两段动作的 Facing Frame 叠在一起</a><a class="lv3" href="#sec-6">6.5 把位移与姿态解耦</a><a class="lv3" href="#mocap-inplace-path">6.5.1 去掉根位移：原地动作与路径拟合</a><a class="lv3" href="#sec-7">6.6 动作合成（Motion Composition）</a><a class="lv3" href="#mocap-motion-graph">6.6.1 Motion Graph</a><a class="lv3" href="#mocap-state-machine">6.6.2 状态机</a><a class="lv3" href="#mocap-interactive-pipeline">6.6.3 交互式动画流水线</a><a class="lv3" href="#sec-8">6.6.4 Motion Matching</a><a class="lv3" href="#mocap-texture-analogy">6.6.5 纹理合成的类比</a><a class="lv3" href="#sec-9">6.7 基于学习的方法</a><a class="lv3" href="#mocap-learning">6.7.1 从搜索到生成</a><a class="lv3" href="#mocap-kin-vs-dyn">6.7.2 角色动画方法的整体版图</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 6 章 数据驱动的角色动画</h1>
+<p>第 5 章的骨骼动画、关键帧插值与反向运动学（Inverse Kinematics, IK）走的是&quot;由人给定姿态&quot;的路线：姿态要么由动画师逐帧摆出来，要么由程序按几何约束解出来。本章换一条路——先用动作捕捉（Motion Capture, MoCap）把真人的动作录成数据，再把这份数据加工成可用的动画。整条链路是：捕捉 → 重定向 → 编辑 → 过渡与混合 → 合成 → 播放。课程在这一章的落点不是某个具体算法的实现细节，而是&quot;每一环在解决什么问题、为什么现有的办法不够&quot;。</p>
+<h2 id="sec-2">6.1 动作捕捉：把真人的动作变成数据<a class="anchor" href="#sec-2" aria-label="链接">#</a></h2>
+<h3 id="mocap-motivation">6.1.1 动捕解决什么问题<a class="anchor" href="#mocap-motivation" aria-label="链接">#</a></h3>
+<p>关键帧动画的瓶颈是人力：一个人物的一段表演要动画师逐个关键姿态摆出来，而人的主观动作（走、跑、跳、打、表情）种类极其多样，摆出来还常常不如真人自然。动捕的定义是&quot;用数字方式记录人、动画角色与物体的运动&quot;（digitally recording movements of human, animation, and objects），它把&quot;生产动作&quot;这件事从人力密集变成数据采集密集。</p>
+<p>课程列出的应用方向有四类：</p>
+<ul>
+<li><strong>娱乐</strong>：游戏、电影、虚拟偶像、元宇宙。这是动捕数据最主要的去向。</li>
+<li><strong>体育</strong>：专业训练与动作优化。把运动员的动作数据与历史数据对比，分析进步或退步来自哪里。</li>
+<li><strong>医学</strong>：骨科、损伤诊断与康复治疗。</li>
+<li><strong>机器人</strong>：跟踪与定位。除了人形机器人，也包括无人机——在动捕棚里给多架无人机贴标记点、记录轨迹，用于多智能体策略研究。</li>
+</ul>
+<p>教师补充了两个细节：面向电影的动捕带有明显的文化风格差异（日系卡通与美式卡通的表演方式不同），所以动捕演员的表演本身也是创作的一部分；而体育科学用动捕数据做纵向对比，是动捕&quot;不只是给动画用&quot;的典型例子。</p>
+<p>但动捕只解决了&quot;数据从哪来&quot;。采集一次得到的是<strong>有限</strong>的几段动作，而应用场景是<strong>灵活</strong>的：角色骨架各不相同、要走的路线各不相同、要与其他角色互动。所以动捕之后必须有一整套数据加工技术，这正是本章后面几节的内容。</p>
+<h3 id="mocap-mechanical">6.1.2 机械动捕：外骨骼<a class="anchor" href="#mocap-mechanical" aria-label="链接">#</a></h3>
+<p><strong>机械动捕（Mechanical Mocap）</strong> 是最早的一代系统：在人体外面绑一套机械骨骼（外骨骼，exoskeleton），关节处装角度传感器，演员做出动作时，传感器<strong>直接读出每个关节的角度</strong>。</p>
+<ul>
+<li><strong>优点</strong>：测量量就是最终需要的量（关节角），不需要任何视觉重建；传感器在关节上，不依赖&quot;看得见&quot;，所以完全没有遮挡问题；不受环境光照影响。</li>
+<li><strong>被淘汰的原因</strong>：人穿上这套机械骨架后动作不再自然（外骨骼有重量、有活动限位），于是动捕到的动作本身就失真了——想用它在体育科学里指导运动员训练是不可能的。</li>
+<li><strong>仍然在用的地方</strong>：手部。人手的活动范围极大（可以从身体左侧摆到右侧），手指之间又互相遮挡，纯光学动捕在手部经常丢点，所以手指动捕至今仍大量使用外骨骼式的数据手套。</li>
+</ul>
+<figure><img src="../assets/images/ch06-exoskeleton.png" alt="外骨骼动捕：演员穿戴带机械骨架的动捕服，关节处直接测量角度；右图是手部动捕手套，因手指遮挡严重而仍保留机械式方案。课件 20-animation (data driven).pdf p.7" loading="lazy"><figcaption>外骨骼动捕：演员穿戴带机械骨架的动捕服，关节处直接测量角度；右图是手部动捕手套，因手指遮挡严重而仍保留机械式方案。课件 20-animation (data driven).pdf p.7</figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>外骨骼是最早的动捕系统，它能直接获得关节角度，但教师认为它被淘汰是必然结果，主要原因就是人穿上这套衣服以后动作不再自然；不过这套方案在人手上仍然用得比较多，因为人手做光学动捕遮挡非常严重、活动空间非常大。（2026-11-24 讲稿 01:46:50–01:48:30）</p>
+</div>
+<h3 id="mocap-inertial">6.1.3 惯性动捕：IMU 与漂移<a class="anchor" href="#mocap-inertial" aria-label="链接">#</a></h3>
+<p><strong>惯性动捕（Inertial Mocap）</strong> 在身体各部位佩戴惯性测量单元（Inertial Measurement Unit, IMU）。一个 IMU 是<strong>六自由度</strong>传感器：三轴加速度计给出三个方向的加速度，三轴陀螺仪给出绕三个轴的角速度。它之所以叫&quot;惯性&quot;传感器，就是因为它测的是惯性量。</p>
+<p>IMU 本身不直接给出位置和姿态。做法是从已知的初始状态出发，对测量值做积分：加速度积分一次得速度、再积分一次得位置，角速度积分得姿态。这带来一个根本性的麻烦——<strong>积分误差会累积</strong>，时间越长位置漂移（drift）越严重，走一段之后可能偏出好几米。</p>
+<p>工程上的对策是给它配一个&quot;长期修正&quot;的来源，最典型的是<strong>光学与惯性融合</strong>：</p>
+<ul>
+<li>光学信号被遮挡时，以惯性数据作为主要参考（惯性不依赖视线）；</li>
+<li>光学信号没被遮挡时，用光学结果去修正惯性的累积误差。</li>
+</ul>
+<figure><img src="../assets/images/ch06-imu-placement.png" alt="商用全身惯性动捕服的传感器布置（正面与背面）：胸骨、头、双肩、上臂、前臂、手、大腿、小腿、足、骨盆各贴一个 IMU。课件 20-animation (data driven).pdf p.8" loading="lazy"><figcaption>商用全身惯性动捕服的传感器布置（正面与背面）：胸骨、头、双肩、上臂、前臂、手、大腿、小腿、足、骨盆各贴一个 IMU。课件 20-animation (data driven).pdf p.8</figcaption></figure>
+<ul>
+<li><strong>优点</strong>：不需要相机与光源覆盖，不受遮挡影响，可以在户外、大范围场景使用。</li>
+<li><strong>缺点</strong>：漂移需要长期校正；需要标定初始姿态；航向角容易受磁场干扰。</li>
+</ul>
+<h3 id="mocap-optical">6.1.4 光学动捕：红外标记点系统<a class="anchor" href="#mocap-optical" aria-label="链接">#</a></h3>
+<p><strong>光学动捕（Optical Mocap）</strong> 是当前动捕数据的主流来源。一套完整的系统由四部分组成：</p>
+<ol>
+<li><strong>特殊服装</strong>，演员穿戴；</li>
+<li><strong>标记点（markers）</strong>，贴在服装上，能反射红外光（也可以是自发光标记点）；</li>
+<li><strong>红外光源</strong>，布置在捕捉空间四周；</li>
+<li><strong>红外相机</strong>，拍摄被红外光照亮的标记点。</li>
+</ol>
+<p>为什么整套系统都用红外？两个原因：红外光人眼看不见，不会干扰演员的表演；红外标记点可以做得很小，直接粘在皮肤上也不太影响动作。相比之下可见光方案要么需要发光标记点（刺眼），要么需要很大的反光球（影响动作）。</p>
+<figure><img src="../assets/images/ch06-optical-ircam.png" alt="光学动捕系统的三个要素：左上为带一圈红外 LED 的红外相机；右上为贴有标记点的高尔夫球手与三脚架上的相机，地面上是标定用的网格架；下为动捕棚实景，桁架上挂满红外相机，监视器上实时显示重建出的骨架与角色。课件 20-animation (data driven).pdf p.9" loading="lazy"><figcaption>光学动捕系统的三个要素：左上为带一圈红外 LED 的红外相机；右上为贴有标记点的高尔夫球手与三脚架上的相机，地面上是标定用的网格架；下为动捕棚实景，桁架上挂满红外相机，监视器上实时显示重建出的骨架与角色。课件 20-animation (data driven).pdf p.9</figcaption></figure>
+<figure><img src="../assets/images/ch06-optical-markers.png" alt="标记点可以做得非常小：面部密集贴点用于表情捕捉，手指贴点用于手部动捕，全身动捕服的关节处贴点。课件 20-animation (data driven).pdf p.12" loading="lazy"><figcaption>标记点可以做得非常小：面部密集贴点用于表情捕捉，手指贴点用于手部动捕，全身动捕服的关节处贴点。课件 20-animation (data driven).pdf p.12</figcaption></figure>
+<ul>
+<li><strong>优点</strong>：精度最高；标记点可极小，因此能贴满脸和手指，这是其他方案做不到的。</li>
+<li><strong>缺点</strong>：昂贵且费人力（贴点、相机标定、后期清理数据都要人做）；需要相机与红外光源覆盖整个捕捉空间，因此<strong>不能在任意场合采集</strong>；标记点被遮挡时会丢失。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>红外标记点摄影棚是当前动捕数据的主流；用红外的核心原因是&quot;它不是可见光，不打扰动捕演员本身的操作&quot;，同时标记点可以做得非常小、粘在人身上不太影响运动。教师特别指出光学动捕棚&quot;现在也依然还是一个比较耗钱耗力的事情&quot;，北大有已建成和在建的此类摄影棚。（2026-11-24 讲稿 01:43:29–01:44:27、01:50:19–01:51:16）</p>
+</div>
+<h3 id="mocap-triangulation">6.1.5 从红外图像恢复标记点的三维位置<a class="anchor" href="#mocap-triangulation" aria-label="链接">#</a></h3>
+<p>红外相机拍到的<strong>不是</strong>三维坐标，而是一张黑白图像：背景是黑的，每个标记点是一个被点亮的亮点。所以光学动捕必须配一套算法，把这些亮点还原成所有标记点在三维空间中的位置。这是动捕与计算机视觉衔接最紧密的一环。</p>
+<p>算法要解决三件事：</p>
+<ol>
+<li><strong>检测</strong>：在每张红外图像里找出亮点，得到每个标记点在该相机下的图像坐标（2D）。</li>
+<li><strong>匹配</strong>：判断不同相机拍到的哪些亮点是同一个标记点。相机事先做过标定（内参、外参已知），于是可以利用极线几何（epipolar geometry）把匹配限制在一条直线上。</li>
+<li><strong>三角化（triangulation）</strong>：同一个标记点在两台相机下各有一条视线，两条视线在空间中交于一点，这个交点就是标记点的三维位置。</li>
+</ol>
+<p><strong>相机数量</strong>是这一节的关键结论：</p>
+<ul>
+<li><strong>理论最少 2 台</strong>。空间一点由两条视线唯一确定，两台相机即可完成三角化。</li>
+<li><strong>实际至少 3 台</strong>。每台相机都存在误差，两条视线通常并不严格相交，需要第 3 台相机提供冗余观测来抵消单机误差（最小二乘意义下求解）。</li>
+<li><strong>相机越多越好</strong>。更多相机意味着对捕捉空间的覆盖更完整，某个标记点被身体挡住时仍有其他视角可见。</li>
+</ul>
+<figure><img src="../assets/images/ch06-multiview.png" alt="两台相机各自拍到同一批标记点：蓝色线框是相机视锥，视锥内的蓝点是标记点在图像上的像点，橙色直线是视线，两条视线在空间中交于骨架上的标记点。课件 20-animation (data driven).pdf p.10" loading="lazy"><figcaption>两台相机各自拍到同一批标记点：蓝色线框是相机视锥，视锥内的蓝点是标记点在图像上的像点，橙色直线是视线，两条视线在空间中交于骨架上的标记点。课件 20-animation (data driven).pdf p.10</figcaption></figure>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>简答&quot;光学动捕拿到红外图像之后还要做什么&quot;，要答出&quot;红外图像是黑白点阵图，需要算法恢复所有标记点的三维位置&quot;，并说明相机数量：理论 2 台即可，实际至少 3 台以消除单台相机的误差，相机越多对捕捉区域的覆盖越好。</p>
+</div>
+<h3 id="mocap-markerless">6.1.6 无标记动捕与稀疏传感器<a class="anchor" href="#mocap-markerless" aria-label="链接">#</a></h3>
+<p>光学动捕要求相机覆盖与光源覆盖，这把它限制在专用摄影棚里。为了能在日常环境中采集，研究者把动捕变成了一个视觉问题。</p>
+<p><strong>无标记多相机动捕（Markerless Mocap with Multiple Cameras）</strong>：不贴任何标记点，直接用多台同步的普通彩色相机拍摄，用视觉算法（人体检测、多视角 2D/3D 关键点估计、多视角重建）恢复人体姿态。这个方向每年在 CVPR 上有大量论文，也有商业系统（如 Captury）。它去掉了穿戴要求，但仍需要多台同步相机与标定，且对光照、背景、遮挡敏感，精度低于光学动捕。</p>
+<p><strong>无标记深度相机动捕</strong>：在彩色相机之外附加一个深度传感器，在给出彩色图的同时给出深度图。有了深度就能直接得到人的三维点云，做骨骼标定比纯彩色图像容易得多，因此更容易做成消费级产品。最早的代表是 Xbox 配套的 Kinect（现已停产），但这个方向上已有更先进的深度设备。</p>
+<figure><img src="../assets/images/ch06-depth-kinect.png" alt="消费级深度相机：上图为 Xbox Kinect 设备本体；下图为它输出的灰度深度图（越亮表示离相机越近），系统直接在深度图上拟合出人体骨架（品红色线条）。课件 20-animation (data driven).pdf p.14" loading="lazy"><figcaption>消费级深度相机：上图为 Xbox Kinect 设备本体；下图为它输出的灰度深度图（越亮表示离相机越近），系统直接在深度图上拟合出人体骨架（品红色线条）。课件 20-animation (data driven).pdf p.14</figcaption></figure>
+<p><strong>稀疏传感器运动估计（Motion Estimation with Sparse Sensors）</strong> 把问题推到极端：能不能只戴极少数传感器就恢复全身动作？TransPose（Yi et al. 2021）只用 <strong>6 个 IMU</strong>——左前臂、右前臂、左小腿、右小腿、头、骨盆（根节点）——实时恢复三维姿态与位移。Meta 的 VR 方案更少：头显加两个手柄。Neural3Points（Ye et al. 2022）也是这一路线。</p>
+<p>这类方法的代价是信息严重不足：6 个传感器远不足以确定几十个关节的自由度，必须靠数据驱动的先验——模型从大量动捕数据里学到&quot;哪些姿态是合理的、哪些关节组合会一起出现&quot;。所以稀疏传感器方案的精度与细节都不如全身动捕，但设备极轻便，非常适合 VR/AR 场景。</p>
+<h3 id="mocap-device-comparison">6.1.7 各类动捕设备的取舍<a class="anchor" href="#mocap-device-comparison" aria-label="链接">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>直接测得什么</th>
+<th>精度</th>
+<th>成本</th>
+<th>遮挡影响</th>
+<th>环境要求</th>
+<th>便携性</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机械（外骨骼）</td>
+<td>关节角（传感器直接读数）</td>
+<td>高</td>
+<td>中</td>
+<td>无，不依赖视线</td>
+<td>无特殊要求</td>
+<td>差，需穿戴整套机械骨架</td>
+<td>手部动捕；早期全身动捕</td>
+</tr>
+<tr>
+<td>惯性（IMU）</td>
+<td>6 自由度（加速度 + 角速度），积分得位姿</td>
+<td>中，长时间会漂移</td>
+<td>中</td>
+<td>无</td>
+<td>需标定初始姿态；航向受磁场干扰</td>
+<td>好，可户外大范围</td>
+<td>户外动捕、VR 全身追踪</td>
+</tr>
+<tr>
+<td>光学（红外标记点）</td>
+<td>标记点三维位置（多相机三角化）</td>
+<td>最高</td>
+<td>高，摄影棚 + 人工贴点</td>
+<td>大，标记点被挡住即丢失</td>
+<td>需相机与红外光源覆盖整个空间</td>
+<td>差，固定摄影棚</td>
+<td>电影与游戏的主力数据源；面部、手指动捕</td>
+</tr>
+<tr>
+<td>无标记多相机</td>
+<td>从普通彩色图像恢复人体姿态</td>
+<td>中低</td>
+<td>中，多台同步相机</td>
+<td>中，多视角可互补</td>
+<td>需同步与标定；对光照、背景敏感</td>
+<td>中</td>
+<td>日常场景采集、影视预览</td>
+</tr>
+<tr>
+<td>无标记深度相机</td>
+<td>彩色图 + 深度图</td>
+<td>低到中</td>
+<td>低</td>
+<td>中</td>
+<td>受深度传感器工作距离限制</td>
+<td>好</td>
+<td>消费级应用</td>
+</tr>
+<tr>
+<td>稀疏传感器</td>
+<td>少量 IMU / VR 设备 + 数据驱动先验</td>
+<td>低</td>
+<td>很低</td>
+<td>无</td>
+<td>无</td>
+<td>极好</td>
+<td>VR/AR 全身姿态估计</td>
+</tr>
+</tbody>
+</table></div>
+<p>读表时要抓住一条主线：<strong>精度与便携性基本是对立的</strong>。光学动捕把精度做到极致，代价是必须在固定棚里、必须有人贴点；稀疏传感器把便携做到极致，代价是必须用数据驱动的先验去补足缺失的信息。</p>
+<h2 id="sec-3">6.2 从数据到动画<a class="anchor" href="#sec-3" aria-label="链接">#</a></h2>
+<h3 id="mocap-motion-data">6.2.1 动作数据的表示与使用流水线<a class="anchor" href="#mocap-motion-data" aria-label="链接">#</a></h3>
+<p>一段动捕数据就是<strong>一串姿态</strong>：</p>
+<div class="math-display">\[\{p_t\},\quad t = 1,\dots,N,\qquad p_t = (\boldsymbol{t}_0,\; R_0,\; R_1,\; R_2,\;\dots)\]</div>
+<ul>
+<li><span class="math-inline">\(N\)</span> 是这段动作的帧数，<span class="math-inline">\(t\)</span> 是帧号。</li>
+<li><span class="math-inline">\(\boldsymbol{t}_0 \in \mathbb{R}^3\)</span> 是**根节点（root）**在世界坐标系中的位移。根节点通常取骨盆/髋关节，因为它是整个人体骨架的父节点。</li>
+<li><span class="math-inline">\(R_0, R_1, R_2, \dots \in SO(3)\)</span> 是各个关节相对其父关节的<strong>局部旋转</strong>（3×3 旋转矩阵），<span class="math-inline">\(R_0\)</span> 是根节点相对世界的旋转。</li>
+</ul>
+<p>配合第 5 章的骨架知识可以理解：骨骼长度（静止姿态下各关节的局部平移）在同一个角色里是常量，所以&quot;动作&quot;完全由&quot;每帧的根位移 + 每帧的各关节旋转&quot;决定。给定这两样，用正向运动学（Forward Kinematics）沿骨架层级累乘变换，就能算出每一帧每个关节的世界位置。</p>
+<figure><img src="../assets/images/ch06-motion-data.png" alt="动作数据的表示：左侧是带关节标记的 T-pose 骨架，右侧是一串姿态；公式给出姿态序列 \{p_t\} 与单帧姿态 p_t=(\boldsymbol{t}_0,R_0,R_1,R_2,\dots) 的结构。课件 20-animation (data driven).pdf p.19" loading="lazy"><figcaption>动作数据的表示：左侧是带关节标记的 T-pose 骨架，右侧是一串姿态；公式给出姿态序列 <span class="math-inline">\(\{p_t\}\)</span> 与单帧姿态 <span class="math-inline">\(p_t=(\boldsymbol{t}_0,R_0,R_1,R_2,\dots)\)</span> 的结构。课件 20-animation (data driven).pdf p.19</figcaption></figure>
+<p>这套表示里藏着本章后面所有技术的入口：<strong>姿态</strong>（<span class="math-inline">\(R_0,R_1,\dots\)</span>，决定胳膊腿怎么摆）与<strong>位移</strong>（<span class="math-inline">\(\boldsymbol{t}_0\)</span>，决定人在世界里怎么移动）是两件可以分开处理的事。6.4 节的过渡、6.5 节的原地动作与路径拟合，全都是在摆弄这两者的关系。</p>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>本章沿用课件的符号：根位移记作 <span class="math-inline">\(\boldsymbol{t}_0\)</span>，各关节旋转记作 <span class="math-inline">\(R_0,R_1,\dots\)</span>，姿态记作 <span class="math-inline">\(p_t\)</span>。坐标系取 y 轴朝上、水平面为 xz 平面（课件在定义 Facing Frame 时写作 <span class="math-inline">\(R=\theta\boldsymbol{e}_y\)</span>、<span class="math-inline">\(\boldsymbol{t}=(t_x,0,t_z)\)</span>，即只绕 y 轴转、只在水平面内平移）。注意课件在画轨迹俯视图时把水平面的两个轴标成了 <span class="math-inline">\(x\)</span> 与 <span class="math-inline">\(y\)</span>，那是俯视平面上的二维坐标，与三维坐标系里的 <span class="math-inline">\(y\)</span> 轴朝上不是一回事。</p>
+</div>
+<p>拿到动捕数据之后，课件给出一条五段流水线：</p>
+<figure><img src="../assets/images/ch06-pipeline.png" alt="使用动作数据的流水线：Motion Data → Retargeting → Editing → Transition &amp; Blending → Composition → Play。课件 20-animation (data driven).pdf p.20" loading="lazy"><figcaption>使用动作数据的流水线：Motion Data → Retargeting → Editing → Transition &amp; Blending → Composition → Play。课件 20-animation (data driven).pdf p.20</figcaption></figure>
+<ol>
+<li><strong>Retargeting（重定向）</strong>：把数据从动捕演员的骨架搬到目标角色（游戏里的角色、电影里的怪物）的骨架上。</li>
+<li><strong>Editing（编辑）</strong>：用 IK 等手段修掉重定向后留下的问题（脚滑、穿模），也可以加入新的约束。</li>
+<li><strong>Transition &amp; Blending（过渡与混合）</strong>：把多段动作接起来时抹平接缝。</li>
+<li><strong>Composition（合成）</strong>：根据用户控制、环境与其他角色的状态，计算出一段新的连贯动作。</li>
+<li><strong>Play（播放）</strong>：交给引擎渲染。</li>
+</ol>
+<p>这五步的顺序不是随意的：重定向必须最先做，因为后面所有步骤处理的都是目标角色骨架上的数据；合成必须最后做，因为它要复用前面所有的技术。</p>
+<h2 id="sec-4">6.3 动作重定向（Motion Retargeting）<a class="anchor" href="#sec-4" aria-label="链接">#</a></h2>
+<h3 id="mocap-retarget-problem">6.3.1 要解决什么问题<a class="anchor" href="#mocap-retarget-problem" aria-label="链接">#</a></h3>
+<p><strong>动作重定向（Motion Retargeting）</strong> 的问题是：动捕数据是在演员的骨架上录的，而动画要播在另一个角色上——一个骨骼数量不同、命名不同、比例不同的角色。把这段动作&quot;搬&quot;过去，让目标角色做出看起来一致的姿态，这就是重定向。</p>
+<p>教师把它讲得很直接：源角色的骨架是已知的，目标角色的骨架也是已知的，要做的就是把关节角度迁移过去，使目标角色摆出的姿态与源角色看起来一致。</p>
+<p>源骨架与目标骨架的差异，课件列了五类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>差异</th>
+<th>具体表现</th>
+<th>带来的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>骨骼数量不同（Different number of bones）</td>
+<td>源骨架有 53 根骨，目标只有 20 根</td>
+<td>多出来的关节无处安放，需要合并或丢弃</td>
+</tr>
+<tr>
+<td>骨骼名称不同（Different bone names）</td>
+<td>源叫 <code>Bip01_L_UpperArm</code>，目标叫 <code>upperarm_l</code></td>
+<td>必须先建立名称对应关系才能搬数据</td>
+</tr>
+<tr>
+<td>参考姿势不同（Different reference pose）</td>
+<td>源是 T-pose（手臂水平），目标是 A-pose（手臂下垂约 45°）</td>
+<td>直接拷角度会让手臂整体偏 45°</td>
+</tr>
+<tr>
+<td>骨骼比例不同（Different bone ratios）</td>
+<td>源腿长 0.9 m，目标腿长 0.6 m</td>
+<td>同样的关节角下，脚的位置完全不同，脚会陷进地面或悬空</td>
+</tr>
+<tr>
+<td>骨骼层级结构不同（Different skeletal structure）</td>
+<td>源的锁骨是独立骨骼，目标的锁骨并入脊柱</td>
+<td>父子关系变了，局部旋转的含义也变了</td>
+</tr>
+</tbody>
+</table></div>
+<p>即使把角度原样拷过去，还会冒出两个新问题：</p>
+<ul>
+<li><strong>穿模（self-penetration）</strong>：肢体穿进自己的身体或地面。骨骼比例变了之后，原本不相碰的两条腿可能互相穿过。</li>
+<li><strong>脚与地面的接触被破坏（foot-skating）</strong>：源角色抬脚 5 cm 落地，目标角色腿更短，同样的角度下脚可能落到地面以下，或者在站立时相对地面滑动。</li>
+</ul>
+<p>需要特别指出的是：现在也有用机器学习做重定向的工作，属于前沿方向，但<strong>它的训练数据恰恰来自传统流水线</strong>——传统方法产出大量&quot;源姿态—目标姿态&quot;配对数据，学习方法才有东西可学。传统流水线做得不好，学习方法的上限就被锁死了。</p>
+<figure><img src="../assets/images/ch06-retarget-skeleton.png" alt="重定向的动机：右上是一个人形骨架，骨骼细长、关节很多；下方是目标角色——一头骨骼结构完全不同（头身比、肢体比例、关节数量都不同）的牛头人，左边显示它的骨架、右边显示蒙皮后的网格；中间的蓝色箭头表示要把动作从前者迁移到后者。课件 20-animation (data driven).pdf p.21" loading="lazy"><figcaption>重定向的动机：右上是一个人形骨架，骨骼细长、关节很多；下方是目标角色——一头骨骼结构完全不同（头身比、肢体比例、关节数量都不同）的牛头人，左边显示它的骨架、右边显示蒙皮后的网格；中间的蓝色箭头表示要把动作从前者迁移到后者。课件 20-animation (data driven).pdf p.21</figcaption></figure>
+<h3 id="mocap-retarget-pipeline">6.3.2 重定向流水线<a class="anchor" href="#mocap-retarget-pipeline" aria-label="链接">#</a></h3>
+<p>课件给出一条可行的重定向流水线（p.23），四步：</p>
+<p><strong>第 1 步：Map bone names（映射骨骼名）</strong>
+建立源骨架与目标骨架的骨骼对应关系。做法可以是名称字符串匹配（处理命名规范差异）、层级结构匹配（按父子关系对齐），也可以人工指定。这一步的产物是一张&quot;源骨骼 → 目标骨骼&quot;的映射表。</p>
+<p><strong>第 2 步：Scale translations（缩放平移）</strong>
+按骨骼长度比例缩放各关节的平移量。源骨架大腿长 0.45 m、目标骨架大腿长 0.30 m，比例 2/3，就把目标大腿的局部平移按 2/3 缩放。目的不是让目标变得和源一样高，而是<strong>让目标骨架的肢体比例关系与源一致</strong>——否则源角色&quot;屈膝 30°&quot;的姿态搬到目标上，膝盖会顶到完全不同的位置。</p>
+<p><strong>第 3 步：Copy or retarget joint rotations to fix reference pose（拷贝或重定向关节旋转以修正参考姿势）</strong>
+把源关节的局部旋转拷到目标同名关节上。如果两者参考姿势不同，不能直接拷：A-pose 的角色要按 T-pose 的数据摆姿势，手臂必须先额外抬起来一个角度（把 A-pose 下的手臂转到 T-pose 位置），再叠加源数据里的旋转。这一步是&quot;修正参考姿势&quot;的确切含义。</p>
+<p><strong>第 4 步：Postprocessing with IK（用 IK 做后处理）</strong>
+这一步专门对付第 1–3 步留下的两个问题：</p>
+<ul>
+<li><strong>Foot-skating（脚滑）</strong>：源角色站立时脚踩在地面上不动，目标角色腿长不同，同样的角度下脚会相对地面滑动。做法是把&quot;脚应当贴住地面&quot;作为约束，用 IK 反解腿部关节，让脚钉在接触点上。</li>
+<li><strong>Self penetration（自穿插）</strong>：肢体穿进身体或地面时，用 IK 把手/脚拉出来，同时可以附加额外约束——比如把场景里的障碍物、碰撞体也纳入 IK 求解，让肢体绕开它们。</li>
+</ul>
+<figure><img src="../assets/images/ch06-humanik.png" alt="HumanIK（Autodesk Maya 中的重定向工具）界面：把骨骼按 Neck / Right Shoulder / Left Shoulder / Spine / Hands / Feet / Roll Bones 分组，逐组建立源与目标的对应关系。课件 20-animation (data driven).pdf p.23" loading="lazy"><figcaption>HumanIK（Autodesk Maya 中的重定向工具）界面：把骨骼按 Neck / Right Shoulder / Left Shoulder / Spine / Hands / Feet / Roll Bones 分组，逐组建立源与目标的对应关系。课件 20-animation (data driven).pdf p.23</figcaption></figure>
+<p>这条流水线并不是全自动的。教师强调，流程跑完之后往往还需要人回来调参（哪一步的映射错了、缩放比例不合适、IK 约束的权重不对），是一个<strong>人在环路中</strong>（human-in-the-loop）的过程。演示里可以看到：蓝色的骨架是源，黄色的是调整后的目标骨架，还可以在场景里加障碍物、加额外约束。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>重定向流水线的四步与课件一致：映射骨骼名 → 按比例缩放平移 → 拷贝角度并修正参考姿势（A-pose 与 T-pose 之间需要额外的抬臂偏移）→ 用 IK 做后处理（把脚钉在地面、把穿模的手拉出来）。教师特别指出这套流程&quot;仍然需要人工回来调参&quot;，并补充说基于机器学习的重定向是当前前沿，但它的训练数据来自传统流水线。（2026-11-30 讲稿 00:13:36–00:16:00）</p>
+</div>
+<h3 id="mocap-ik-rig">6.3.3 IK Rig：在语义层面描述骨架<a class="anchor" href="#mocap-ik-rig" aria-label="链接">#</a></h3>
+<p>逐个骨骼名映射的做法有个明显的弱点：它依赖具体命名与具体骨架结构，换一个角色就得重做一遍。<strong>IK Rig</strong> 的想法是把描述的层次从&quot;骨骼&quot;抬到&quot;语义&quot;——不再问&quot;源的第 17 根骨对应目标的第几根骨&quot;，而是问&quot;源角色和目标角色都有哪几条肢体链&quot;。</p>
+<p>在 Unreal 的 IK Retargeting 面板里，一个 IK Rig 由两部分组成：</p>
+<ul>
+<li><strong>Retarget Root（重定向根）</strong>：指定整具骨架的根，例子里是 <code>pelvis</code>。</li>
+<li><strong>若干条链（Chain）</strong>：每条链有名字、起始骨骼、结束骨骼，以及可选的 IK Goal（末端目标）。</li>
+</ul>
+<p>课件给出的例子（p.25）里定义了 7 条链：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Chain Name</th>
+<th>Start Bone</th>
+<th>End Bone</th>
+<th>IK Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spine</td>
+<td>spine_01</td>
+<td>spine_05</td>
+<td>None</td>
+</tr>
+<tr>
+<td>ArmLeft</td>
+<td>upperarm_l</td>
+<td>hand_l</td>
+<td>None</td>
+</tr>
+<tr>
+<td>ArmRight</td>
+<td>upperarm_r</td>
+<td>hand_r</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Neck</td>
+<td>neck_01</td>
+<td>neck_02</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Head</td>
+<td>head</td>
+<td>head</td>
+<td>None</td>
+</tr>
+<tr>
+<td>LegLeft</td>
+<td>thigh_l</td>
+<td>foot_l</td>
+<td>None</td>
+</tr>
+<tr>
+<td>LegRight</td>
+<td>thigh_r</td>
+<td>foot_r</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>源角色和目标角色各自定义自己的 IK Rig，然后<strong>链与链按名字对应</strong>。于是&quot;骨骼名对不上&quot;这个最麻烦的问题被绕开了：链名（Spine、ArmLeft、LegRight……）是语义层面的，跨角色必然对得上。</p>
+<p>同时，&quot;骨骼比例不同&quot;的问题也被自然处理掉了：目标角色的每条链不再是逐根骨地拷贝旋转，而是按源链的 IK Goal（末端目标位置）重新求解整条链——腿短的角色要让脚落在源角色脚所在的位置，膝关节和髋关节的角度自然会不同，这正是 IK 做的事。</p>
+<figure><img src="../assets/images/ch06-ikrig.png" alt="Unreal 的 IK Retargeting 面板：Retarget Root 设为 pelvis，并定义 Spine / ArmLeft / ArmRight / Neck / Head / LegLeft / LegRight 七条链，每条链给定起始骨骼与结束骨骼；左侧人形角色与右侧卡通角色上用黄色框标出对应的链。课件 20-animation (data driven).pdf p.25" loading="lazy"><figcaption>Unreal 的 IK Retargeting 面板：Retarget Root 设为 pelvis，并定义 Spine / ArmLeft / ArmRight / Neck / Head / LegLeft / LegRight 七条链，每条链给定起始骨骼与结束骨骼；左侧人形角色与右侧卡通角色上用黄色框标出对应的链。课件 20-animation (data driven).pdf p.25</figcaption></figure>
+<p>课件引用的公开原型来自 Ubisoft Toronto 在 nucl.ai 会议上展示的 &quot;IK Rig&quot;（课件 p.24，画面标注为 work in progress），Unreal 里的 IK Retargeting 面板（p.25）则是这套思路的工业实现。教师把它概括为&quot;在更抽象的语义层面做重定向&quot;。</p>
+<h2 id="sec-5">6.4 动作过渡（Motion Transition）<a class="anchor" href="#sec-5" aria-label="链接">#</a></h2>
+<h3 id="mocap-transition-blend">6.4.1 为什么需要过渡<a class="anchor" href="#mocap-transition-blend" aria-label="链接">#</a></h3>
+<p><strong>动作过渡（Motion Transition）</strong> 要解决的问题是：现在有一段动作 A（例如此前生成的行走），又找到了一段动作 B（例如新生成的跑步），要把 B 接在 A 后面播放。</p>
+<p>最简单的做法是<strong>直接拼接</strong>：A 播完的下一帧直接换成 B 的第一帧。这在时间轴上完全没问题，但结果是<strong>突兀的</strong>——A 的最后一帧姿态与 B 的第一帧姿态之间存在一个突变（discontinuity），画面上是一个瞬间的不自然切换。正常的人体运动不会这样。</p>
+<figure><img src="../assets/images/ch06-transition-discontinuity.png" alt="直接拼接产生突变：蓝色曲线是动作 A 的姿态随时间变化，绿色曲线是动作 B，两条曲线在拼接处（红色三角）之间存在一个竖直的跳变。课件 20-animation (data driven).pdf p.31" loading="lazy"><figcaption>直接拼接产生突变：蓝色曲线是动作 A 的姿态随时间变化，绿色曲线是动作 B，两条曲线在拼接处（红色三角）之间存在一个竖直的跳变。课件 20-animation (data driven).pdf p.31</figcaption></figure>
+<p>图形学里最容易想到的补救是<strong>线性混合</strong>：在拼接点附近取一小段窗口（blend window），在窗口内把权重 <span class="math-inline">\(t\)</span> 从 0 平滑推到 1，让姿态从 A 逐渐过渡到 B：</p>
+<div class="math-display">\[\boldsymbol{p}(t) = (1-t)\,\boldsymbol{p}_0(i) + t\,\boldsymbol{p}_1(i),\qquad t \in [0,1]\]</div>
+<p>其中 <span class="math-inline">\(i\)</span> 是窗口内的帧号，<span class="math-inline">\(\boldsymbol{p}_0(i)\)</span>、<span class="math-inline">\(\boldsymbol{p}_1(i)\)</span> 分别是两段动作在第 <span class="math-inline">\(i\)</span> 帧的姿态。<span class="math-inline">\(t=0\)</span> 时结果完全等于 A，<span class="math-inline">\(t=1\)</span> 时完全等于 B，中间的每一帧都是两者的加权平均。</p>
+<figure><img src="../assets/images/ch06-transition-window.png" alt="混合窗口：横轴是时间，纵轴是姿态。蓝色曲线是动作 A，绿色曲线是动作 B；两条竖直虚线之间是混合窗口，权重 t 从 0 走到 1，黄色曲线是窗口内真正播放的姿态，它从蓝线平滑地过渡到绿线。右侧给出姿态的结构 \boldsymbol{p}=(\boldsymbol{t}_0,R_0,R_1,R_2,\dots) 与混合公式 \boldsymbol{p}(t)=(1-t)\boldsymbol{p}_0(i)+t\boldsymbol{p}_1(i)。课件 20-animation (data driven).pdf p.34" loading="lazy"><figcaption>混合窗口：横轴是时间，纵轴是姿态。蓝色曲线是动作 A，绿色曲线是动作 B；两条竖直虚线之间是混合窗口，权重 <span class="math-inline">\(t\)</span> 从 0 走到 1，黄色曲线是窗口内真正播放的姿态，它从蓝线平滑地过渡到绿线。右侧给出姿态的结构 <span class="math-inline">\(\boldsymbol{p}=(\boldsymbol{t}_0,R_0,R_1,R_2,\dots)\)</span> 与混合公式 <span class="math-inline">\(\boldsymbol{p}(t)=(1-t)\boldsymbol{p}_0(i)+t\boldsymbol{p}_1(i)\)</span>。课件 20-animation (data driven).pdf p.34</figcaption></figure>
+<p>窗口长度是一个需要权衡的参数：太短则过渡仍然突兀，太长则动作被&quot;拉稀&quot;，失去原本的爆发力。</p>
+<h3 id="mocap-rotation-interp">6.4.2 旋转矩阵不能直接插值<a class="anchor" href="#mocap-rotation-interp" aria-label="链接">#</a></h3>
+<p>线性混合写起来只有一行，但姿态 <span class="math-inline">\(\boldsymbol{p}=(\boldsymbol{t}_0,R_0,R_1,\dots)\)</span> 里的 <span class="math-inline">\(R_i\)</span> 是 3×3 旋转矩阵——<strong>两个旋转矩阵的线性组合一般不再是旋转矩阵</strong>。</p>
+<p>设 <span class="math-inline">\(R_0,R_1\)</span> 都是正交矩阵，<span class="math-inline">\(M=(1-t)R_0+tR_1\)</span>，则</p>
+<div class="math-display">\[M^\top M = (1-t)^2 I + t^2 I + t(1-t)\left(R_0^\top R_1 + R_1^\top R_0\right)\]</div>
+<p>要使 <span class="math-inline">\(M\)</span> 仍是旋转矩阵，需要 <span class="math-inline">\(M^\top M = I\)</span>，也就是需要 <span class="math-inline">\(R_0^\top R_1 + R_1^\top R_0 = 2I\)</span>。记 <span class="math-inline">\(Q = R_0^\top R_1\)</span>，它本身是旋转矩阵，条件变成 <span class="math-inline">\(Q+Q^\top=2I\)</span>；而旋转角为 <span class="math-inline">\(\alpha\)</span> 的旋转满足 <span class="math-inline">\(Q+Q^\top = 2\cos\alpha\,I + 2(1-\cos\alpha)\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}^\top\)</span>，要它等于 <span class="math-inline">\(2I\)</span> 只能有 <span class="math-inline">\(\alpha=0\)</span>，即 <span class="math-inline">\(R_0=R_1\)</span>。也就是说：<strong>除了两个旋转本来就相同的情况，线性混合的结果一定不正交</strong>。</p>
+<p>后果很直观：不正交的矩阵作用于骨骼时，除了旋转还带有缩放与剪切，蒙皮后的网格会被压扁或拉长，动作看起来明显&quot;缩水&quot;。课件把这一步写成两句结论：<em>Interpolated R is no longer a rotation matrix</em>、<em>Not orthogonal</em>。</p>
+<figure><img src="../assets/images/ch06-rotation-interp.png" alt="旋转矩阵线性插值的问题：两个蓝色立方体分别是 R_0 与 R_1（各自带欧拉角标注），中间一串黄色立方体是线性插值的中间结果——它们不再是刚体旋转，形状发生了畸变。课件 20-animation (data driven).pdf p.35" loading="lazy"><figcaption>旋转矩阵线性插值的问题：两个蓝色立方体分别是 <span class="math-inline">\(R_0\)</span> 与 <span class="math-inline">\(R_1\)</span>（各自带欧拉角标注），中间一串黄色立方体是线性插值的中间结果——它们不再是刚体旋转，形状发生了畸变。课件 20-animation (data driven).pdf p.35</figcaption></figure>
+<p><strong>课件给出的折中方案是插值欧拉角（Euler Angle）</strong>。三维空间里一个关节的旋转有 3 个自由度，用三个角度 <span class="math-inline">\((\theta,\varphi,\psi)\)</span> 表示，于是</p>
+<div class="math-display">\[(\theta,\varphi,\psi) = (1-t)(\theta_0,\varphi_0,\psi_0) + t(\theta_1,\varphi_1,\psi_1)\]</div>
+<p>在三个数上做线性插值，得到的永远是一组合法的角度，因而永远对应一个合法的旋转。</p>
+<p>教师对这一步的评价是：欧拉角插值比直接混合矩阵&quot;稍微平滑一点&quot;，但<strong>仍然不足以满足要求</strong>。原因不在角度表示，而在别处——它只处理了&quot;关节角&quot;这一半，根节点的位置与朝向完全没对齐。这就是下一节要解决的问题。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;姿态插值&quot;不能在旋转矩阵上做线性插值。旋转矩阵的集合不是凸集，<span class="math-inline">\(R=(1-t)R_0+tR_1\)</span> 一般不正交，作用到骨骼上会带来缩放与剪切。必须插值角度（欧拉角），或者更严格地在旋转群上插值（例如四元数球面插值，课程不展开）。</p>
+</div>
+<h3 id="mocap-facing-frame">6.4.3 Facing Frame：随角色移动的朝向坐标系<a class="anchor" href="#mocap-facing-frame" aria-label="链接">#</a></h3>
+<p><strong>问题的根源</strong>：两段动作是分两次录的，演员两次站的位置不同、朝向也不同。而关节角是<strong>相对量</strong>——它们描述的是&quot;胳膊相对躯干怎么摆&quot;，不包含&quot;人在世界里的哪里、脸朝哪边&quot;。所以把 B 的关节角直接接到 A 后面，角色会瞬间换一个朝向和位置。</p>
+<p>要比较或混合两段动作，必须先把它们放在同一个&quot;跟着角色走&quot;的坐标系里描述。课件把这个坐标系叫做 <strong>Facing Frame（朝向坐标系）</strong>：</p>
+<blockquote>
+<p>一个随角色水平移动的坐标系，其中有一个轴指向角色的&quot;朝向&quot;。</p>
+</blockquote>
+<p>课件给出的形式是</p>
+<div class="math-display">\[R = \theta\,\boldsymbol{e}_y,\qquad \boldsymbol{t} = (t_x, 0, t_z)\]</div>
+<ul>
+<li><span class="math-inline">\(R\)</span> 只绕竖直轴 <span class="math-inline">\(\boldsymbol{e}_y\)</span> 转过一个角度 <span class="math-inline">\(\theta\)</span>。也就是说 Facing Frame 永远保持&quot;竖直方向与世界一致&quot;，不引入任何俯仰或滚转。</li>
+<li><span class="math-inline">\(\boldsymbol{t}\)</span> 是坐标系原点在世界中的位置，第二分量恒为 0——原点只在水平面内移动，不上下浮动。</li>
+</ul>
+<p>合起来看，Facing Frame 把&quot;角色在水平面上的位置&quot;和&quot;角色朝哪边&quot;这两件事编码进了 <span class="math-inline">\((R,\boldsymbol{t})\)</span>，而把竖直方向的信息完全留给了姿态本身。这正是我们需要的：水平面上的位置与朝向是要被对齐的部分，竖直方向的姿态是要被原样保留的部分。</p>
+<p>课件给出了 <span class="math-inline">\(R\)</span> 的<strong>两种可行定义</strong>：</p>
+<ol>
+<li><strong>用运动方向定义</strong>：<span class="math-inline">\(R\)</span> 是把全局坐标系的 <span class="math-inline">\(z\)</span> 轴转到&quot;行进方向&quot;（heading direction）上的 y 旋转。</li>
+<li><strong>用身体结构定义</strong>：<span class="math-inline">\(R\)</span> 是把全局坐标系的 <span class="math-inline">\(x\)</span> 轴转到&quot;两肩连线方向与两髋连线方向的平均方向&quot;上的 y 旋转。</li>
+</ol>
+<p>两者各有适用范围：第一种在角色沿直线行进时很自然，但角色原地转身、后退或侧移时，&quot;行进方向&quot;与&quot;身体朝向&quot;会不一致；第二种完全由骨架决定，对任何动作都稳定，但要求骨架数据干净（肩、髋的关节位置不能有噪声）。</p>
+<figure><img src="../assets/images/ch06-facing-frame.png" alt="Facing Frame 示意：灰色椭圆是肩线方向，蓝色小椭圆是双脚，白色圆点是坐标系原点；红色箭头是 x 轴（沿肩线），蓝色箭头是 z 轴（朝向），黄色圆圈里的箭头是从上往下看的朝向示意；上方公式 R=\theta\boldsymbol{e}_y、\boldsymbol{t}=(t_x,0,t_z) 说明这个坐标系只绕竖直轴转、只在水平面内平移。课件 20-animation (data driven).pdf p.40" loading="lazy"><figcaption>Facing Frame 示意：灰色椭圆是肩线方向，蓝色小椭圆是双脚，白色圆点是坐标系原点；红色箭头是 <span class="math-inline">\(x\)</span> 轴（沿肩线），蓝色箭头是 <span class="math-inline">\(z\)</span> 轴（朝向），黄色圆圈里的箭头是从上往下看的朝向示意；上方公式 <span class="math-inline">\(R=\theta\boldsymbol{e}_y\)</span>、<span class="math-inline">\(\boldsymbol{t}=(t_x,0,t_z)\)</span> 说明这个坐标系只绕竖直轴转、只在水平面内平移。课件 20-animation (data driven).pdf p.40</figcaption></figure>
+<h3 id="mocap-facing-align">6.4.4 朝向对齐：把两段动作的 Facing Frame 叠在一起<a class="anchor" href="#mocap-facing-align" aria-label="链接">#</a></h3>
+<p>有了 Facing Frame，过渡要做的事就清楚了：<strong>把片段 1 在过渡帧处的 Facing Frame 搬到片段 0 在过渡帧处的 Facing Frame 上</strong>，让两段动作在过渡点位置重合、朝向一致。</p>
+<p>记号：</p>
+<ul>
+<li><span class="math-inline">\((R_0,\boldsymbol{t}_0)\)</span>：片段 0 在过渡帧处的 Facing Frame；</li>
+<li><span class="math-inline">\((R_1,\boldsymbol{t}_1)\)</span>：片段 1 在过渡帧处的 Facing Frame；</li>
+<li><span class="math-inline">\((R_1(i),\boldsymbol{t}_1(i))\)</span>：片段 1 第 <span class="math-inline">\(i\)</span> 帧的 Facing Frame。</li>
+</ul>
+<p>把 Facing Frame 看成刚体变换 <span class="math-inline">\(T=(R,\boldsymbol{t})\)</span>，它把 Facing Frame 内的坐标映射到世界坐标。我们要找变换 <span class="math-inline">\(M\)</span> 使 <span class="math-inline">\(M T_1 = T_0\)</span>，即 <span class="math-inline">\(M = T_0 T_1^{-1}\)</span>。而 <span class="math-inline">\(T_1^{-1} = (R_1^\top, -R_1^\top\boldsymbol{t}_1)\)</span>，所以</p>
+<div class="math-display">\[M = \left(R_0 R_1^\top,\ \boldsymbol{t}_0 - R_0 R_1^\top \boldsymbol{t}_1\right)\]</div>
+<p>把它作用到片段 1 的每一帧上，得到对齐后的 Facing Frame：</p>
+<div class="math-display">\[R(i) = R_0 R_1^\top R_1(i),\qquad \boldsymbol{t}(i) = R_0 R_1^\top\left(\boldsymbol{t}_1(i) - \boldsymbol{t}_1\right) + \boldsymbol{t}_0\]</div>
+<p>读这两个式子的方法（与讲稿一致）：</p>
+<ul>
+<li><strong>旋转</strong>：<span class="math-inline">\(R_1^\top\)</span> 先作用在右边，把片段 1 的朝向转回&quot;原始空间&quot;——也就是把它在过渡帧处的朝向摆正；<span class="math-inline">\(R_0\)</span> 再作用在左边，把它转到片段 0 的朝向。</li>
+<li><strong>平移</strong>：先减去 <span class="math-inline">\(\boldsymbol{t}_1\)</span>，把片段 1 的过渡点挪到原点；再乘 <span class="math-inline">\(R_0R_1^\top\)</span> 转到片段 0 的朝向；最后加 <span class="math-inline">\(\boldsymbol{t}_0\)</span> 挪到片段 0 的过渡点。</li>
+</ul>
+<p><strong>为什么必须这样对齐</strong>：教师强调的对齐要求是两条——两条轨迹在过渡帧处的<strong>髋关节位置重合</strong>，并且两者的<strong>旋转主轴 Z 方向完全一致</strong>。做到这两点之后，再在两个人的姿态之间做角度插值，得到的过渡才会&quot;从走路自然地变成跑步&quot;，而且行进方向仍然沿原来那条路线。</p>
+<figure><img src="../assets/images/ch06-facing-align.png" alt="朝向对齐的计算：主图（全局坐标 x,y）里蓝色曲线是片段 0，在 R_0,\boldsymbol{t}_0 处是要接上过渡的位置；右上小图（x&#x27;,y&#x27;）里绿色曲线是片段 1，R_1,\boldsymbol{t}_1 是它过渡帧处的 Facing Frame，R_1(i),\boldsymbol{t}_1(i) 是它第 i 帧的 Facing Frame；灰色箭头表示把片段 1 整体搬进全局坐标系，右侧蓝色公式给出 R(i)=R_0R_1^\top R_1(i) 与 \boldsymbol{t}(i)=R_0R_1^\top(\boldsymbol{t}_1(i)-\boldsymbol{t}_1)+\boldsymbol{t}_0。课件 20-animation (data driven).pdf p.43" loading="lazy"><figcaption>朝向对齐的计算：主图（全局坐标 <span class="math-inline">\(x,y\)</span>）里蓝色曲线是片段 0，在 <span class="math-inline">\(R_0,\boldsymbol{t}_0\)</span> 处是要接上过渡的位置；右上小图（<span class="math-inline">\(x&#x27;,y&#x27;\)</span>）里绿色曲线是片段 1，<span class="math-inline">\(R_1,\boldsymbol{t}_1\)</span> 是它过渡帧处的 Facing Frame，<span class="math-inline">\(R_1(i),\boldsymbol{t}_1(i)\)</span> 是它第 <span class="math-inline">\(i\)</span> 帧的 Facing Frame；灰色箭头表示把片段 1 整体搬进全局坐标系，右侧蓝色公式给出 <span class="math-inline">\(R(i)=R_0R_1^\top R_1(i)\)</span> 与 <span class="math-inline">\(\boldsymbol{t}(i)=R_0R_1^\top(\boldsymbol{t}_1(i)-\boldsymbol{t}_1)+\boldsymbol{t}_0\)</span>。课件 20-animation (data driven).pdf p.43</figcaption></figure>
+<p><strong>特殊动作需要换对齐关节</strong>。对齐髋关节是默认做法，但不是唯一做法。像飞踢这类动作，切换时髋关节本身就应该在两个片段里处于不同位置（腿要踢出去），硬对齐反而破坏动作。此时可以换一个对齐关节——例如把<strong>落地的那只脚</strong>作为对齐基准，让它的位置与朝向在两个片段里保持一致，再以它为目标整体转换后续动作的所有朝向。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p><span class="math-inline">\(R_0 R_1^\top\)</span> 的顺序不能写反。<span class="math-inline">\(R_1^\top\)</span> 必须写在右边（先作用），<span class="math-inline">\(R_0\)</span> 写在左边（后作用）。写成 <span class="math-inline">\(R_1^\top R_0\)</span> 就不再是&quot;把片段 1 搬到片段 0&quot;，而是把片段 0 搬到片段 1。</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出一段&quot;走路接跑步&quot;的过渡场景，要求说明为什么不能只做关节角插值，并写出对齐变换的旋转与平移公式。答题要点：关节角是相对量，不含世界位置与朝向，直接拼接会换朝向；因此要先求把片段 1 过渡帧 Facing Frame 映射到片段 0 过渡帧 Facing Frame 的刚体变换 <span class="math-inline">\(M=(R_0R_1^\top,\ \boldsymbol{t}_0-R_0R_1^\top\boldsymbol{t}_1)\)</span>，再逐帧应用。</p>
+</div>
+<h2 id="sec-6">6.5 把位移与姿态解耦<a class="anchor" href="#sec-6" aria-label="链接">#</a></h2>
+<h3 id="mocap-inplace-path">6.5.1 去掉根位移：原地动作与路径拟合<a class="anchor" href="#mocap-inplace-path" aria-label="链接">#</a></h3>
+<p>动捕数据里，<strong>姿态</strong>（各关节角度）与<strong>位移</strong>（根节点在世界中的移动）是耦合的：人走路时脚蹬地、地面给反作用力，重心自然向前移动。这是真实世界里的物理因果。</p>
+<p>但很多时候我们只想要姿态，不想要位移。教师举的例子是：拿到两套数据——一套是骨骼相对人体自身的角度（姿态信息，比如左脚在前还是右脚在前），另一套是这个动作下重心发生的位移——如果只迁移前者、不覆盖后者，会发生什么？</p>
+<p>做法很简单：保留 <span class="math-inline">\(R_0,R_1,\dots\)</span> 全部关节旋转，把根位移 <span class="math-inline">\(\boldsymbol{t}_0\)</span> 固定不动（或者整个去掉）。这样得到的就是<strong>去掉根位移的动作数据（Motion Data without Root Translation）</strong>，也叫原地动作（in-place motion）。</p>
+<p>结果是<strong>滑步（foot sliding / skating）</strong>：角色在原地做出跑步的姿态，但脚与地面之间没有相对位移，看起来像在冰面上打滑。这在物理上不成立，但它在动画里是一种<strong>特殊需求</strong>：它把位移的控制权完全交了出去，交给外部（游戏逻辑、路径规划、AI）去决定角色往哪走。</p>
+<figure><img src="../assets/images/ch06-inplace.png" alt="去掉根位移的动作数据：骨架被固定在原点附近，只有四肢在运动，地面网格上没有水平位移——播放出来就是&quot;原地打滑&quot;的效果。课件 20-animation (data driven).pdf p.46" loading="lazy"><figcaption>去掉根位移的动作数据：骨架被固定在原点附近，只有四肢在运动，地面网格上没有水平位移——播放出来就是&quot;原地打滑&quot;的效果。课件 20-animation (data driven).pdf p.46</figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>把&quot;真正的移动&quot;和&quot;具体的动作&quot;解耦是一件很灵活的事：录数据时动作与位移自然同时发生，但迁移时往往只想要动作、想要自己设计路径。不覆盖髋关节在空间中的位置、只迁移骨骼角度，就会得到&quot;在地面打滑&quot;的原地动作——不自然，但在游戏里是常见需求。（2026-11-30 讲稿 00:25:16–00:27:56）</p>
+</div>
+<p>原地动作解决了&quot;姿态独立&quot;，但角色仍然需要移动。<strong>路径拟合（Path Fitting）</strong> 就是把两者重新组合：让角色一边播放一段原地动作，一边沿一条给定的新路径移动。</p>
+<p>教师给的应用场景是：游戏里的小怪兽有一段录制好的出场动作，现在确定了玩家的位置，小怪兽的任务是<strong>一边保持这套出场动作，一边快速移动向玩家</strong>——这就需要一条既定轨迹。</p>
+<p>做法分两步：</p>
+<ol>
+<li><strong>摆位置</strong>：把动作里各个关键时间节点的根位置摆放到新路径上。沿路径走多远由原动作的步幅信息决定——原动作在第 <span class="math-inline">\(i\)</span> 帧相对第 <span class="math-inline">\(i-1\)</span> 帧前进了多少，新路径上就前进相应的弧长。</li>
+<li><strong>摆朝向</strong>：把每一帧的朝向（Facing Frame 的 <span class="math-inline">\(R\)</span>）换成新路径在该点的切线方向所给出的旋转。</li>
+</ol>
+<p>于是角色的<strong>姿态完全来自原始动捕数据</strong>，而<strong>位移与朝向完全由新路径决定</strong>。这两者互不干扰，正是把位移与姿态解耦带来的好处。</p>
+<figure><img src="../assets/images/ch06-path-fitting.png" alt="路径拟合：深蓝色曲线是给定的新路径；每个角色图标上的蓝色箭头是 z 轴（朝向，被对齐到路径的切线方向），红色箭头是 x 轴（肩线方向）；所有姿态来自同一段原地动作，只是被重新摆放到了路径上的不同位置与朝向。课件 20-animation (data driven).pdf p.49" loading="lazy"><figcaption>路径拟合：深蓝色曲线是给定的新路径；每个角色图标上的蓝色箭头是 <span class="math-inline">\(z\)</span> 轴（朝向，被对齐到路径的切线方向），红色箭头是 <span class="math-inline">\(x\)</span> 轴（肩线方向）；所有姿态来自同一段原地动作，只是被重新摆放到了路径上的不同位置与朝向。课件 20-animation (data driven).pdf p.49</figcaption></figure>
+<h2 id="sec-7">6.6 动作合成（Motion Composition）<a class="anchor" href="#sec-7" aria-label="链接">#</a></h2>
+<p>前面几节处理的都是&quot;把已有的动作接好、摆好&quot;。<strong>动作合成（Motion Composition）</strong> 往前再走一步：<strong>根据用户控制、环境中其他物体的状态、其他角色的运动，用计算的方式生成动作</strong>（computationally generating motions according to user control / objects in the same environment / movements of other characters）。课程点到的两个代表工作是 Heck 与 Gleicher 2007 的 Parametric Motion Graphs，以及 Treuille 等人 2007 的 Near-optimal Character Animation with Continuous Control。</p>
+<h3 id="mocap-motion-graph">6.6.1 Motion Graph<a class="anchor" href="#mocap-motion-graph" aria-label="链接">#</a></h3>
+<p><strong>Motion Graph</strong>（Kovar、Gleicher、Pighin 2002）的出发点是一个朴素的想法：数据集里的每一段动捕数据都是&quot;一段可以播放的路&quot;，如果在两段数据的某两帧之间姿态足够接近，就可以从这一段<strong>跳到</strong>那一段继续播。把所有这样的跳转关系建成一张图，就可以在图上不断游走，生成任意长的新动作。</p>
+<p>课件的图把三个关键步骤都画了出来：</p>
+<ol>
+<li><strong>计算距离场（distance field）</strong>：对数据集中每一对帧 <span class="math-inline">\((i,j)\)</span>，比较&quot;从第 <span class="math-inline">\(i\)</span> 帧起播一小段&quot;与&quot;从第 <span class="math-inline">\(j\)</span> 帧起播一小段&quot;这两个短窗口的姿态差（常用各关节世界位置的距离）。把结果画成灰度图，越黑表示两处越不相似。</li>
+<li><strong>找局部极小点</strong>：距离场里的局部极小点（图中的绿点）就是<strong>可以无缝切换</strong>的位置——在第 <span class="math-inline">\(i\)</span> 帧切到第 <span class="math-inline">\(j\)</span> 帧，两边的姿态几乎重合，观感上察觉不到。</li>
+<li><strong>建有向图</strong>：节点是这些可切换点；边有两类——&quot;沿原始数据从 <span class="math-inline">\(i\)</span> 播到 <span class="math-inline">\(j\)</span>&quot;，以及&quot;在 <span class="math-inline">\(i\)</span> 处直接跳到 <span class="math-inline">\(j\)</span>&quot;。</li>
+</ol>
+<figure><img src="../assets/images/ch06-motion-graph.png" alt="Motion Graph 的三个关键要素：上方两条带状图里蓝色是原始动捕帧的姿态、黄色是新合成出来的路径（合成路径只在少数几处切换，其余复用原始数据）；左下是距离场灰度图（越黑越不相似），绿点是局部极小点，即可无缝切换的位置；右下是由这些切换点构成的有向图，节点 1–8 之间有 1←2、1←3、3←4、6←7 等回边。课件 20-animation (data driven).pdf p.51" loading="lazy"><figcaption>Motion Graph 的三个关键要素：上方两条带状图里蓝色是原始动捕帧的姿态、黄色是新合成出来的路径（合成路径只在少数几处切换，其余复用原始数据）；左下是距离场灰度图（越黑越不相似），绿点是局部极小点，即可无缝切换的位置；右下是由这些切换点构成的有向图，节点 1–8 之间有 1←2、1←3、3←4、6←7 等回边。课件 20-animation (data driven).pdf p.51</figcaption></figure>
+<p><strong>图里有环</strong>这件事是 Motion Graph 的全部意义所在：右下那张 8 节点图里有多条回边（1←2、1←3、3←4、6←7），所以在图上可以无限循环地走下去，而不会像播放一段固定片段那样播完就结束。</p>
+<p>与 6.6.2 的状态机相比，两者的差别在于<strong>切换点由谁决定</strong>：Motion Graph 的切换点是从数据里自动找出来的（距离场的极小点），不需要人预先规定&quot;哪些动作可以互相转换&quot;。</p>
+<h3 id="mocap-state-machine">6.6.2 状态机<a class="anchor" href="#mocap-state-machine" aria-label="链接">#</a></h3>
+<p>游戏里更常用的是<strong>状态机（State Machine）</strong>：</p>
+<ul>
+<li><strong>节点表示动作片段</strong>（Nodes represent motion clips）；</li>
+<li><strong>边表示可能的转换</strong>（Edges represent potential transitions）；</li>
+<li><strong>转换在必要时被触发</strong>（Transitions are triggered when necessary）：用户输入（user input），或当前片段播完（clip end）；</li>
+<li>选下一段动作时，先检查<strong>直接相连</strong>的边（check immediate connections）；如果都不合适，可能需要<strong>更深的搜索</strong>（may need deeper search）。</li>
+</ul>
+<p>课件的例子里有三个节点：punch（出拳）、dance（跳舞）、duck（下蹲）。每个节点有一个自环（可以一直重复播同一段），任意两个节点之间都有双向边。</p>
+<figure><img src="../assets/images/ch06-state-machine.png" alt="状态机：三个节点分别是 punch、dance、duck，每个节点带一个自环（可重复播放），任意两个节点之间都有双向边。课件 20-animation (data driven).pdf p.53" loading="lazy"><figcaption>状态机：三个节点分别是 punch、dance、duck，每个节点带一个自环（可重复播放），任意两个节点之间都有双向边。课件 20-animation (data driven).pdf p.53</figcaption></figure>
+<p>教师补充的两点很关键：</p>
+<ol>
+<li><strong>约束来自语义而不是数据</strong>。不是所有动作都能互相转换——&quot;蹲下&quot;与&quot;行走&quot;不能同时成立，所以蹲下节点不会有通往行走的边。这类约束由人（策划、动画师）写进图里。</li>
+<li><strong>每一次转换都复用前面讲过的技术</strong>：根节点朝向对齐（6.4.4）、线性混合（6.4.1）、原地动作（6.5.1）。状态机本身不产生新动作，它只是决定&quot;什么时候用哪一段、怎么接&quot;。</li>
+</ol>
+<p>课件 p.52 给了一个游戏 AI 的完整例子（Find aid 寻找补给 / Evade 躲避 / Wander 巡逻 / Attack 攻击四个状态，转换条件写的是&quot;玩家血量不足&quot;&quot;玩家进入视野&quot;&quot;玩家离开视野&quot;等），说明状态机在实际游戏里就是 NPC 的行为逻辑。</p>
+<h3 id="mocap-interactive-pipeline">6.6.3 交互式动画流水线<a class="anchor" href="#mocap-interactive-pipeline" aria-label="链接">#</a></h3>
+<p>有了状态机，游戏里角色动画的宏观管线就是一个<strong>每帧重复的循环</strong>（课件 p.54）：</p>
+<figure><img src="../assets/images/ch06-interactive-pipeline.png" alt="交互式动画流水线：八步循环，检查用户输入 → 检查环境 → 检查其他角色 → 决定转换 → 取出下一帧姿态 → 后处理姿态 → 更新角色 → 更新环境，然后回到第一步。课件 20-animation (data driven).pdf p.54" loading="lazy"><figcaption>交互式动画流水线：八步循环，检查用户输入 → 检查环境 → 检查其他角色 → 决定转换 → 取出下一帧姿态 → 后处理姿态 → 更新角色 → 更新环境，然后回到第一步。课件 20-animation (data driven).pdf p.54</figcaption></figure>
+<ol>
+<li><strong>check user input</strong>：读取玩家的操作；</li>
+<li><strong>check environment</strong>：读取场景状态（地形、障碍物）；</li>
+<li><strong>check other characters</strong>：读取其他角色（尤其是 NPC 与敌人）的状态；</li>
+<li><strong>determine transition</strong>：前三步的结果共同决定状态机要不要转换、转换到哪个状态；</li>
+<li><strong>obtain next pose</strong>：取出下一帧姿态——可能来自状态机里正在播的片段，也可能来自混合窗口；</li>
+<li><strong>post-process pose</strong>：后处理，用 IK 修脚滑、修穿模，处理服饰等附属品；</li>
+<li><strong>update character</strong>：把结果写回角色；</li>
+<li><strong>update environment</strong>：把结果反馈给环境（角色推开的东西、留下的痕迹），这些变化又成为下一轮第 2 步的输入。</li>
+</ol>
+<p>前三步是&quot;感知&quot;，第 4 步是&quot;决策&quot;，第 5–6 步是&quot;生成与修正&quot;，第 7–8 步是&quot;写回&quot;。这个循环把本章所有技术串成了一个整体。</p>
+<h3 id="sec-8">6.6.4 Motion Matching<a class="anchor" href="#sec-8" aria-label="链接">#</a></h3>
+<p>课件 p.55 只给了一段 Ubisoft Toronto 的报告视频（标题为 Motion Matching – The Future of Games Animation… Today），并在 p.60 的方法清单里把它与 Motion Graphs 并列。本讲没有展开它的算法，这里仅作为&quot;运动学方法清单里的一个名词&quot;记录，不做进一步展开。</p>
+<h3 id="mocap-texture-analogy">6.6.5 纹理合成的类比<a class="anchor" href="#mocap-texture-analogy" aria-label="链接">#</a></h3>
+<p>还有一类需求是&quot;不想控制它，只希望动画无穷无尽地播放下去&quot;。这类任意生成（arbitrary generation）的底层逻辑与<strong>纹理合成（texture synthesis）</strong> 高度相似。</p>
+<figure><img src="../assets/images/ch06-texture-synthesis.png" alt="纹理合成的类比：左图是把一小块纹理直接重复平铺得到的图案，能看到明显的周期性接缝；右图是纹理合成——从一小块样本出发，生成一张更大的、看不出接缝的纹理。课件 20-animation (data driven).pdf p.56" loading="lazy"><figcaption>纹理合成的类比：左图是把一小块纹理直接重复平铺得到的图案，能看到明显的周期性接缝；右图是纹理合成——从一小块样本出发，生成一张更大的、看不出接缝的纹理。课件 20-animation (data driven).pdf p.56</figcaption></figure>
+<p>类比的对应关系是：小块纹理 ↔ 动捕数据集；平铺出的接缝 ↔ 动作接不上；纹理合成 ↔ 从数据集里&quot;查&quot;出下一帧。</p>
+<p><strong>具体做法</strong>：要生成下一帧时，把<strong>前面若干帧的姿态</strong>当作检索键（retrieval key），在数据集里做<strong>最近邻搜索（nearest-neighbor search）</strong>，找到历史上与当前最相似的那一段，然后把它紧接着的下一帧接到当前帧后面。历史数据里&quot;前几帧之后接的是哪一帧&quot;，就直接拿来用。</p>
+<p>为什么用&quot;前几帧&quot;而不是&quot;当前帧&quot;做键？因为单帧姿态无法区分动作的相位与速度——同样是右脚在前，可能是刚迈出去，也可能是快要落地。前几帧构成的短窗口同时编码了姿态与运动趋势，检索到的结果才会连贯。</p>
+<p>如果数据集里还包含环境信息（例如动作发生时障碍物的位置），检索键里就可以把&quot;当前环境&quot;也加进去，于是生成出来的动作会自动避开障碍。</p>
+<p>这是<strong>搜索式</strong>的生成方案：它不需要训练，但每一步都要在数据集里搜索，结果也完全受数据集覆盖范围限制——数据集里没有的动作永远生成不出来。</p>
+<h2 id="sec-9">6.7 基于学习的方法<a class="anchor" href="#sec-9" aria-label="链接">#</a></h2>
+<h3 id="mocap-learning">6.7.1 从搜索到生成<a class="anchor" href="#mocap-learning" aria-label="链接">#</a></h3>
+<p>6.6.5 的搜索方案给出了&quot;当前姿态 + 控制信号 → 数据集检索 → 下一帧姿态&quot;的框架。既然这个映射是固定的，为什么不直接训练一个模型去学它？</p>
+<p><strong>基于学习的方法（Learning-based Approaches）</strong> 正是这样做的：训练一个小的神经网络，让它在数据集上反复学习&quot;从当前姿态、根据当前控制信号、映射到下一帧姿态&quot;这个 mapping。训练完之后，推理时不再需要数据集，前向一次就得到下一帧。</p>
+<p>课件的循环图画得很清楚：</p>
+<figure><img src="../assets/images/ch06-learning-loop.png" alt="基于学习的方法：Control Signal 与 Current Pose 一起送入 Generative Model，输出 Next Pose；Next Pose 通过虚线反馈回 Current Pose，自回归地一帧一帧向前推进；上方一排黑色剪影表示模型学到的动作分布。课件 20-animation (data driven).pdf p.57" loading="lazy"><figcaption>基于学习的方法：Control Signal 与 Current Pose 一起送入 Generative Model，输出 Next Pose；Next Pose 通过虚线反馈回 Current Pose，自回归地一帧一帧向前推进；上方一排黑色剪影表示模型学到的动作分布。课件 20-animation (data driven).pdf p.57</figcaption></figure>
+<ul>
+<li><strong>Control Signal（控制信号）</strong>：用户或环境给出的控制目标（往哪走、跑多快、做什么动作）。</li>
+<li><strong>Current Pose（当前姿态）</strong>：上一帧的输出，通过虚线反馈回来，形成自回归（autoregressive）循环。</li>
+<li><strong>Generative Model（生成模型）</strong>：被训练出来的映射。</li>
+<li><strong>Next Pose（下一帧姿态）</strong>：输出，同时成为下一轮的输入。</li>
+</ul>
+<p>教师对这条路的判断：</p>
+<ul>
+<li>这已经是当前<strong>主流方向</strong>。在骨骼完全确定的固定角色上（游戏里的角色）应用得最成熟；模型能根据控制目标与历史动作自动生成下一帧，并<strong>保持交互式的运动控制</strong>。</li>
+<li>架构上，早期常用 <strong>VAE（变分自编码器，Variational Auto-Encoder）</strong> 一类模型，后来转向<strong>扩散模型（diffusion）</strong>。课程没有展开网络结构细节。</li>
+<li><strong>决定性因素是数据集质量</strong>。这些模型的训练数据正是前面讲的传统流水线（动捕 → 重定向 → 编辑 → 混合）产出的；流水线做得差，模型学到的动作就差。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;与其做一个自动的检索，不如训练一个生成式的模型&quot;——从当前 pose 加上当前信号映射到下一个姿态，训练好之后就可以自动往下生成；在骨骼完全确定的人物上这类方法应用得最成熟，能根据控制目标与历史动作自动生成下一帧并保持交互式运动控制。这已经是当前主流的 learning 方向。最早大家喜欢用 VAE，后来转向 diffusion；高质量数据集是决定性因素。（2026-11-30 讲稿 00:38:41–00:40:34）</p>
+</div>
+<h3 id="mocap-kin-vs-dyn">6.7.2 角色动画方法的整体版图<a class="anchor" href="#mocap-kin-vs-dyn" aria-label="链接">#</a></h3>
+<p>课件 p.60 把角色动画方法分成三大类：</p>
+<ul>
+<li><strong>运动学（Kinematics）</strong>：关键帧动画、反向运动学、动作捕捉、动作重定向、Motion Graphs、Motion Matching；</li>
+<li><strong>基于学习的方法（Learning-based Methods）</strong>：生成式模型；</li>
+<li><strong>动力学（Dynamics）</strong>：基于物理的运动控制（physics-based motion control）。</li>
+</ul>
+<figure><img src="../assets/images/ch06-kin-vs-dyn.png" alt="角色动画方法的两条循环：上图为运动学与学习方法——Control Signal 与 Current State 送入 Motion Model，直接得到 Next State；下图为动力学方法——Control Signal 与 Current State 先经 Motion Control 得到动作意图，再交给 Physics Simulation 推进出 Next State。两条循环都把 Next State 反馈回 Current State。课件 20-animation (data driven).pdf p.60" loading="lazy"><figcaption>角色动画方法的两条循环：上图为运动学与学习方法——Control Signal 与 Current State 送入 Motion Model，直接得到 Next State；下图为动力学方法——Control Signal 与 Current State 先经 Motion Control 得到动作意图，再交给 Physics Simulation 推进出 Next State。两条循环都把 Next State 反馈回 Current State。课件 20-animation (data driven).pdf p.60</figcaption></figure>
+<p>两张循环图的差别就是这三类方法的分界线：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>运动学 / 学习方法</th>
+<th>动力学方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁决定下一状态</td>
+<td>Motion Model 直接给出</td>
+<td>Motion Control 给出意图，再由物理仿真推进</td>
+</tr>
+<tr>
+<td>是否满足力学规律</td>
+<td>不保证，脚可以打滑、重心可以不合理</td>
+<td>保证，状态由物理仿真演化</td>
+</tr>
+<tr>
+<td>控制器难度</td>
+<td>低（直接学/查一个映射）</td>
+<td>高（要设计能稳定行走的控制器）</td>
+</tr>
+<tr>
+<td>计算代价</td>
+<td>低，适合实时</td>
+<td>高</td>
+</tr>
+</tbody>
+</table></div>
+<p>本课程几乎没有讲动力学方法。教师提到这一方向的两条主要路线是<strong>可微物理（differentiable physics）<strong>与</strong>强化学习（reinforcement learning）</strong>，并给出一个判断：AIGC 生成的结果已经很成熟，但物理仿真给出的结果在准确性上仍然更可靠。</p>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：理解（动捕各类设备的取舍、光学动捕为什么需要多相机、重定向四步流水线、Facing Frame 的作用与对齐公式的推导、为什么旋转矩阵不能线性插值、Motion Graph 与状态机的分工）；记忆（动作数据的表示形式 <span class="math-inline">\(p_t=(\boldsymbol{t}_0,R_0,R_1,\dots)\)</span>、动捕设备对比表、IK Rig 的链定义、交互式动画流水线八步）；辨析（姿态与位移的解耦、欧拉角插值与矩阵插值、Motion Graph 与状态机）。</p>
+</div>
+
+<nav class="pager"><a class="prev" href="05-skeleton-ik.html">← 第 05 章 骨骼动画与反向运动学</a><a class="next" href="07-vis-basics.html">第 07 章 可视化基础与数据类型 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

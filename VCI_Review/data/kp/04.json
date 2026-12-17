@@ -1,0 +1,698 @@
+[
+  {
+    "id": "fluid-ns-equation",
+    "chapter": "04-fluid",
+    "topic": "纳维–斯托克斯方程",
+    "name": "NS 方程各项的物理含义与量纲",
+    "core": "ρDv/Dt=−∇p+ρg+μ∇²v 是单位体积上的牛顿第二定律；左端物质导数、右端欧拉算子。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "40,44"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:14:21"},
+      {"file": "2026-11-23第1-2节", "loc": "00:16:19"},
+      {"file": "2026-11-23第1-2节", "loc": "00:19:18"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：图形学里粘性项通常直接丢掉，因为数值离散误差的表现形式与粘性项高度相似；并明确指出方程左端是拉格朗日视角、右端是欧拉视角。",
+    "mastery": ["理解", "记忆"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：逐项说明 NS 方程每一项的物理含义并做量纲自检；或说明为什么图形学里可以丢掉粘性项。",
+    "anchor": "fluid-ns-equation"
+  },
+  {
+    "id": "fluid-lagrangian-eulerian",
+    "chapter": "04-fluid",
+    "topic": "两种视角",
+    "name": "拉格朗日视角与欧拉视角",
+    "core": "跟着物质走＝拉格朗日（粒子），固定在空间一点＝欧拉（网格）；两者数学等价、离散格式不同。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "41,52-53"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:19:47"},
+      {"file": "2026-11-23第1-2节", "loc": "00:21:23"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：拉格朗日与欧拉只是取样视角不同、在数学上等价，但空间离散格式完全不同，这是图形学流体方向最重要的分歧点，也是后来出现混合方法的根源。",
+    "mastery": ["理解", "辨析"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：列表对比两种视角存什么、状态随什么移动、导数形式、优缺点。",
+    "anchor": "fluid-lagrangian-eulerian"
+  },
+  {
+    "id": "fluid-material-derivative",
+    "chapter": "04-fluid",
+    "topic": "物质导数",
+    "name": "物质导数公式 Dq/Dt=∂q/∂t+v·∇q",
+    "core": "跟着物质看到的变化率＝固定点的时间偏导＋被速度搬运带来的对流项，对任意被携带的量成立。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "42-43"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:21:46"},
+      {"file": "2026-11-23第1-2节", "loc": "00:25:56"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：拉格朗日与欧拉在数学上的等价就体现在这个公式上；公式对任何随物质携带的物理量（速度、温度、浓度）都成立，不限于速度。",
+    "mastery": ["理解", "推导"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：给定具体场与速度场计算 Dq/Dt；或写出一维情形下的推导过程。",
+    "anchor": "fluid-material-derivative"
+  },
+  {
+    "id": "fluid-sph-kernel",
+    "chapter": "04-fluid",
+    "topic": "光滑粒子流体动力学",
+    "name": "核函数的三条设计条件与 poly6 核",
+    "core": "核函数需近处权重大、全域积分为 1、有有限支撑半径；poly6 的高次形式保证梯度与拉普拉斯连续。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "45-46"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:34:47"},
+      {"file": "2026-11-23第1-2节", "loc": "00:36:21"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：有限支撑半径使求和只需在固定邻域内进行；选 6 次多项式是为了让核函数的一阶导数与二阶导数都存在且连续。",
+    "mastery": ["理解", "记忆"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出核函数的三条性质并说明每条各自起什么作用。",
+    "anchor": "fluid-sph-kernel"
+  },
+  {
+    "id": "fluid-sph-fields",
+    "chapter": "04-fluid",
+    "topic": "光滑粒子流体动力学",
+    "name": "密度场、压强场与压强梯度的核求和",
+    "core": "ρ=Σm_i w、p=Σp_i(m_i/ρ_i)w、∇p=Σp_i(m_i/ρ_i)∇w；微分量靠对核函数求导得到。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "47"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:38:25"},
+      {"file": "2026-11-23第1-2节", "loc": "00:40:51"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：压强场要按体积 m_i/ρ_i 加权，与密度场的直接质量加权不同；梯度公式里只有核函数依赖位置，所以求导可以直接穿过求和号。",
+    "mastery": ["理解", "记忆"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出三条核求和公式并说明各量的量纲；说明为什么压强场要按体积加权。",
+    "anchor": "fluid-sph-fields"
+  },
+  {
+    "id": "fluid-sph-eos",
+    "chapter": "04-fluid",
+    "topic": "光滑粒子流体动力学",
+    "name": "状态方程与弱可压近似",
+    "core": "p_i=k(ρ_i−ρ_0)^γ 用经验式把压强与密度联系起来，代价是流体变成弱可压、体积不严格守恒。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "47"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:42:58"},
+      {"file": "2026-11-23第1-2节", "loc": "00:48:24"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：真实压强分静态压强（与重力平衡）和动态压强（与不可压性平衡），拉格朗日视角下难解的是后者，故用绝热方程 pV^γ=const 导出的经验式近似；弱可压是拉格朗日方法最大的不足。",
+    "mastery": ["理解", "辨析"],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明 SPH 为什么需要状态方程，以及弱可压会带来什么后果。",
+    "anchor": "fluid-sph-eos"
+  },
+  {
+    "id": "fluid-sph-momentum",
+    "chapter": "04-fluid",
+    "topic": "光滑粒子流体动力学",
+    "name": "压强力的动量守恒形式",
+    "core": "把 p_j/ρ_j 换成 p_j/ρ_j²+p_i/ρ_i² 的对称组合，交换 i、j 后力严格变号，内力之和为零。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "48"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:49:16"},
+      {"file": "2026-11-23第1-2节", "loc": "00:51:11"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：非守恒形式里 i 给 j 的力与 j 给 i 的力不相等，内力之和不为零，动量会凭空增加、能量随之爆炸；必须改用对称化的动量守恒形式。",
+    "mastery": ["理解", "辨析"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出两个压强力公式，判断哪一个保证动量守恒并说明理由。",
+    "anchor": "fluid-sph-momentum"
+  },
+  {
+    "id": "fluid-sph-loop",
+    "chapter": "04-fluid",
+    "topic": "光滑粒子流体动力学",
+    "name": "SPH 一个时间步的流程",
+    "core": "重力更新→算密度→算压强→算压强力→再更新；实现简单、天然并行，游戏实时流体常用。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "48-50"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "00:45:34"},
+      {"file": "2026-11-23第1-2节", "loc": "01:04:43"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：粒子法容易并行，所以游戏里的实时流体大多用 SPH；也正因为拉格朗日视角下压强难求，才需要转向欧拉视角。",
+    "mastery": ["理解", "实现"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：按顺序列出 SPH 一个时间步的五个步骤，并说明每一步用到哪条公式。",
+    "anchor": "fluid-sph-loop"
+  },
+  {
+    "id": "fluid-continuity",
+    "chapter": "04-fluid",
+    "topic": "欧拉方法与守恒律",
+    "name": "连续性方程的推导",
+    "core": "固定区域质量变化率＝边界净流入，用高斯散度定理把面积分转体积分，得 ∂ρ/∂t=−∇·(ρv)。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "54-56"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:20:47"},
+      {"file": "2026-11-23第1-2节", "loc": "01:23:23"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：质量守恒必须被显式表达出来；散度作用在向量场上得到的是标量，不要与旋度混淆。",
+    "mastery": ["理解", "推导"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：从质量守恒出发推导连续性方程，并说明散度的定义与量纲。",
+    "anchor": "fluid-continuity"
+  },
+  {
+    "id": "fluid-incompressibility",
+    "chapter": "04-fluid",
+    "topic": "欧拉方法与守恒律",
+    "name": "不可压条件 ∇·v=0",
+    "core": "Dρ/Dt=0 代入连续性方程即得 ρ∇·v=0，故不可压流体的速度场处处无散。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "56"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:18:28"},
+      {"file": "2026-11-23第1-2节", "loc": "01:24:27"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：不可压是尺度上的近似——约 10000 kg/cm² 的压强才能把水压缩约 3%；流体必须可压才能传播声波，而图形学流速远小于声速（常见约 0.1 马赫），此时近似成立。",
+    "mastery": ["理解", "推导"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：由连续性方程推出 ∇·v=0；说明“不可压”在什么条件下成立。",
+    "anchor": "fluid-incompressibility"
+  },
+  {
+    "id": "fluid-bc-types",
+    "chapter": "04-fluid",
+    "topic": "欧拉方法与守恒律",
+    "name": "三类边界条件：Dirichlet / Neumann / Robin",
+    "core": "分别给定边界上的函数值、法向导数、两者的线性组合；Robin 是前两者的推广。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "57"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:27:15"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：偏微分方程本身有无穷多解，必须靠边界条件挑出物理上合理的那一个。",
+    "mastery": ["理解", "记忆"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出三类边界条件的形式并各举一个例子。",
+    "anchor": "fluid-bc-types"
+  },
+  {
+    "id": "fluid-central-difference",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "规则网格与中心差分（二阶精度）",
+    "core": "格点存标量或向量；中心差分用两侧等距点之差除以 2Δt，误差 O(Δt²)，是二阶精度。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "58-62,67"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:28:39"},
+      {"file": "2026-11-24第5-6节", "loc": "00:09:40"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：有限差分本身只有一阶精度，而专门为 NS 方程设计的数值算法可以做到五阶；图形学对精度要求不高且差分实现简单，所以课程采用有限差分。",
+    "mastery": ["理解", "计算"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出中心差分公式与误差阶；说明为什么网格上的一阶偏导数落在格点中间位置。",
+    "anchor": "fluid-central-difference"
+  },
+  {
+    "id": "fluid-discrete-laplacian",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "五点离散拉普拉斯",
+    "core": "Δf_{i,j}≈(四邻居之和−4f_{i,j})/h²，正比于“邻居平均−中心值”，每行只有 5 个非零元。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "62-63"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:30:23"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "",
+    "mastery": ["理解", "计算"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出五点模板并说明它的物理含义；给定格点值计算离散拉普拉斯。",
+    "anchor": "fluid-discrete-laplacian"
+  },
+  {
+    "id": "fluid-bc-on-grid",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "边界条件落到网格上",
+    "core": "Dirichlet 把已知值 C 移到右端、对角元不变；Neumann 用中心值代替域外值，对角元从 4 变 3。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "64"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:30:52"},
+      {"file": "2026-11-23第1-2节", "loc": "01:31:22"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：边界条件在网格上的落法只是对已有的微分算子做简单修正。",
+    "mastery": ["理解", "计算"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出 Dirichlet 与 Neumann 两种边界下格点方程的具体形式，并指出对角元的变化。",
+    "anchor": "fluid-bc-on-grid"
+  },
+  {
+    "id": "fluid-laplace-jacobi",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "拉普拉斯方程、线性系统与雅可比迭代",
+    "core": "Δf=0 离散成 L_Δ f=b；至少要有一个 Dirichlet 条件；雅可比迭代等价于拉普拉斯平滑。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "65-66"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:31:58"},
+      {"file": "2026-11-23第1-2节", "loc": "01:33:17"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：如果完全没有 Dirichlet 边界条件，拉普拉斯方程只有平凡解（给整个场加一个常数不改变任何导数），所以至少要有一个 Dirichlet 条件来固定基准值。",
+    "mastery": ["理解", "实现"],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：写出三类格点的方程并堆成 L_Δ f=b；说明为什么必须有 Dirichlet 条件；写出雅可比迭代式。",
+    "anchor": "fluid-laplace-jacobi"
+  },
+  {
+    "id": "fluid-staggered-grid",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "交错网格（MAC 网格）",
+    "core": "标量存格心、速度分量存面；所有差分都落在数据存在的位置，跨度 h 而非 2h，自由度数不变。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "67-68"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:34:05"},
+      {"file": "2026-11-23第1-2节", "loc": "01:35:06"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：中心差分给出的是格点正中间的导数，要得到格点本身的导数就得用跨度 2h 的差分、精度下降；交错网格在不增加存储自由度的前提下提升精度，散度写法变成“右减左、上减下”。",
+    "mastery": ["理解", "辨析"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明中心差分的问题与交错网格的解法；写出交错网格上的散度公式。",
+    "anchor": "fluid-staggered-grid"
+  },
+  {
+    "id": "fluid-bilinear",
+    "chapter": "04-fluid",
+    "topic": "网格表示与有限差分",
+    "name": "双线性插值与交错偏移",
+    "core": "四权重加权平均，权重非负且和为 1，结果落在四角点值的最小最大值之间；交错量先平移半格。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "69-70"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:38:10"},
+      {"file": "2026-11-23第1-2节", "loc": "01:38:39"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：交错网格上的速度插值只需把查询坐标平移半格再套用同一个公式。",
+    "mastery": ["理解", "计算"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出双线性插值公式并说明权重的性质；对 u 分量做插值时坐标如何平移。",
+    "anchor": "fluid-bilinear"
+  },
+  {
+    "id": "fluid-splitting",
+    "chapter": "04-fluid",
+    "topic": "分裂法",
+    "name": "欧拉形式动量方程与四步分裂",
+    "core": "∂u/∂t=−(u·∇)u+g+(μ/ρ)Δu−(1/ρ)∇p 拆成平流、外力、粘性、压力投影四步，各推进一步 Δt。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "71-72"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:39:01"},
+      {"file": "2026-11-23第1-2节", "loc": "01:40:52"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：欧拉视角下速度与压强是必须联立求解的一对未知量，一次性求解耦合系统很困难，所以用特征线法分步求解。",
+    "mastery": ["理解", "记忆"],
+    "level": "S",
+    "level_basis": "课程结构核心",
+    "possible_exam": "可能考法：写出四步各自要解的方程，并说明对应的物理效应。",
+    "anchor": "fluid-splitting"
+  },
+  {
+    "id": "fluid-splitting-order",
+    "chapter": "04-fluid",
+    "topic": "分裂法",
+    "name": "为什么第一步必须是平流、第四步必须是压力投影",
+    "core": "平流决定邻居速度场，必须最先算；压力投影是唯一保证 ∇·u=0 的一步，必须放在最后。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "72"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:43:08"},
+      {"file": "2026-11-23第1-2节", "loc": "01:43:37"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：只有第二、三步可以互换；第一步必须是平流，因为对流决定了邻居速度场的主要变化；第四步必须在最后，因为最终速度场必须满足散度为零。",
+    "mastery": ["理解", "辨析"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明四步顺序的约束及理由；或问“为什么不能把压力投影放在第一步”。",
+    "anchor": "fluid-splitting-order"
+  },
+  {
+    "id": "fluid-advection-unstable",
+    "chapter": "04-fluid",
+    "topic": "平流",
+    "name": "平流项直接用欧拉格式求解无条件不稳定",
+    "core": "∂u/∂t=−(u·∇)u 的对流项把速度误差直接放大，无论 Δt 多小误差都会增长直至发散。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "73"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:45:01"},
+      {"file": "2026-11-23第1-2节", "loc": "01:46:00"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：直接用欧拉差分求解对流项会给速度场加上很大的误差，经常导致整个系统爆炸。",
+    "mastery": ["理解"],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明为什么对流项不能用普通欧拉差分直接求解。",
+    "anchor": "fluid-advection-unstable"
+  },
+  {
+    "id": "fluid-semi-lagrangian",
+    "chapter": "04-fluid",
+    "topic": "平流",
+    "name": "半拉格朗日方法：无条件稳定",
+    "core": "从格点反向回溯 Δt 到 x_1，插值取该处的值；新值必在四角点值域内，故任意 Δt 都不发散。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "74-76"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:46:30"},
+      {"file": "2026-11-23第1-2节", "loc": "01:50:13"},
+      {"file": "2026-11-24第5-6节", "loc": "00:11:16"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：每一步速度都由插值得到，必然落在已有速度的范围内，因此不可能变大，保证稳定不会爆炸；可以把 Δt 拆成若干小步逐步回溯以更贴合流线。",
+    "mastery": ["理解", "实现"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出半拉格朗日平流的五个步骤；说明它为什么无条件稳定；说明分步回溯的作用。",
+    "anchor": "fluid-semi-lagrangian"
+  },
+  {
+    "id": "fluid-advection-extrapolation",
+    "chapter": "04-fluid",
+    "topic": "平流",
+    "name": "回溯点不在流体里的两种处理",
+    "core": "确有流体流入时取已知边界值；数值误差导致偏出时用流体中最近点的值外推，可在平流前统一做好。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "77"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:50:43"},
+      {"file": "2026-11-23第1-2节", "loc": "01:51:13"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：平流之前先把域内所有非流体格点的速度用邻近流体格点外推好；另外原本不是流体的格点若可能有流体流入，也必须做半拉格朗日平流。",
+    "mastery": ["理解"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：说明回溯点落到流体外的两种成因与各自的处理方式。",
+    "anchor": "fluid-advection-extrapolation"
+  },
+  {
+    "id": "fluid-numerical-viscosity",
+    "chapter": "04-fluid",
+    "topic": "数值误差",
+    "name": "半拉格朗日等价于附加数值粘性",
+    "core": "一维常速平流泰勒展开后得 ∂q/∂t+u∂q/∂x=u(Δx/2)∂²q/∂x²，等效扩散系数 uΔx/2。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "78"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:52:10"},
+      {"file": "2026-11-23第1-2节", "loc": "01:53:10"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：数值粘性是图形学常忽略真实粘性项的核心原因——离散误差已经等价于一个粘性项；它也解释了为什么半拉格朗日仿真出来的水看起来像蜂蜜。",
+    "mastery": ["推导", "理解"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：推导一维常速平流的修正方程，指出多出的扩散项及其系数。",
+    "anchor": "fluid-numerical-viscosity"
+  },
+  {
+    "id": "fluid-cfl",
+    "chapter": "04-fluid",
+    "topic": "数值误差",
+    "name": "CFL 条件 Δt ≤ CΔx/|u_max|",
+    "core": "一个时间步内信息传播不能超过一个格距，是格式收敛的必要条件；半拉格朗日违反它只会变糊。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "78"}],
+    "transcript": [],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "",
+    "mastery": ["理解", "记忆"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出 CFL 条件并说明各量的量纲与含义；辨析“无条件稳定”与“不需要满足 CFL”。",
+    "anchor": "fluid-cfl"
+  },
+  {
+    "id": "fluid-force-viscosity",
+    "chapter": "04-fluid",
+    "topic": "分裂法",
+    "name": "第二步外力与第三步粘性扩散",
+    "core": "外力直接叠加 Δt·g；粘性用五点拉普拉斯显式更新，系数过大时拆成若干子步保证稳定。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "79-81"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:54:00"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：图形学里粘性项通常直接扔掉；不扔掉时用拉普拉斯算子直接加在速度场之上，系数很大时才需要拆子步。",
+    "mastery": ["理解"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出外力步与粘性步的更新式；说明显式扩散格式为什么需要拆子步。",
+    "anchor": "fluid-force-viscosity"
+  },
+  {
+    "id": "fluid-pressure-poisson",
+    "chapter": "04-fluid",
+    "topic": "压力投影",
+    "name": "从速度修正到泊松方程",
+    "core": "把速度修正式代入不可压约束消去速度，得泊松方程 ∇·∇p=(ρ/Δt)∇·u*，离散成 Ap=b。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "82-83"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:12:14"},
+      {"file": "2026-11-24第5-6节", "loc": "00:14:41"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：第四步有两个未知量，把速度修正式代入不可压约束就得到只含压强的泊松方程；速度场的散度就是压强应该去修正的那部分。",
+    "mastery": ["推导", "理解"],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：推导泊松方程，写出交错网格上的离散形式与速度更新式。",
+    "anchor": "fluid-pressure-poisson"
+  },
+  {
+    "id": "fluid-bc-free-surface",
+    "chapter": "04-fluid",
+    "topic": "压力投影",
+    "name": "自由表面 Dirichlet 边界 p=0",
+    "core": "空气压强为常数而方程只含压强梯度，故可任选常数，课程直接取 0；考虑表面张力时压强与平均曲率有关。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "84"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:17:18"},
+      {"file": "2026-11-24第5-6节", "loc": "00:19:07"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：方程里只关心压强梯度，所以压强整体大一些或小一些都可以，图形学里常把自由表面边界值直接选成 0。",
+    "mastery": ["理解"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：说明为什么自由表面可以取 p=0；说明 F/E/S 三类格点各自如何处理。",
+    "anchor": "fluid-bc-free-surface"
+  },
+  {
+    "id": "fluid-bc-solid-wall",
+    "chapter": "04-fluid",
+    "topic": "压力投影",
+    "name": "固体壁面 Neumann 边界（no-stick / no-slip）",
+    "core": "速度约束 u·n=u_s·n 或 u=u_s 代入速度修正式，化成压强梯度的 Neumann 条件。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "85"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:20:07"},
+      {"file": "2026-11-24第5-6节", "loc": "00:22:04"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：假设固体边界与体素网格对齐，则法向只有水平和竖直两个选择，Neumann 条件退化为只约束压强梯度的某一个分量，实现非常直接。",
+    "mastery": ["理解", "辨析"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出 no-stick 与 no-slip 两种速度约束及对应的压强边界条件，说明二者区别。",
+    "anchor": "fluid-bc-solid-wall"
+  },
+  {
+    "id": "fluid-pressure-solve",
+    "chapter": "04-fluid",
+    "topic": "压力投影",
+    "name": "简化处理与 PCG 求解",
+    "core": "空气邻居丢掉零压强项、固体邻居丢项并把对角元减 1；A 对称正定，用 PCG 加不完全 Cholesky 预条件。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "86"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:23:49"},
+      {"file": "2026-11-24第5-6节", "loc": "00:25:06"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：物理仿真最后往往都归结为解一个大型线性系统；流体压强求解主流用 PCG，Eigen、Taichi、Genesis 等库都内置了对应实现。",
+    "mastery": ["理解", "实现"],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：说明空气邻居与固体邻居在方程中的处理方式与系数变化；说明为什么可以用 PCG。",
+    "anchor": "fluid-pressure-solve"
+  },
+  {
+    "id": "fluid-projection-error",
+    "chapter": "04-fluid",
+    "topic": "数值误差",
+    "name": "投影法的几何类比与分裂误差",
+    "core": "圆周约束下先沿切线走再投影回圆，弧长变短且速度模变小，表现为每步损失能量。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "87"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:26:27"},
+      {"file": "2026-11-24第5-6节", "loc": "00:29:05"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：真实物理中“推进”与“约束”同时发生，只有 Δt→0 时分裂误差才趋于零；这两类误差是图形学流体仿真十年以上的研究重点。",
+    "mastery": ["理解"],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明分裂法误差的两个来源，以及它与数值粘性如何构成欧拉方法的两大误差。",
+    "anchor": "fluid-projection-error"
+  },
+  {
+    "id": "fluid-smoke-dye",
+    "chapter": "04-fluid",
+    "topic": "烟雾与染料",
+    "name": "常密度近似与浮力项",
+    "core": "密度固定为常数、重力换成浮力 f_b=−αc+β(T−T_amb)，浓度被动输运，压强拆成 p=p'+ρgH。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "89-92"}],
+    "transcript": [
+      {"file": "2026-11-23第1-2节", "loc": "01:12:21"},
+      {"file": "2026-11-24第5-6节", "loc": "00:31:31"},
+      {"file": "2026-11-24第5-6节", "loc": "00:32:19"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：可见浓度 c 与空气密度 ρ 是两个不同的物理量——烟雾仿真里全空间空气密度恒定，c 只标出哪里有可见的烟；浮力是用一个虚拟外力代替真实密度差异的近似。",
+    "mastery": ["理解", "辨析"],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出浮力项并说明两个符号相反的原因；说明为什么可以把密度当常数、p=p'+ρgH 是什么意思。",
+    "anchor": "fluid-smoke-dye"
+  },
+  {
+    "id": "fluid-marker-particles",
+    "chapter": "04-fluid",
+    "topic": "自由表面追踪",
+    "name": "标记粒子法",
+    "core": "用粒子采样流体体积，含粒子的格子标为 F、其余为 E 或 S；粒子在不可压网格速度场中移动。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "93-95"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:33:56"},
+      {"file": "2026-11-24第5-6节", "loc": "00:35:34"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：课上只讲标记法、水平集不多讲；流程是撒粒子→标记格子→粒子随速度场移动→每帧重建标记；提取自由表面是为了得到更好的法向以支持反射折射，推荐 Bridson《Fluid Simulation for Computer Graphics》。",
+    "mastery": ["理解", "实现"],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出标记粒子法的步骤，说明它如何回答“哪些格子是流体”。",
+    "anchor": "fluid-marker-particles"
+  },
+  {
+    "id": "fluid-level-set",
+    "chapter": "04-fluid",
+    "topic": "自由表面追踪",
+    "name": "水平集方法",
+    "core": "用有符号距离 φ 表示界面，φ>0 外、φ<0 内、‖∇φ‖=1；需初始化、平流、重新初始化三步。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "94,96"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:34:25"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：水平集是“稍微难一点”的做法，课上只点到为止；推荐参考 Bridson 的书。",
+    "mastery": ["了解"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：说明有符号距离函数的取值含义与 ‖∇φ‖=1 的意义；列出三步维护流程。",
+    "anchor": "fluid-level-set"
+  },
+  {
+    "id": "fluid-pic-flip",
+    "chapter": "04-fluid",
+    "topic": "混合方法",
+    "name": "粒子–网格混合方法（PIC/FLIP）",
+    "core": "四个偏微分方程步骤都在网格上完成，粒子只负责按速度移动；P2G 与 G2P 负责速度传递。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "100-101"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:38:21"},
+      {"file": "2026-11-24第5-6节", "loc": "00:39:07"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：粒子法与欧拉法混合得到 FLIP 等方法；把平流交给粒子完成可避免反复插值，从而降低数值扩散。",
+    "mastery": ["了解", "理解"],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：写出混合方法一个时间步的四步循环，说明粒子与网格各负责什么。",
+    "anchor": "fluid-pic-flip"
+  },
+  {
+    "id": "fluid-reduce-diffusion",
+    "chapter": "04-fluid",
+    "topic": "混合方法",
+    "name": "降低数值扩散的方向与泰勒涡基准",
+    "core": "改进平流格式、换用混合表示、减少分裂误差三条思路；泰勒涡有解析解，是标准测试。",
+    "ppt": [{"file": "18-simulation.pdf", "pages": "98-99,101"}],
+    "transcript": [
+      {"file": "2026-11-24第5-6节", "loc": "00:36:20"},
+      {"file": "2026-11-24第5-6节", "loc": "00:37:22"}
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：泰勒涡是有 ground truth 的标准测试；传统方法能量损失会让本应分离的两个涡过早融合，数值扩散小的方法能保持清晰的涡边界。",
+    "mastery": ["了解"],
+    "level": "C",
+    "level_basis": "模型推断",
+    "possible_exam": "可能考法：了解即可；可能问降低数值扩散的三类思路，或为什么用泰勒涡做基准。",
+    "anchor": "fluid-reduce-diffusion"
+  }
+]

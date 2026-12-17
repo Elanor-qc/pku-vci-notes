@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 章 动画与物理仿真总览 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details open><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a><a class="lv3" href="#sec-2">1.1 动画从哪里来</a><a class="lv3" href="#sim-graphics-position">1.1.1 动画与仿真在图形学中的位置</a><a class="lv3" href="#sim-animation-taxonomy">1.1.2 生成动画的四种手段</a><a class="lv3" href="#sec-3">1.2 物理仿真的研究版图</a><a class="lv3" href="#sim-object-classes">1.2.1 按模拟对象分类</a><a class="lv3" href="#sim-multiphysics">1.2.2 多物理耦合</a><a class="lv3" href="#sim-topic-matrix">1.2.3 空间表达 × 模拟对象：研究版图</a><a class="lv3" href="#sim-coupling-hybrid">1.2.4 耦合与混合方法的区别</a><a class="lv3" href="#sim-future-directions">1.2.5 仍在扩展的方向</a><a class="lv3" href="#sec-4">1.3 物理模型与解析解的极限</a><a class="lv3" href="#sim-newton">1.3.1 出发点：F = ma</a><a class="lv3" href="#sim-projectile">1.3.2 单个粒子：解析解唾手可得</a><a class="lv3" href="#sim-no-analytic">1.3.3 一块材料：解析解不再存在</a><a class="lv3" href="#sec-5">1.4 运动学与动力学</a><a class="lv3" href="#sim-kin-dyn">1.4.1 两个微分方程</a><a class="lv3" href="#sim-three-questions">1.4.2 读懂任何仿真方法的三个问题</a><a class="lv3" href="#sec-6">1.5 数值仿真的三大支柱</a><a class="lv3" href="#sim-spatial-discretization">1.5.1 空间离散</a><a class="lv3" href="#sim-temporal-discretization">1.5.2 时间离散</a><a class="lv3" href="#sim-numerical-solver">1.5.3 数值求解器</a><a class="lv3" href="#sec-7">1.6 如何评价离散与积分</a><a class="lv3" href="#sim-truncation-order">1.6.1 截断误差与精度阶</a><a class="lv3" href="#sim-stability">1.6.2 稳定性</a><a class="lv3" href="#sim-convergence">1.6.3 收敛性（一致性）</a><a class="lv3" href="#sim-accuracy-speed">1.6.4 精度与收敛速度</a><a class="lv3" href="#sim-resources">1.7 延伸资源</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 1 章 动画与物理仿真总览</h1>
+<p>图形学有三大板块：几何（形状是什么）、渲染（形状怎么被看见）、动画与仿真（形状怎么动）。本章是整个仿真部分的地图：先厘清动画的几种来源，再看物理仿真要模拟哪些对象，然后抽出所有数值仿真方法共有的三大支柱，最后给出一套评价&quot;离散是否合理、积分是否可靠&quot;的指标。第 2 章用弹簧质点系统把这三大支柱走一遍，第 3 章把空间离散换成有限元，第 4 章换成流体。</p>
+<h2 id="sec-2">1.1 动画从哪里来<a class="anchor" href="#sec-2" aria-label="链接">#</a></h2>
+<h3 id="sim-graphics-position">1.1.1 动画与仿真在图形学中的位置<a class="anchor" href="#sim-graphics-position" aria-label="链接">#</a></h3>
+<p>几何建模给出静态的网格与曲面，渲染把它们变成图像，但一部电影或一个游戏里的场景必须是&quot;动&quot;的。动画与仿真（Animation/Simulation）要解决的就是&quot;让几何体按某种规律运动&quot;，并把每一时刻的几何状态交给渲染。</p>
+<p>运动有两种截然不同的来源，这是理解后面所有内容的前提：</p>
+<p><strong>主动动态（主观动态）</strong>：由角色自身的意识或意图驱动。骨骼的摆动是人（或马）想要做出的动作，属于主观动作。课程把这一类归为运动学（Kinematics）与数据驱动方法处理的对象——第 5、6 章的骨骼动画、反向运动学、动作捕捉都属于这一支。</p>
+<p><strong>被动动态（物理动态）</strong>：由物理规律驱动。骨骼做主观运动时，肌肉、脂肪、筋膜、毛发、衣物会被带动；一块石头下落、一团水流飞溅更是完全由物理决定。这类运动的规律由物理定律给出，只要初始条件确定，后续轨迹就是确定的。物理仿真（Physically-based Simulation）处理的就是这一支。</p>
+<p>两者在真实场景里是耦合的：角色主观动作驱动骨骼，骨骼通过接触、约束把力传给被动运动的物体。所以&quot;主动 + 被动&quot;的耦合是角色动画里长期的研究课题。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>被动（物理）仿真的基本思想是：存在一条描述运动本质的底层规律，只要初始条件确定，轨迹就可以通过微分与积分一步步算出来；这与主动仿真（由意图驱动）有本质区别。（2026-11-16 讲稿 00:28:29–00:29:13）</p>
+</div>
+<h3 id="sim-animation-taxonomy">1.1.2 生成动画的四种手段<a class="anchor" href="#sim-animation-taxonomy" aria-label="链接">#</a></h3>
+<p>历史上让几何体动起来的方法可以归为四类。</p>
+<figure><img src="../assets/images/ch01-animation-taxonomy.png" alt="动画与仿真的四种来源：手动关键帧、程序化、基于物理、基于数据；后两者是当前主流（课件 18-simulation.pdf p.2）" loading="lazy"><figcaption>动画与仿真的四种来源：手动关键帧、程序化、基于物理、基于数据；后两者是当前主流<span class="src">课件 18-simulation.pdf p.2</span></figcaption></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>运动从哪来</th>
+<th>自动化程度</th>
+<th>典型例子</th>
+<th>主要局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动（Manual）</td>
+<td>艺术家逐帧设定关键姿态，再在关键帧之间按曲线插值</td>
+<td>低</td>
+<td>早期迪士尼动画的手绘关键帧与插值</td>
+<td>纯人力，资源消耗大，难以规模化</td>
+</tr>
+<tr>
+<td>程序化（Procedural）</td>
+<td>用解析函数（三角函数叠加、分形函数等）直接写出运动</td>
+<td>中</td>
+<td>蝴蝶振翅（若干频率的三角函数叠加）、鱼群游动、海浪起伏、山川分形结构</td>
+<td>依赖人对现象的观察与经验总结，本质上是&quot;把观察到的规律写死&quot;，不自动</td>
+</tr>
+<tr>
+<td>基于物理（Physically-based）</td>
+<td>由物理定律（牛顿力学等）从初始状态推出运动</td>
+<td>高</td>
+<td>抛体轨迹、毛发与布料的摆动、肌肉形变</td>
+<td>复杂系统没有解析解，必须数值求解</td>
+</tr>
+<tr>
+<td>数据驱动（Data-Driven）</td>
+<td>从真实世界采集数据（动作捕捉），再迁移到虚拟角色上</td>
+<td>高</td>
+<td>动捕演员的关节轨迹、基于机器学习生成的动作</td>
+<td>需要采集设备与数据；主观动作本身极其多样</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>当前主流是基于物理与基于数据驱动两类。数据驱动后来逐步演化为各种基于机器学习的方法，在主观动态上发展得较好；物理方法的优势是底层物理关联准确，只有它能保证某一层级的准确性——因为物理与数学已经积累了很久。（2026-11-16 讲稿 00:10:19–00:11:36）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;程序化&quot;与&quot;基于物理&quot;都用了数学公式，但区别在于规律是&quot;写死的&quot;还是&quot;由物理定律推出的&quot;。程序化建模把观察到的现象（翅膀振动的频率、海浪的形状）直接写成函数；基于物理则从力学方程出发，对不同初始条件、不同外力都能给出自洽的运动。</p>
+</div>
+<h2 id="sec-3">1.2 物理仿真的研究版图<a class="anchor" href="#sec-3" aria-label="链接">#</a></h2>
+<h3 id="sim-object-classes">1.2.1 按模拟对象分类<a class="anchor" href="#sim-object-classes" aria-label="链接">#</a></h3>
+<p>物理仿真按模拟对象分为若干类，难度递增：</p>
+<p><strong>刚体（Rigid Body）</strong>：形状不发生改变，因此单个刚体的运动相当简单（质心平动 + 绕质心转动）。研究重点在&quot;系统&quot;层面：大量刚体之间的碰撞、复杂的铰接层级结构、滑轮/传送带/杠杆这类机械结构。角色动画里的角色通常被建模成铰接刚体（每一节是刚体，节与节之间用固定位置的约束连接）。</p>
+<p><strong>软体/弹性体（Deformable Object）</strong>：单体比刚体复杂得多。几何体每一帧都在形变，形变使计算量大幅上升；而且材料往往有体积约束——肌肉形变要保持体积不变，脂肪不易被压缩。反过来，因为形变是缓慢发生的，碰撞没有刚体那么剧烈，穿模一类的问题相对缓和，有更多时间处理接触。所以软体是&quot;单体复杂、整体系统不一定比刚体更难&quot;。</p>
+<p><strong>薄壳（Thin Shell）</strong>：软体中一个特殊类别，指厚度方向远小于另外两个方向的物体（布料、头发薄片、易拉罐、纸张）。因为一个维度上几乎没有约束，它可以发生极其剧烈的形变——体积软体受压时必须保体积，形变幅度有限；薄壳内部是空的，可以被压出大量褶皱甚至整体屈曲。雪纺一类的布料之所以难模拟，正是因为它的高频褶皱。薄壳的可变形自由度远大于体积软体，是最难解的软体之一。</p>
+<figure><img src="../assets/images/ch01-thin-shell-can.png" alt="薄壳的剧烈形变：易拉罐被压扁时出现大量屈曲与褶皱，这是体积软体不会出现的现象（课件 18-simulation.pdf p.6）" loading="lazy"><figcaption>薄壳的剧烈形变：易拉罐被压扁时出现大量屈曲与褶皱，这是体积软体不会出现的现象<span class="src">课件 18-simulation.pdf p.6</span></figcaption></figure>
+<p><strong>流体（Fluid）</strong>：比软体更难的地方在于它没有固定的初始形态。软体总有一个势能平衡的初始结构，流体每一时刻都可以长成完全不同的样子：气体产生涡环与撞击后的小涡，自由表面产生浪花，大规模流体（海洋）还涉及多尺度问题，薄膜流体（肥皂泡）则是另一类难题。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>单体/系统</th>
+<th>主要难点</th>
+<th>典型空间表达</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚体</td>
+<td>系统难</td>
+<td>大量接触、复杂铰接与机械结构</td>
+<td>刚体 + 约束</td>
+</tr>
+<tr>
+<td>体积软体</td>
+<td>单体难</td>
+<td>大形变、体积保持、材料本构</td>
+<td>三角形/四面体网格</td>
+</tr>
+<tr>
+<td>薄壳</td>
+<td>单体极难</td>
+<td>高频褶皱、自由度大</td>
+<td>三角网格（表面）</td>
+</tr>
+<tr>
+<td>流体</td>
+<td>形态不定</td>
+<td>无固定形状、自由表面、多尺度</td>
+<td>粒子系统、欧拉网格</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sim-multiphysics">1.2.2 多物理耦合<a class="anchor" href="#sim-multiphysics" aria-label="链接">#</a></h3>
+<p>上面每一类对象都有各自的方法，物理仿真目前仍然是&quot;给不同现象找不同方法&quot;。但真实世界的简单现象里往往同时存在多种物理：</p>
+<ul>
+<li>落叶浮在水面：叶子是固体或可形变软体，水是流体。若只做各自独立的仿真，叶子密度大于水就应该沉下去。真实情况是固体与水面之间形成接触面，接触面上的表面张力托住了叶子——而这个接触面必须由两个系统一起仿真才能得到。</li>
+<li>磁场相关：冰箱贴、冰箱门的磁吸自闭结构，都是磁场对物体的作用。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>现在流行的&quot;世界模拟器/世界模型&quot;真正需要的是一个高效的多模态、多物理仿真系统，所以物理仿真方向仍有大量值得研究的问题。（2026-11-16 讲稿 00:20:49–00:21:13）</p>
+</div>
+<h3 id="sim-topic-matrix">1.2.3 空间表达 × 模拟对象：研究版图<a class="anchor" href="#sim-topic-matrix" aria-label="链接">#</a></h3>
+<p>把&quot;模拟什么现象&quot;（列）和&quot;用什么空间表达&quot;（行）画成一张表，就是物理仿真的研究版图。</p>
+<figure><img src="../assets/images/ch01-topic-matrix.png" alt="物理仿真研究版图：横向是现象（刚体/布料毛发/软体/流体），纵向是空间表达（网格/粒子/网格化），黄框标注耦合，橙框标注混合方法（课件 18-simulation.pdf p.105）" loading="lazy"><figcaption>物理仿真研究版图：横向是现象（刚体/布料毛发/软体/流体），纵向是空间表达（网格/粒子/网格化），黄框标注耦合，橙框标注混合方法<span class="src">课件 18-simulation.pdf p.105</span></figcaption></figure>
+<p>读表要点：</p>
+<ul>
+<li><strong>网格（Mesh）一行几乎全绿</strong>：刚体的接触与断裂、布料、头发、弹性与塑性软体都用网格。原因是这些对象有固定的几何外形，网格可以直接贴合物体表面。第 2、3 章讲的弹簧质点与有限元都属于&quot;网格&quot;这一行。</li>
+<li><strong>粒子（Particle）行集中在流体</strong>：烟雾与飞溅用粒子表达；断裂处标了&quot;meshless&quot;，表示无网格方法（粒子）也可以处理断裂，但属于少数派。</li>
+<li><strong>网格化（Grid）行</strong>：烟雾、水滴与波浪、飞溅都可以用固定网格；布料与头发处标的是&quot;contact&quot;，表示网格化表达在这些对象上主要用来处理接触，而不是作为主表达。</li>
+<li><strong>&quot;?&quot;</strong> 表示网格方法做飞溅仍有困难；标注 <strong>real-time</strong> 的格子表示该组合目前能实时。</li>
+<li><strong>黄框（Coupling）</strong>：不同现象之间要交换能量与动量（流固耦合等），这是主流研究方向之一。</li>
+<li><strong>橙框（Hybrid Methods）</strong>：同一套仿真里同时存在两种表达（例如粒子与固定网格），需要解决两种表达之间的数据交换问题。第 4 章的混合方法（粒子-网格混合）就属于这一类。</li>
+</ul>
+<h3 id="sim-coupling-hybrid">1.2.4 耦合与混合方法的区别<a class="anchor" href="#sim-coupling-hybrid" aria-label="链接">#</a></h3>
+<p>这两个词容易混：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>耦合（Coupling）</th>
+<th>混合方法（Hybrid Methods）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>解决什么</td>
+<td>两种<strong>物理现象</strong>之间要相互作用</td>
+<td>一种现象内部需要<strong>两种空间表达</strong></td>
+</tr>
+<tr>
+<td>关键问题</td>
+<td>接触面怎么求、能量与动量怎么交换</td>
+<td>两种表达之间数据怎么互相转换</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>落叶与水面、刚体与流体、软体与布料</td>
+<td>粒子 + 固定网格的流体方法</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sim-future-directions">1.2.5 仍在扩展的方向<a class="anchor" href="#sim-future-directions" aria-label="链接">#</a></h3>
+<p>物理仿真目前仍在快速扩展，大致有几条线：</p>
+<ul>
+<li><strong>新现象</strong>：多物理耦合与交互、植物生长、动物发育——只要能把生长过程的偏微分方程写出来，就能仿真。</li>
+<li><strong>新表达</strong>：气泡、基于蒙特卡洛的仿真。</li>
+<li><strong>加速</strong>：子空间方法（把高维状态压缩到低维子空间里求解）、多重网格求解器——针对的是&quot;物理仿真速度还满足不了实时需求&quot;这一瓶颈。</li>
+<li><strong>资产生成</strong>：地貌生成等（例如由降水量决定一块土地是沙漠化还是森林）。</li>
+<li><strong>反向问题</strong>：给定目标反推参数或几何，例如让 3D 打印出来的物体能承受特定外力（眼镜架）、4D 重建、艺术控制（让烟雾呈现兔子形状的同时满足流体运动规律）。</li>
+<li><strong>仿真 + X</strong>：仿真与建模、渲染、动画结合，以及水下机器人设计、相变这类需要与工程或化学结合的问题。</li>
+</ul>
+<h2 id="sec-4">1.3 物理模型与解析解的极限<a class="anchor" href="#sec-4" aria-label="链接">#</a></h2>
+<h3 id="sim-newton">1.3.1 出发点：F = ma<a class="anchor" href="#sim-newton" aria-label="链接">#</a></h3>
+<p>物理仿真的出发点极其朴素——牛顿第二定律：</p>
+<div class="math-display">\[\mathbf{F} = m\mathbf{a}\]</div>
+<p>物理仿真需要的物理基础并不高，牛顿三定律基本够用；真正的困难在离散化与随之而来的数学计算上。狄拉克在 1929 年说过一段话，经常被引用来说明这件事：</p>
+<blockquote>
+<p>物理学大部分以及整个化学所必需的底层物理定律已经全部清楚了，困难只在于精确地应用这些定律会导出过于复杂而无法求解的方程。
+—— Paul M. Dirac, 1929（课件 18-simulation.pdf p.11）</p>
+</blockquote>
+<p>这句话在图形学里尤其贴切：底层规律简单，难的是把它应用到具体维度上时带来的计算量。</p>
+<h3 id="sim-projectile">1.3.2 单个粒子：解析解唾手可得<a class="anchor" href="#sim-projectile" aria-label="链接">#</a></h3>
+<p>先看最简单的情形：一个只受重力的质点以初速度 <span class="math-inline">\(v_0\)</span>、仰角 <span class="math-inline">\(\theta\)</span> 抛出，初始高度 <span class="math-inline">\(H\)</span>。由 <span class="math-inline">\(\mathbf{a} = (0,-g)\)</span> 对时间积分两次即可得到解析解：</p>
+<div class="math-display">\[x(t) = v_0\cos\theta\cdot t,\qquad y(t) = H + v_0\sin\theta\cdot t + \tfrac{1}{2}(-g)\,t^2\]</div>
+<p>轨迹是一条抛物线：水平方向匀速直线，竖直方向先升后降。</p>
+<p>推广一步：只要受力可以写成<strong>只依赖时间</strong>的解析函数 <span class="math-inline">\(\mathbf{a} = \mathbf{f}(t)\)</span>，速度就是 <span class="math-inline">\(\mathbf{v} = \int \mathbf{f}(t)\,dt + \mathbf{v}_0\)</span>，位移再积分一次，仍然是可解析求解的。所以&quot;一个粒子 + 连续的解析受力&quot;并不构成困难。</p>
+<p>注意这里的前提：<span class="math-inline">\(\mathbf{f}\)</span> 只依赖 <span class="math-inline">\(t\)</span>。一旦受力依赖位置（弹簧力、接触力）或依赖速度（阻尼），积分就变成需要联立求解的方程——这正是后面要靠数值方法处理的情况。</p>
+<h3 id="sim-no-analytic">1.3.3 一块材料：解析解不再存在<a class="anchor" href="#sim-no-analytic" aria-label="链接">#</a></h3>
+<p>真实世界里的任何一块材料（一小杯水、一块布料）都应该被看作由<strong>无穷多个粒子</strong>组成。每个粒子自身受到的力很简单（重力、周围粒子的撞击），但要同时计算所有粒子之间的相互作用，才能表现出它们作为一个群体的材料行为。</p>
+<p>于是连续意义下的方程变得无法解析求解。典型的例子是纳维–斯托克斯方程：只在极少数特定的初始条件与边界条件下存在解析解，一般情形下无法从初始状态直接推出任意时刻的解析解。</p>
+<p>因此物理仿真走的是<strong>数值解</strong>路线。这条路线需要离散化、微积分、微分方程、张量分析、场论等一整套工具，是一个典型的交叉方向。</p>
+<h2 id="sec-5">1.4 运动学与动力学<a class="anchor" href="#sec-5" aria-label="链接">#</a></h2>
+<h3 id="sim-kin-dyn">1.4.1 两个微分方程<a class="anchor" href="#sim-kin-dyn" aria-label="链接">#</a></h3>
+<p>把&quot;物理动态&quot;拆开，得到两个基本方程。设 <span class="math-inline">\(\mathbf{x}_p(t)\)</span> 是某个质点 <span class="math-inline">\(p\)</span> 在时刻 <span class="math-inline">\(t\)</span> 的位置，<span class="math-inline">\(\mathbf{v}_p(t)\)</span> 是它的速度，<span class="math-inline">\(m_p\)</span> 是它的质量：</p>
+<p><strong>运动学（Kinematics）</strong>——位置如何变化：</p>
+<div class="math-display">\[\frac{d\mathbf{x}_p(t)}{dt} = \mathbf{v}(\mathbf{x}_p, t)\]</div>
+<p><strong>动力学（Dynamics）</strong>——速度如何变化（牛顿第二定律的加速度形式）：</p>
+<div class="math-display">\[\frac{d\mathbf{v}_p(t)}{dt} = \frac{\mathbf{f}(\mathbf{x}_p, t)}{m_p}\]</div>
+<p>物理仿真的一切都可以归到这两个方程上。几个必须记牢的要点：</p>
+<ul>
+<li>运动学只描述&quot;位置的变化率是速度&quot;，不解释速度为什么这样；动力学解释&quot;速度的变化率由力决定&quot;。</li>
+<li>力的自变量是 <span class="math-inline">\((\mathbf{x}_p, t)\)</span>：即由<strong>当前时刻的几何形态</strong>和<strong>时间</strong>共同确定。软体当前形变到什么程度，就决定了它的内力；风场随时间变化，就决定了外力。这与 1.3.2 里&quot;力只依赖时间&quot;的情形相比，方程已经变成耦合的、无法直接积分的形式。</li>
+<li>图形学里的物理仿真研究到&quot;力从哪来&quot;为止（由当前形态与时间算出）；更底层的材料本构属于材料学范畴。</li>
+<li>两个方程在连续意义下都无法解析求解，只能在数值意义下近似求解。</li>
+</ul>
+<h3 id="sim-three-questions">1.4.2 读懂任何仿真方法的三个问题<a class="anchor" href="#sim-three-questions" aria-label="链接">#</a></h3>
+<p>任何物理仿真方法都可以用三个问题来拷问，回答完就抓住了它的骨架：</p>
+<ol>
+<li><strong>空间表达是什么？</strong> 物体被离散成网格、粒子还是固定网格？这一步决定了方法的基本性质。</li>
+<li><strong>动力学怎么解？</strong> 在这种空间表达上，用什么方程、怎么把动量方程离散化？简单的是牛顿力学，复杂的是更高阶的力学——简单的快，复杂的准。</li>
+<li><strong>运动学怎么积分？</strong> 在一个时间步内如何由速度得到位移？时间步长取多大、是否随最大速度自适应？</li>
+</ol>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>以后学到任何物理仿真方法，都可以带着这三个问题去问，就能很快掌握它。（2026-11-16 讲稿 00:44:06–00:45:44）</p>
+</div>
+<h2 id="sec-6">1.5 数值仿真的三大支柱<a class="anchor" href="#sec-6" aria-label="链接">#</a></h2>
+<figure><img src="../assets/images/ch01-three-blocks.png" alt="物理仿真 = 运动学 + 动力学，经近似后分解为时间离散、空间离散与数值求解器三大支柱（课件 18-simulation.pdf p.13）" loading="lazy"><figcaption>物理仿真 = 运动学 + 动力学，经近似后分解为时间离散、空间离散与数值求解器三大支柱<span class="src">课件 18-simulation.pdf p.13</span></figcaption></figure>
+<p>对 1.4.1 的两个方程做数值近似，就得到所有仿真器共有的三大支柱（Three Building Blocks）：</p>
+<h3 id="sim-spatial-discretization">1.5.1 空间离散<a class="anchor" href="#sim-spatial-discretization" aria-label="链接">#</a></h3>
+<p><strong>要解决的问题</strong>：连续物体有无穷多个自由度，计算机只能存有限个。</p>
+<p><strong>做法</strong>：把物体抽象成某种离散表达，存下有限个量。选什么表达，直接决定了这是哪一类仿真方法：</p>
+<ul>
+<li>软体：常离散成三角形/四面体网格；</li>
+<li>流体：常离散成粒子系统或固定网格（因为它没有固定几何形态）。</li>
+</ul>
+<p><strong>还需要回答两个问题</strong>：这种表达用什么数据结构存？在这种离散表达上，如何通过插值算出任意点的量、如何用离散微分算子算出一阶、二阶微分量？例如&quot;力是能量的梯度&quot;这件事，在离散表达上就变成对离散能量求梯度。</p>
+<p>离散之后，全体顶点的位置与速度就拼成向量 <span class="math-inline">\(\mathbf{x},\mathbf{v}\in\mathbb{R}^{3n}\)</span>（<span class="math-inline">\(n\)</span> 为顶点数），运动学方程的作用对象就从&quot;无穷多个质点&quot;变成&quot;一个有限维向量&quot;。</p>
+<h3 id="sim-temporal-discretization">1.5.2 时间离散<a class="anchor" href="#sim-temporal-discretization" aria-label="链接">#</a></h3>
+<p><strong>要解决的问题</strong>：方程是对连续时间 <span class="math-inline">\(t\)</span> 的微分，而仿真只能一步步推进。</p>
+<p><strong>做法</strong>：给定一个完全已知的初始状态（通常由几何建模给出），把时间切成步长为 <span class="math-inline">\(h\)</span> 的时间步；每个时间步的任务是：已知 <span class="math-inline">\(t_n\)</span> 时刻的位置与速度，算出 <span class="math-inline">\(t_{n+1}=t_n+h\)</span> 时刻的位置与速度。于是 <span class="math-inline">\(x_0\to x_1\to x_2\to\cdots\)</span> 逐步推进，把时间维度上的连续性换成离散求解。</p>
+<p>时间离散要关心两件事：<strong>步长 <span class="math-inline">\(h\)</span> 怎么选</strong>（固定步长还是根据最大速度自适应），以及<strong>在一个步长内怎么更新</strong>（用当前时刻的量还是用末态时刻的量——这正是第 2 章显式欧拉与隐式欧拉的分歧）。</p>
+<h3 id="sim-numerical-solver">1.5.3 数值求解器<a class="anchor" href="#sim-numerical-solver" aria-label="链接">#</a></h3>
+<p><strong>要解决的问题</strong>：空间离散与时间离散共同确定了一个待求解的方程（组），它可能是显式的、线性的或非线性的。</p>
+<ul>
+<li>如果力只依赖位置（且是显式表达），如弹簧力，那么每一步直接算力、直接更新即可，不需要解任何方程。</li>
+<li>如果力本身依赖速度，例如阻尼力 <span class="math-inline">\(\mathbf{f}=c\mathbf{v}\)</span>，那么未知量出现在等式两边，得到的是一个需要求解的隐式方程。</li>
+<li>方程可能是线性的（需要解线性方程组），也可能是非线性的（复杂偏微分方程里常有速度场的一次项、二次项），需要牛顿法、拟牛顿法、共轭梯度、Jacobi/Gauss–Seidel 迭代、多重网格等不同的求解器。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>不存在一个对所有问题都最优的通用求解器；选什么求解器本身就是区分不同仿真方法的一个重要因素。（2026-11-16 讲稿 00:43:37–00:45:18）</p>
+</div>
+<h2 id="sec-7">1.6 如何评价离散与积分<a class="anchor" href="#sec-7" aria-label="链接">#</a></h2>
+<p>离散与积分必然引入误差。评价一个仿真器是否可靠，靠四个指标。</p>
+<h3 id="sim-truncation-order">1.6.1 截断误差与精度阶<a class="anchor" href="#sim-truncation-order" aria-label="链接">#</a></h3>
+<p>**截断误差（Truncation Error）**来自离散本身：空间离散与时间离散都把连续的量近似成有限的东西，丢掉了一部分信息。以泰勒展开为例：</p>
+<figure><img src="../assets/images/ch01-taylor-truncation.png" alt="截断误差的来源：把函数展开到第 n 阶并丢弃更高阶项，剩下的部分就是 O(h^{n+1}) 的截断误差（课件 18-simulation.pdf p.22）" loading="lazy"><figcaption>截断误差的来源：把函数展开到第 n 阶并丢弃更高阶项，剩下的部分就是 O(h^{n+1}) 的截断误差<span class="src">课件 18-simulation.pdf p.22</span></figcaption></figure>
+<div class="math-display">\[f(x+h)=\underbrace{f(x)+f&#x27;(x)h+\cdots+\frac{f^{(n)}(x)}{n!}h^{n}}_{n\ \text{阶近似}}+\underbrace{O(h^{n+1})}_{\text{截断误差}}\]</div>
+<p><strong>精度阶（Order of Accuracy）</strong>：保留到 <span class="math-inline">\(h^n\)</span> 项的近似，称为 <span class="math-inline">\(n\)</span> 阶近似，其单步截断误差为 <span class="math-inline">\(O(h^{n+1})\)</span>。</p>
+<p>这个阶数直接决定步长要多小。若只有一阶精度，被丢弃的二阶项是 <span class="math-inline">\(O(h^2)\)</span>，要让它可忽略，<span class="math-inline">\(h\)</span> 往往只能取到 <span class="math-inline">\(10^{-4}\sim10^{-5}\)</span> 量级；若能做到四阶、五阶，<span class="math-inline">\(h=0.1\)</span> 时高阶项就已经低于浮点误差。因此阶数低的积分器只能靠更小的步长换准确性。</p>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出显式欧拉或隐式欧拉的一步更新式，指出它们都是一阶精度（泰勒展开只保留到 <span class="math-inline">\(h\)</span> 的一次项），并说明为什么一阶精度迫使步长取得很小。这是讲稿与课件共同强调的点（2026-11-16 讲稿 01:21:34–01:22:03）。</p>
+</div>
+<h3 id="sim-stability">1.6.2 稳定性<a class="anchor" href="#sim-stability" aria-label="链接">#</a></h3>
+<p>截断误差本身并不可怕，可怕的是<strong>累积</strong>。仿真是一步推一步的：第 1 步有截断误差，第 2 步又叠加一次新的截断误差，推到第 100 步时所有误差都在起作用。</p>
+<p><strong>稳定性（Stability）问的是</strong>：这些误差会不会无限累积？有没有上界？还是说它们会互相抵消，使总能量得以保持？</p>
+<ul>
+<li>误差持续放大、能量不断增长 → 不稳定。表现为仿真&quot;爆炸&quot;，物体飞出画面。游戏里物体突然崩飞，往往就是底层物理仿真算法的稳定性出了问题。</li>
+<li>误差有界或互相抵消 → 稳定。第 2 章会看到，隐式欧拉之所以比显式欧拉稳定得多，正是因为它把一步更新变成了能量最小化问题。</li>
+</ul>
+<h3 id="sim-convergence">1.6.3 收敛性（一致性）<a class="anchor" href="#sim-convergence" aria-label="链接">#</a></h3>
+<p><strong>收敛性（Convergence，课件同时标注 Consistency）问的是</strong>：如果把离散步长 <span class="math-inline">\(h\to 0\)</span>（时间步长越来越小、网格越来越细），累积起来的总误差会不会趋于 0？</p>
+<p>这个问题的意义在于：它判断&quot;细化是否有用&quot;。以弹簧质点系统为例，从空间离散上很难让弹簧长度趋于 0——要让弹簧变短就得加更多粒子，粒子越多弹簧越多，而弹簧的能量形式与加之前完全不同，误差根本无法在同一个系统内统计。因此弹簧质点系统本身<strong>不具备收敛性</strong>：它不是一个&quot;把精细度提高就一定能得到更好解&quot;的方法。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>不支持收敛性的物理仿真通常被认为&quot;不物理&quot;。所谓&quot;物理&quot;，是指最终存在一个可以算出来的真值，并且越细化就越接近它；越细化结果越不一样的方法是不够物理的。（2026-11-16 讲稿 01:18:11–01:19:10）</p>
+</div>
+<h3 id="sim-accuracy-speed">1.6.4 精度与收敛速度<a class="anchor" href="#sim-accuracy-speed" aria-label="链接">#</a></h3>
+<p>如果一个方法既稳定（能长时间运行）又收敛（存在真值可逼近），接下来关心的是：<strong>用多小的代价达到令人满意的准确性</strong>——也就是误差随 <span class="math-inline">\(h\)</span> 缩小的速度有多快（误差阶是多少），以及误差在运行过程中是否有上界。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>关心什么</th>
+<th>典型问法</th>
+<th>出问题时的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>截断误差</td>
+<td>单步近似丢掉了多少</td>
+<td>展开到第几阶</td>
+<td>每一步都有偏差</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>误差是否累积、有无上界</td>
+<td>会不会爆炸</td>
+<td>能量持续增长、物体崩飞</td>
+</tr>
+<tr>
+<td>收敛性（一致性）</td>
+<td><span class="math-inline">\(h\to0\)</span> 时误差是否趋于 0</td>
+<td>细化网格/步长能否逼近真值</td>
+<td>越细化越不像同一个系统</td>
+</tr>
+<tr>
+<td>精度与收敛速度</td>
+<td>以多小的 <span class="math-inline">\(h\)</span> 换多小的误差</td>
+<td>误差阶是多少、误差有无上界</td>
+<td>只有一阶精度，被迫用极小步长</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>如果以后接触具身智能，会听到&quot;sim-to-real gap&quot;（仿真与真实之间的鸿沟）这类说法，这个鸿沟就出现在物理仿真的准确性里——也就是上面这几个指标所衡量的东西。（2026-11-16 讲稿 01:19:40–01:20:12）</p>
+</div>
+<h2 id="sim-resources">1.7 延伸资源<a class="anchor" href="#sim-resources" aria-label="链接">#</a></h2>
+<p>课件给出的自学资源（课件 18-simulation.pdf p.9）：</p>
+<ul>
+<li>GAMES103（王华民，基于物理的计算机动画入门，偏软体与布料）、GAMES201（胡渊鸣，高级物理引擎实战指南，以 Taichi 语言为主，偏流体），B 站可看。</li>
+<li>Physics-based Animation（David Levin，每节约 10 分钟的入门课程）。</li>
+<li>physicsbasedanimation.com 上的教程与 SIGGRAPH（Asia）论文、课程。</li>
+</ul>
+<p>讲稿另外提到两个开源/教学资源：Taichi（兼容 Python 的并行编程语言）与 10 Minute Physics 的教程（其中的 XPBD 等实时方法可作扩展）。</p>
+
+<nav class="pager"><a class="next" href="02-spring-mass.html">第 02 章 弹簧质点系统与时间积分 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

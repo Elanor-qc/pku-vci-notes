@@ -1,0 +1,662 @@
+[
+  {
+    "id": "mocap-motivation",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "动捕的动机与应用方向",
+    "core": "动捕用数字方式记录人、动画角色与物体的运动，把动作生产从人力密集变成数据采集密集。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "3-5"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:44:52"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：动捕的应用包括游戏与电影（存在文化风格差异，日系卡通与美式卡通的表演方式不同）、运动科学（与历史数据做纵向对比）、机器人（给无人机贴标记点在动捕棚里捕捉，用于多智能体策略研究）。",
+    "mastery": [
+      "了解"
+    ],
+    "level": "B",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：列举动捕的四个应用方向并各举一个具体例子；说明为什么动捕数据必须再加工才能用。",
+    "anchor": "mocap-motivation"
+  },
+  {
+    "id": "mocap-mechanical",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "机械动捕（外骨骼）",
+    "core": "在人体外绑机械骨架，关节处角度传感器直接读出关节角；无遮挡问题但动作失真，因此被淘汰，仅在手部保留。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "7"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:46:50"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：外骨骼是最早的动捕系统，能直接获得关节角度，但穿上后动作不再自然所以被淘汰；这套方案在人手上仍然用得比较多，因为人手做光学动捕遮挡非常严重、活动空间非常大。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "B",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明外骨骼动捕的测量量与优缺点；解释它为什么被淘汰、为什么在手部动捕中仍然保留。",
+    "anchor": "mocap-mechanical"
+  },
+  {
+    "id": "mocap-inertial",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "惯性动捕：IMU 与积分漂移",
+    "core": "IMU 是六自由度传感器（三轴加速度计 + 三轴陀螺仪），位姿靠从初始状态积分得到，误差累积导致漂移，需要长期修正。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "8"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:48:30"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：IMU 是六自由度传感器，XYZ 由加速度测量，位置靠从初始状态积分得到；工程上要结合长期修订，实际系统是光学与惯性融合——光学被遮挡时以惯性为主参考，不遮挡时用光学修正惯性。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明 IMU 直接测什么、为什么要积分、漂移从哪里来；解释光学与惯性融合如何互补。",
+    "anchor": "mocap-inertial"
+  },
+  {
+    "id": "mocap-optical",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "光学动捕：红外标记点系统的组成与为什么用红外",
+    "core": "系统由特殊服装、标记点、红外光源、红外相机组成；用红外是因为它不可见、不打扰演员，标记点还能做得极小。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "9, 12"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:43:29"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：红外标记点摄影棚是当前动捕数据的主流；用红外的核心原因是它不是可见光、不打扰动捕演员本身的操作，同时标记点可以做得非常小；光学动捕棚至今仍耗钱耗力，北大有已建成和在建的此类摄影棚。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：简述光学动捕系统的四个组成部分；解释为什么整套系统用红外而不是可见光；说明它的两个主要代价。",
+    "anchor": "mocap-optical"
+  },
+  {
+    "id": "mocap-triangulation",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "从红外图像恢复标记点三维位置与相机数量",
+    "core": "红外图像只是黑白点阵，需经检测、匹配、三角化还原标记点三维位置；理论 2 台相机，实际至少 3 台。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "9-10"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:51:16"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：红外照片是黑白的、一堆点被点亮，需要算法还原成三维空间中所有标记点的位置；理论上至少两个相机，但每个相机都有误差，所以至少需要第三个相机消除误差；相机越多越好，要尽可能覆盖整个区域。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：简答拿到红外图像之后还要做什么；说明为什么实际需要三台以上相机、相机越多越好的原因。",
+    "anchor": "mocap-triangulation"
+  },
+  {
+    "id": "mocap-markerless",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "无标记动捕与稀疏传感器运动估计",
+    "core": "去掉标记点后有三条路线：多相机彩色图像、附加深度传感器、只戴极少数传感器加数据驱动先验。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "13-17"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:52:49"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：Markerless 动捕用普通彩色图片、不需要附加设备，但一般仍需很多相机，每年 CVPR 有很多相关论文；深度相机附加深度传感器、能同时给彩色照片和深度，最早是 Xbox 的 Kinect，现在已停产。",
+    "mastery": [
+      "了解",
+      "辨析"
+    ],
+    "level": "B",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：比较无标记多相机、深度相机、稀疏传感器三条路线的设备需求、信息量与代价；说明稀疏传感器为什么必须依赖数据驱动先验。",
+    "anchor": "mocap-markerless"
+  },
+  {
+    "id": "mocap-device-comparison",
+    "chapter": "06-data-driven-animation",
+    "topic": "动捕设备与原理",
+    "name": "各类动捕设备的取舍",
+    "core": "精度与便携性基本对立：光学精度最高但必须固定棚与人工贴点，稀疏传感器最便携但必须靠先验补足缺失信息。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "5, 7-17"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-24第5-6节",
+        "loc": "01:43:29"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：光学动捕有相机覆盖需求与光源覆盖需求，不能在任意场合采集；惯性动捕不需要相机与光源覆盖，可以在户外大范围使用。",
+    "mastery": [
+      "记忆",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "课程结构核心",
+    "possible_exam": "可能考法：给出若干应用场景（户外大范围、电影面部捕捉、VR 全身追踪、手指动捕），要求选择合适的动捕方案并从精度、成本、遮挡、环境要求、便携性几个维度说明理由。",
+    "anchor": "mocap-device-comparison"
+  },
+  {
+    "id": "mocap-motion-data",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作数据的表示与流水线",
+    "name": "动作数据的表示与使用流水线",
+    "core": "动作数据是姿态序列 p_t=(t_0,R_0,R_1,…)，即根位移加各关节旋转；流程为重定向→编辑→过渡→合成→播放。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "19-20"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:07:35"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "",
+    "mastery": [
+      "记忆",
+      "理解"
+    ],
+    "level": "A",
+    "level_basis": "课程结构核心",
+    "possible_exam": "可能考法：写出动作数据的表示形式并解释每一项含义；按顺序列出使用动作数据的五个环节并说明为什么重定向必须最先、合成必须最后。",
+    "anchor": "mocap-motion-data"
+  },
+  {
+    "id": "mocap-retarget-problem",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作重定向",
+    "name": "重定向的动机与源/目标骨架差异",
+    "core": "把动作从演员骨架搬到另一个角色上；差异包括骨骼数量、名称、参考姿势、比例与层级结构，拷完角度后还会穿模与脚滑。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "21-22"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:09:37"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：源角色与目标角色的骨架都是已知的，要做的就是把关节角度迁移过去使目标姿态与源看起来一致；基于机器学习的重定向是当前前沿，但它的训练数据恰恰来自传统流水线。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：列举源骨架与目标骨架的五类差异并各说明后果；解释为什么直接拷贝关节角会导致穿模与脚滑。",
+    "anchor": "mocap-retarget-problem"
+  },
+  {
+    "id": "mocap-retarget-pipeline",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作重定向",
+    "name": "重定向四步流水线",
+    "core": "映射骨骼名 → 按比例缩放平移 → 拷贝关节旋转并修正参考姿势 → 用 IK 后处理修脚滑与自穿插。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "23"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:13:36"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：四步与课件一致；A-pose 与 T-pose 之间需要额外的抬臂偏移来修正参考姿势；流程跑完之后仍然需要人工回来调参，是人在环路中的过程。",
+    "mastery": [
+      "记忆",
+      "理解"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：按顺序写出重定向流水线的四步，并说明每一步在解决什么问题；解释为什么第 4 步要用 IK。",
+    "anchor": "mocap-retarget-pipeline"
+  },
+  {
+    "id": "mocap-ik-rig",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作重定向",
+    "name": "IK Rig：在语义层面描述骨架",
+    "core": "用 Retarget Root 加若干条命名肢体链描述骨架，链按名字对应，绕开骨骼名不一致的问题。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "24-25"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:16:44"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：Unreal 的 IK Rig 是在更抽象的语义层面做重定向。",
+    "mastery": [
+      "理解",
+      "了解"
+    ],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：说明 IK Rig 的 Retarget Root 与 Chain 各是什么、链与链如何对应；解释它相比逐骨骼名映射的两个优势。",
+    "anchor": "mocap-ik-rig"
+  },
+  {
+    "id": "mocap-transition-blend",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作过渡",
+    "name": "动作过渡与线性混合窗口",
+    "core": "直接拼接会在两段动作间留下突变；在拼接点附近取窗口做线性混合可以抹平接缝。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "26-34"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:17:14"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：把两段动作直接接起来会得到一个突兀的瞬间切换；在拼接点附近做 0 到 1 的线性混合可以让过渡平滑。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明直接拼接为什么突兀；写出线性混合公式并解释权重含义；讨论混合窗口过长或过短的后果。",
+    "anchor": "mocap-transition-blend"
+  },
+  {
+    "id": "mocap-rotation-interp",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作过渡",
+    "name": "旋转矩阵不能直接线性插值",
+    "core": "R=(1−t)R_0+tR_1 一般不正交，不再是旋转矩阵，作用到骨骼上会带来缩放与剪切；课件的折中方案是插值欧拉角。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "35"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:18:56"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：必须在角度上插值而不是在矩阵上插值；三维空间里一个关节的旋转有 3 个自由度。欧拉角插值比直接混合矩阵稍微平滑一点，但仍然不足以满足要求。",
+    "mastery": [
+      "推导",
+      "辨析"
+    ],
+    "level": "S",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：证明 R=(1−t)R_0+tR_1 一般不正交；说明不正交的后果；写出欧拉角插值公式并指出它的局限。",
+    "anchor": "mocap-rotation-interp"
+  },
+  {
+    "id": "mocap-facing-frame",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作过渡",
+    "name": "Facing Frame：随角色移动的朝向坐标系",
+    "core": "Facing Frame 随角色水平移动且有一轴指向朝向，只绕竖直轴转、只在水平面内平移。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "39-40"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:21:44"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：朝向对齐的两条要求是——两条轨迹在过渡帧处髋关节位置重合，并且旋转主轴 Z 方向完全一致。",
+    "mastery": [
+      "理解",
+      "记忆"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：解释 Facing Frame 的定义与 R=θe_y、t=(t_x,0,t_z) 的含义；说明 R 的两种定义方式（行进方向、肩髋连线平均方向）及其适用范围。",
+    "anchor": "mocap-facing-frame"
+  },
+  {
+    "id": "mocap-facing-align",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作过渡",
+    "name": "朝向对齐变换的推导与应用",
+    "core": "求刚体变换 M=T_0T_1^{-1}，把片段 1 的过渡帧朝向搬到片段 0 上，再逐帧应用。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "41-43"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:22:43"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：R_1^T 先把片段 1 转回原始空间，R_0 再把它转到片段 0 的朝向；特殊动作（如飞踢）可能需要换成落地的那只脚作为对齐关节。",
+    "mastery": [
+      "推导",
+      "计算",
+      "理解"
+    ],
+    "level": "S",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：写出对齐变换的旋转与平移公式并逐项解释；说明 R_0R_1^T 的顺序为什么不能写反；解释为什么飞踢这类动作要换对齐关节。",
+    "anchor": "mocap-facing-align"
+  },
+  {
+    "id": "mocap-inplace-path",
+    "chapter": "06-data-driven-animation",
+    "topic": "位移与姿态解耦",
+    "name": "去掉根位移的原地动作与路径拟合",
+    "core": "保留关节旋转、去掉根位移得到会打滑的原地动作；再按步幅把根位置摆到新路径上、把朝向换成路径切线方向，即路径拟合。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "46-49"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:25:16"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：把真正的移动与具体的动作解耦是一件很灵活的事；只迁移骨骼角度、不覆盖髋关节在空间中的位置，就会得到在地面打滑的原地动作——不自然，但在游戏里是常见需求。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：说明去掉根位移的后果以及它为什么反而是一种需求；写出路径拟合的两步做法并说明姿态与位移分别由谁决定。",
+    "anchor": "mocap-inplace-path"
+  },
+  {
+    "id": "mocap-motion-graph",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作合成",
+    "name": "Motion Graph",
+    "core": "计算帧间距离场、找局部极小点作为无缝切换点、建成带环的有向图，在图上游走即可生成任意长的新动作。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "50-51"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:30:54"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：Motion Graph 的出发点是定义清楚哪些动作之间允许转换，切换点由数据里足够相似的帧决定。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：简述 Motion Graph 的三个步骤（距离场、局部极小点、建有向图）；说明图中有环的意义；指出切换点由谁决定。",
+    "anchor": "mocap-motion-graph"
+  },
+  {
+    "id": "mocap-state-machine",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作合成",
+    "name": "状态机",
+    "core": "节点是动作片段、边是可能的转换，转换在用户输入或片段播完时触发；约束来自语义而不是数据。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "52-53"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:32:22"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：每一次转换都复用前面讲过的技术——根节点朝向对齐、线性混合、原地动作；状态机本身不产生新动作，只决定什么时候用哪一段、怎么接。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明状态机与 Motion Graph 的分工差异；举例说明哪些转换约束来自语义而不是数据；解释为什么转换要复用前面的技术。",
+    "anchor": "mocap-state-machine"
+  },
+  {
+    "id": "mocap-interactive-pipeline",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作合成",
+    "name": "交互式动画流水线",
+    "core": "每帧循环：检查用户输入、环境、其他角色 → 决定转换 → 取出下一帧姿态 → 后处理姿态 → 更新角色与环境。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "54"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:34:42"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：游戏循环每一帧都要检查用户输入、环境与其他角色，再决定转换、取出下一帧姿态、做后处理并更新角色与环境。",
+    "mastery": [
+      "记忆",
+      "理解"
+    ],
+    "level": "A",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：按顺序列出交互式动画流水线的八个步骤；说明前三步与第 4 步的关系，以及第 8 步为什么回到第 2 步。",
+    "anchor": "mocap-interactive-pipeline"
+  },
+  {
+    "id": "mocap-texture-analogy",
+    "chapter": "06-data-driven-animation",
+    "topic": "动作合成",
+    "name": "纹理合成类比与最近邻检索式生成",
+    "core": "把前若干帧姿态当作检索键在数据集里做最近邻搜索，把紧接着的下一帧接到当前帧后面，从而无穷无尽地生成动作。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "56"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:35:57"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：用前面若干帧作为检索键在数据集里做最近邻搜索，把历史上与当前最相似的那一段的下一帧接过来。",
+    "mastery": [
+      "理解",
+      "辨析"
+    ],
+    "level": "B",
+    "level_basis": "讲稿反复讲解",
+    "possible_exam": "可能考法：说明动作生成与纹理合成的对应关系；解释为什么用前几帧而不是单帧做检索键；指出这种搜索式方案的两条局限。",
+    "anchor": "mocap-texture-analogy"
+  },
+  {
+    "id": "mocap-learning",
+    "chapter": "06-data-driven-animation",
+    "topic": "基于学习的方法",
+    "name": "基于学习的生成式方法",
+    "core": "训练一个模型把当前姿态与控制信号映射到下一帧姿态，推理时不再检索数据集，自回归地一帧一帧生成。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "57-58"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:38:41"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：与其做一个自动的检索，不如训练一个生成式的模型；在骨骼完全确定的人物上这类方法应用得最成熟，能保持交互式运动控制，已经是当前主流方向；最早用 VAE，后来转向 diffusion，高质量数据集是决定性因素。",
+    "mastery": [
+      "理解",
+      "了解"
+    ],
+    "level": "A",
+    "level_basis": "教师明确强调",
+    "possible_exam": "可能考法：画出并解释 Control Signal + Current Pose → Generative Model → Next Pose 的自回归循环；说明它与检索式方案的差别；指出数据集质量为什么是决定性因素。",
+    "anchor": "mocap-learning"
+  },
+  {
+    "id": "mocap-kin-vs-dyn",
+    "chapter": "06-data-driven-animation",
+    "topic": "基于学习的方法",
+    "name": "角色动画方法的三类版图",
+    "core": "角色动画方法分运动学、基于学习的生成模型、动力学三类，差别在于下一状态由谁决定。",
+    "ppt": [
+      {
+        "file": "20-animation (data driven).pdf",
+        "pages": "60"
+      }
+    ],
+    "transcript": [
+      {
+        "file": "2026-11-30第1-2节",
+        "loc": "00:41:03"
+      }
+    ],
+    "book": "",
+    "exam_record": "未提供往年试卷，无法统计",
+    "teacher_note": "教师强调：动力学方法本课程几乎没有讲，主要路线是可微物理与强化学习；AIGC 生成的结果已经很成熟，但物理仿真给出的结果在准确性上仍然更可靠。",
+    "mastery": [
+      "了解",
+      "辨析"
+    ],
+    "level": "B",
+    "level_basis": "课件重点篇幅",
+    "possible_exam": "可能考法：列出角色动画方法的三大类并各举代表工作；比较运动学方法与动力学方法在是否满足力学规律、控制器难度与计算代价上的差别。",
+    "anchor": "mocap-kin-vs-dyn"
+  }
+]

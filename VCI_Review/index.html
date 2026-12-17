@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页 · VCI 期末复习</title>
+<link rel="stylesheet" href="./assets/math/katex.min.css">
+<link rel="stylesheet" href="./assets/css/style.css">
+
+</head>
+<body data-root=".">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="./index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="./index.html">首页</a>
+    <a href="./checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="./chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="./chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="./chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="./chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="./chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="./chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="./chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="./chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="./chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="./chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="./chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="./chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="./chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+
+<h1>可视计算与交互概论 · 期末复习讲义</h1>
+<p>覆盖第 18–26 讲：<strong>动画与物理仿真</strong>、<strong>可视化</strong>、<strong>人机交互</strong>。
+本讲义按"先建立问题、再给方法"的顺序重构，不依赖课堂讲稿，可独立阅读。</p>
+
+<div class="stat-row">
+  <div class="stat"><div class="v">13</div><div class="k">章</div></div>
+  <div class="stat"><div class="v">298</div><div class="k">知识点</div></div>
+  <div class="stat"><div class="v">274</div><div class="k">课件插图</div></div>
+  <div class="stat"><div class="v">68+141</div><div class="k">S / A 级知识点</div></div>
+</div>
+
+<p><a href="checklist.html"><strong>→ 打开知识清单（复习进度管理）</strong></a></p>
+
+<h2>使用方式</h2>
+<ol>
+  <li>直接双击本文件即可离线使用，数学公式与图片全部本地化，不需要联网。</li>
+  <li>左侧目录可折叠；<code>Ctrl+K</code> 或点「搜索」可全文检索。</li>
+  <li>点击任意插图可放大查看。</li>
+  <li>四天复习建议：先通读第 1–4 章（仿真）与第 7–9 章（可视化），再按知识清单的 S → A → B 顺序逐项勾掉。</li>
+  <li>需要打印时直接用浏览器打印（Ctrl+P），已配置打印样式。</li>
+</ol>
+
+<h2>目录</h2>
+<ul class="home-list"><li><a href="chapters/01-sim-overview.html"><span class="num">01</span>动画与物理仿真总览</a><span class="desc">动画的四种来源、数值仿真的三大支柱（空间离散 / 时间离散 / 数值求解），以及如何评价一个仿真器的稳定性、收敛性与精度。</span></li><li><a href="chapters/02-spring-mass.html"><span class="num">02</span>弹簧质点系统与时间积分</a><span class="desc">从粒子与弹簧势能出发，推导显式欧拉与隐式欧拉；核心结论是隐式欧拉等价于一个能量最小化问题，因此任意步长都稳定。</span></li><li><a href="chapters/03-fem.html"><span class="num">03</span>连续介质力学与有限元方法简介</a><span class="desc">为什么弹簧质点不够物理、连续介质力学从哪里出发、有限元如何把弹性能量离散到单元上。</span></li><li><a href="chapters/04-fluid.html"><span class="num">04</span>流体仿真</a><span class="desc">Navier–Stokes 方程的两种视角、SPH 粒子方法、欧拉网格上的有限差分与交错网格、分裂法四步与压力投影、自由表面与混合方法。</span></li><li><a href="chapters/05-skeleton-ik.html"><span class="num">05</span>骨骼动画与反向运动学</a><span class="desc">骨骼与关节自由度、关键帧插值、正向与反向运动学、双连杆解析解、CCD 与 Jacobian IK、绑定与蒙皮。</span></li><li><a href="chapters/06-data-driven-animation.html"><span class="num">06</span>数据驱动的角色动画</a><span class="desc">各类动作捕捉设备的原理与取舍，以及拿到动作数据之后如何重定向、过渡、合成。</span></li><li><a href="chapters/07-vis-basics.html"><span class="num">07</span>可视化基础与数据类型</a><span class="desc">可视化在做什么、三个阶段与领域分类，以及标量场、向量场、张量场分别怎么可视化。</span></li><li><a href="chapters/08-volume-rendering.html"><span class="num">08</span>体渲染</a><span class="desc">体素与体数据、光线投射的采样—分类—合成三步、传递函数、预分类与后分类、体溅射与高斯溅射。</span></li><li><a href="chapters/09-flow-vis.html"><span class="num">09</span>流场可视化</a><span class="desc">流线、迹线、脉线的严格区分与实验观察，粒子追踪的稀疏与稠密表示，以及 DDA 与 LIC 纹理方法。</span></li><li><a href="chapters/10-infovis.html"><span class="num">10</span>信息可视化</a><span class="desc">绘图原则、各类基础图表、高维数据（平行坐标与 MDS）、文本 / 图 / 地图可视化，以及课程 Quiz 的完整解答。</span></li><li><a href="chapters/11-visual-analytics.html"><span class="num">11</span>可视分析</a><span class="desc">What–Why–How 三问框架：数据有哪些类型、用户要完成什么任务、用什么编码与交互来实现。</span></li><li><a href="chapters/12-pointing-devices.html"><span class="num">12</span>交互技术与指点设备</a><span class="desc">交互技术的定义与度量、各类指点设备及其取舍、Fitts 定律的公式与实验证据、指向研究的新进展。</span></li><li><a href="chapters/13-hci-history-usability.html"><span class="num">13</span>交互技术史与可用性评估</a><span class="desc">从命令行到移动与自然交互的演进、移动设备与文本输入技术史，以及可用性评估的几种方法。</span></li></ul>
+
+<h2>关于考试范围</h2>
+<p>本讲义覆盖第 18 讲之后的全部课件与课堂讲稿。第 1–17 讲（几何、渲染等）不在期末范围内。
+课件中 <code>25-1 Interaction Pointing Devices</code> 的 8 张隐藏页（含一张课程 Quiz）已一并纳入。
+<strong>本课程未提供往年试卷</strong>，因此知识清单中的"考查"一栏只给出基于课件、讲稿与作业的<em>可能考法</em>，
+不代表真实考频。</p>
+
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="./assets/math/katex.min.js"></script>
+<script src="./assets/math/contrib/auto-render.min.js"></script>
+<script src="./assets/js/search-index.js"></script>
+<script src="./assets/js/app.js"></script>
+
+</body>
+</html>

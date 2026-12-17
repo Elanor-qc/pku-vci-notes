@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章 可视分析 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details open><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a><a class="lv3" href="#va-three-questions">11.1 可视分析从哪里来</a><a class="lv3" href="#sec-2">11.1.1 信息可视化 → 可视分析</a><a class="lv3" href="#sec-3">11.1.2 三个问题</a><a class="lv3" href="#va-dataset-types">11.2 What：数据与数据集类型</a><a class="lv3" href="#sec-4">11.2.1 数据集类型</a><a class="lv3" href="#sec-5">11.2.2 数据类型</a><a class="lv3" href="#sec-6">11.2.3 数据集可得性</a><a class="lv3" href="#va-attribute-types">11.3 属性类型</a><a class="lv3" href="#va-action-target">11.4 Why：{action, target} 组合</a><a class="lv3" href="#sec-7">11.4.1 Why 到底在回答什么</a><a class="lv3" href="#sec-8">11.4.2 动作（Action）：搜索、查询、分析</a><a class="lv3" href="#va-targets">11.4.3 目标（Target）</a><a class="lv3" href="#sec-9">11.4.4 用 Why 驱动设计</a><a class="lv3" href="#sec-10">11.5 How：编码、操纵、分面、约简</a><a class="lv3" href="#va-encode">11.5.1 编码（Encode）：标记与通道</a><a class="lv3" href="#va-manipulate">11.5.2 操纵（Manipulate）：在已有的图上做交互</a><a class="lv3" href="#va-facet">11.5.3 分面（Facet）：把数据拆成多个视图</a><a class="lv3" href="#va-reduce">11.5.4 约简（Reduce）：少画一点</a><a class="lv3" href="#va-how-summary">11.5.5 How 四类方法浓缩表</a><a class="lv3" href="#va-pipeline">11.6 从数据到视图：Munzner 流水线</a><a class="lv3" href="#va-design-levels">11.7 设计层次与迭代</a><a class="lv3" href="#sec-11">11.7.1 四个嵌套的设计层次</a><a class="lv3" href="#sec-12">11.7.2 迭代分析回路</a><a class="lv3" href="#va-challenges">11.8 可视分析的挑战</a><a class="lv3" href="#sec-13">11.9 E-Comp：把框架走一遍</a><a class="lv3" href="#sec-14">11.9.1 背景与问题</a><a class="lv3" href="#va-ecomp-tasks">11.9.2 六个核心用户任务</a><a class="lv3" href="#va-ecomp-architecture">11.9.3 三层系统架构</a><a class="lv3" href="#va-ecomp-views">11.9.4 七个视图</a><a class="lv3" href="#va-ecomp-implementation">11.9.5 实现与交互</a><a class="lv3" href="#va-ecomp-evaluation">11.9.6 案例研究与用户评估</a><a class="lv3" href="#va-vision-to-think">11.10 用视觉来思考</a><a class="lv3" href="#sec-15">11.11 课程对这一部分的考核方式</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 11 章 可视分析：What-Why-How 框架与 E-Comp 案例</h1>
+<p>第 10 章把信息可视化的&quot;图源&quot;（词云、图/树、地图、桑基图）逐个过了一遍，但那些图源本身只是<strong>表达手段</strong>。真正的难点在于：面对一堆数据，到底该选哪个图源、该提供哪些交互、该做成几个视图。可视分析（Visual Analytics）就是把这件&quot;选型与设计&quot;本身变成一门可讨论的学问——它把第 10 章的图源、第 9 章的科学可视化与第 12 章的交互技术串成一条完整的设计链。本章先给出 Munzner 的 What-Why-How 三问框架作为设计骨架，再用 E-Comp（一个面向在线点评平台的可视分析系统）把这个骨架从头到尾走一遍。</p>
+<h2 id="va-three-questions">11.1 可视分析从哪里来<a class="anchor" href="#va-three-questions" aria-label="链接">#</a></h2>
+<h3 id="sec-2">11.1.1 信息可视化 → 可视分析<a class="anchor" href="#sec-2" aria-label="链接">#</a></h3>
+<p>信息可视化与科学可视化的根本差别在于：前者处理的是<strong>没有天然几何结构</strong>的抽象数据（表格、文本、图），因此&quot;画什么&quot;必须由设计者决定；而后者处理的数据自带空间位置（体数据、流场），几何结构是现成的。正因为信息可视化的结构要靠人设计，它从一开始就离不开人的判断——用户要筛选、看细节、做对比、形成结论。</p>
+<p>可视分析正是把&quot;人的判断&quot;这一环正式纳入研究范围后长出来的子方向。它的目标不是&quot;画出一张好看的图&quot;，而是<strong>支持人通过可视化完成分析任务</strong>（发现规律、比较对象、定位异常、做出决策）。换句话说，可视分析研究的是&quot;人 + 机器 + 数据&quot;三者如何协同：机器负责算（聚类、情感分析、相似度），人负责看与判断（趋势、异常、关联），可视化负责把两者接起来。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>可视分析是可视化这边逐渐把交互发展出的一个新子方向。课程对交互设计本身讲得比较少，所以先借经典教材讲核心原则，再用一个具体例子说明在实际系统里这些原则是怎么落地的。（2026-12-08 讲稿 00:39:32–00:40:38）</p>
+</div>
+<h3 id="sec-3">11.1.2 三个问题<a class="anchor" href="#sec-3" aria-label="链接">#</a></h3>
+<p>Munzner 把整个设计空间压缩成三个必须回答的问题：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>英文</th>
+<th>回答的是什么</th>
+<th>决定什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What</strong></td>
+<td>What can be visualized?</td>
+<td>手里有什么数据：哪些数据集、哪些属性、什么类型</td>
+<td>数据该做哪些筛选与预处理</td>
+</tr>
+<tr>
+<td><strong>Why</strong></td>
+<td>Why do users need visualization?</td>
+<td>用户拿到数据后<strong>想做什么</strong>：搜索、查询、分析</td>
+<td>该组织哪些交互功能、该提供哪些视图</td>
+</tr>
+<tr>
+<td><strong>How</strong></td>
+<td>How to visualize?</td>
+<td>具体怎么画、怎么交互：编码、操纵、分面、约简</td>
+<td>颜色/形状/图源的选择、UI 布局</td>
+</tr>
+</tbody>
+</table></div>
+<p>这三个问题的顺序不是随意的。<strong>What 划定素材，Why 划定目标，How 才是实现</strong>。如果跳过 Why 直接挑图源，就会得到&quot;数据很漂亮但用户不知道该看什么&quot;的系统；如果跳过 What 直接谈 How，连该画什么都说不清。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>可视分析可以从这样三个点出发：你想可视化的是什么东西（what）；第二个问题是&quot;为什么&quot;——为什么用户需要这样的一个元素被可视化，它的核心是帮我们决策这个可视化的底层原因到底在哪里；确定了要可视化什么、为了什么原因之后，最后才是怎么画。（2026-12-08 讲稿 00:40:38–00:41:53）</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>老师强调可视化是&quot;具体问题具体分析&quot;的，What-Why-How 只是比较 high-level 的原则；前面讲的那些图源只是技术细节，而整个流程里都有大量人的参与，可以借 what/why/how 这三个&quot;脚手架&quot;来梳理设计方案。（2026-12-08 讲稿 00:41:37–00:42:40）</p>
+</div>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：理解、辨析。能够用自己的话解释三个问题各回答什么；能判断一个设计决策属于哪一问（例如&quot;要不要提供筛选框&quot;属于 Why，&quot;筛选框用下拉菜单还是滑块&quot;属于 How）。</p>
+</div>
+<h2 id="va-dataset-types">11.2 What：数据与数据集类型<a class="anchor" href="#va-dataset-types" aria-label="链接">#</a></h2>
+<h3 id="sec-4">11.2.1 数据集类型<a class="anchor" href="#sec-4" aria-label="链接">#</a></h3>
+<p>数据集（Dataset）指一组数据整体的组织形式。课件 p.4 的 &quot;Dataset Types&quot; 一栏列了六类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>数据集类型</th>
+<th>英文</th>
+<th>由什么组成</th>
+<th>典型例子</th>
+<th>天然的可视化形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表格</td>
+<td>Table</td>
+<td>项（Items，行）× 属性（Attributes，列），单元格存一个值</td>
+<td>学生成绩表、商家评分表</td>
+<td>散点图、柱状图、平行坐标、热力图</td>
+</tr>
+<tr>
+<td>多维表</td>
+<td>Multidimensional Table</td>
+<td>表格的推广：有多个键（Key 1、Key 2……）共同定位一个单元格，再挂属性</td>
+<td>多维 OLAP 立方体、销量按&quot;地区 × 季度 × 品类&quot;</td>
+<td>平行坐标、小多图、切面视图</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>Network</td>
+<td>项（节点）+ 链接（Links）；节点与链接可带属性</td>
+<td>社交好友关系、知识图谱、电网</td>
+<td>节点-链接图、邻接矩阵</td>
+</tr>
+<tr>
+<td>树</td>
+<td>Tree</td>
+<td>网络的特例：链接无环、每个节点有唯一父节点</td>
+<td>文件目录、组织结构、分类体系</td>
+<td>缩进列表、树图（treemap）、径向树</td>
+</tr>
+<tr>
+<td>场</td>
+<td>Field (Continuous)</td>
+<td>空间网格（Grid of positions）+ 每个网格点上的属性值</td>
+<td>温度场、气压场、医学体数据</td>
+<td>等值线、热力图、体渲染</td>
+</tr>
+<tr>
+<td>几何</td>
+<td>Geometry (Spatial)</td>
+<td>项 + 空间位置（Positions）</td>
+<td>建筑模型、CAD 零件、分子结构</td>
+<td>三维渲染、网格显示</td>
+</tr>
+</tbody>
+</table></div>
+<p>此外还有三类&quot;非关系型&quot;集合，它们只有项、没有显式关系：</p>
+<ul>
+<li><strong>聚类（Clusters）</strong>：把项按相似度分组，组内相似、组间相异。聚类本身不改变数据，只增加一层&quot;组&quot;的标注。</li>
+<li><strong>集合（Sets）</strong>：项与组的隶属关系，组之间可以重叠（一个项可以属于多个组），这是与聚类的关键区别——聚类要求互斥划分。</li>
+<li><strong>列表（Lists）</strong>：有固定顺序的项，顺序本身携带信息（时间序列、排名）。</li>
+</ul>
+<p>注意这张表是<strong>描述性的，不是规定性的</strong>：数据类型只是提示了&quot;自带&quot;的可视化倾向，并不锁死选择。表格数据完全可以画成网络（把相似度超过阈值的行连起来），网络数据也完全可以退化成表格（邻接矩阵）。</p>
+<p>课件 p.4 在同一页上其实给了<strong>两套分组</strong>：&quot;Data and Dataset Types&quot; 那个方框把 Networks 与 Trees 合成一格、且不含 Multidimensional Table；而下面 &quot;Dataset Types&quot; 一栏把它们拆开、并补上 Multidimensional Table。上表按后者列全，考试若问&quot;数据集类型有哪些&quot;，以六类为准。</p>
+<h3 id="sec-5">11.2.2 数据类型<a class="anchor" href="#sec-5" aria-label="链接">#</a></h3>
+<p>上面这些数据集都由<strong>五种</strong>基本数据类型组合而成（课件 p.4 的 &quot;Data Types&quot; 一栏：Items → Attributes → Links → Positions → Grids）：</p>
+<ul>
+<li><strong>项（Item）</strong>：一个独立的对象（一个学生、一家餐厅、一个节点）。</li>
+<li><strong>属性（Attribute）</strong>：项的某种性质（年龄、评分、类别），是可以被编码成视觉通道的度量。</li>
+<li><strong>链接（Link）</strong>：项与项之间的关系（好友、引用、供电线路）。</li>
+<li><strong>位置（Position）</strong>：项在空间中的坐标。</li>
+<li><strong>网格（Grid）</strong>：规则排布的位置集合，场数据的骨架。</li>
+</ul>
+<p>区分&quot;项&quot;和&quot;属性&quot;是后续所有编码决策的前提：属性是<strong>待编码的量</strong>，项是<strong>被画的实体</strong>。</p>
+<h3 id="sec-6">11.2.3 数据集可得性<a class="anchor" href="#sec-6" aria-label="链接">#</a></h3>
+<p>同一份数据还可以按&quot;随时间是否变化&quot;分成<strong>静态（Static）<strong>与</strong>动态（Dynamic）<strong>两类。静态数据集一次给定、不再变化；动态数据集会持续流入新数据（实时股价、传感器读数、不断新增的评论）。动态数据集要求系统处理增量更新、保持视图稳定（不让用户正在看的元素乱跳），这会显著影响实现方式，但</strong>不影响</strong> What-Why-How 的分析步骤。</p>
+<figure><img src="../assets/images/ch11-what-taxonomy.png" alt="What 维度的完整分类：上半部分是数据集类型（表格、网络与树、场、几何、聚类/集合/列表），下半部分是属性类型（类别、有序、顺序、定量，以及定量的三种排序方向：序列、发散、循环）；右侧标注数据集可得性分静态与动态（课件 24-visual-analysis.pdf p.4）" loading="lazy"><figcaption>What 维度的完整分类：上半部分是数据集类型（表格、网络与树、场、几何、聚类/集合/列表），下半部分是属性类型（类别、有序、顺序、定量，以及定量的三种排序方向：序列、发散、循环）；右侧标注数据集可得性分静态与动态<span class="src">课件 24-visual-analysis.pdf p.4</span></figcaption></figure>
+<h2 id="va-attribute-types">11.3 属性类型<a class="anchor" href="#va-attribute-types" aria-label="链接">#</a></h2>
+<p>属性类型（Attribute Type）决定一个属性<strong>能承载什么运算</strong>，也就决定了它能映射到哪些视觉通道。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>属性类型</th>
+<th>英文</th>
+<th>允许的运算</th>
+<th>例子</th>
+<th>适合的视觉通道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类别型</td>
+<td>Categorical</td>
+<td>只有&quot;相等 / 不相等&quot;</td>
+<td>菜系（川菜/粤菜）、性别、城市名</td>
+<td>色相（Hue）、形状</td>
+</tr>
+<tr>
+<td>顺序型</td>
+<td>Ordinal</td>
+<td>可比大小，但差值无意义</td>
+<td>星级（1–5 星）、成绩等级（优/良/中/差）</td>
+<td>亮度（Luminance）、有序的色相、位置排序</td>
+</tr>
+<tr>
+<td>定量型</td>
+<td>Quantitative</td>
+<td>可比大小，差值与比值有意义</td>
+<td>价格、评分均值、评论数、年龄</td>
+<td>位置、长度/面积/角度、亮度、饱和度</td>
+</tr>
+</tbody>
+</table></div>
+<p>定量型属性还要再问一个&quot;排序方向&quot;（Ordering Direction）的问题——数值的中性点在哪里：</p>
+<ul>
+<li><strong>序列（Sequential）</strong>：从低到高单向排列，没有中性点。评论数、销量、气温。</li>
+<li><strong>发散（Diverging）</strong>：存在一个有意义的中性点，两侧意义相反。评分相对平均分的偏离（有正有负）、气温相对 0 ℃ 的正负、盈亏。</li>
+<li><strong>循环（Cyclic）</strong>：首尾相接。星期几、月份、一天中的小时、角度。</li>
+</ul>
+<p>这三类必须用不同的配色：序列用单色相由浅到深；发散用两种色相在中间汇合到中性色（浅灰/白）；循环用环形色相（色环）且首尾颜色必须相邻。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;星级 1–5&quot;是顺序型而不是定量型。1 星到 2 星的差距和 4 星到 5 星的差距<strong>在数据上并不等距</strong>，做算术平均虽然工程上常见（Yelp 的平均分就是这么算的），但严格说这是把顺序型当定量型用。分析时若要比较&quot;评分分布&quot;，应回到原始的星级分布而不是只看均值。</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>发散型属性的&quot;中性点&quot;必须是语义上真实存在的。把&quot;评分 1–5&quot;直接映射到红-蓝发散色板是错的（3 分并不是&quot;中性&quot;）；正确做法是先减去基准（该店的平均分或全平台平均分），再把偏离量映射到发散色板。</p>
+</div>
+<h2 id="va-action-target">11.4 Why：{action, target} 组合<a class="anchor" href="#va-action-target" aria-label="链接">#</a></h2>
+<h3 id="sec-7">11.4.1 Why 到底在回答什么<a class="anchor" href="#sec-7" aria-label="链接">#</a></h3>
+<p>Why 回答的不是&quot;数据是什么&quot;，而是&quot;<strong>用户为什么要看这个数据</strong>&quot;。它的形式化表达是一个二元组：<strong>{action, target}</strong>——用户对某个目标（target）施加某种动作（action）。课件给出的四个例子正好演示了这个组合：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组合</th>
+<th>读法</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>discover distribution</td>
+<td>发现分布</td>
+<td>想知道这家店的评分是集中在 4 星还是两极分化</td>
+</tr>
+<tr>
+<td>compare trends</td>
+<td>比较趋势</td>
+<td>想比较两家店近三年的口碑走势谁在上升</td>
+</tr>
+<tr>
+<td>locate outliers</td>
+<td>定位离群点</td>
+<td>想找出评分异常低的那几条评论</td>
+</tr>
+<tr>
+<td>browse topology</td>
+<td>浏览拓扑</td>
+<td>想顺着好友关系网一层层往外看</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有把这两部分都写清楚，后续的交互设计才有依据：action 决定<strong>要提供什么操作</strong>，target 决定<strong>操作作用在什么数据上</strong>。</p>
+<h3 id="sec-8">11.4.2 动作（Action）：搜索、查询、分析<a class="anchor" href="#sec-8" aria-label="链接">#</a></h3>
+<p>动作分三层，抽象程度依次升高。</p>
+<h4 id="va-search">搜索（Search）：找到目标在哪<a class="anchor" href="#va-search" aria-label="链接">#</a></h4>
+<p>搜索由两个问题决定：目标本身是否已知？目标的位置是否已知？两个问题交叉成四种搜索：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>位置已知</th>
+<th>位置未知</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>目标已知</strong></td>
+<td>查找（Lookup）：直接跳到已知位置</td>
+<td>定位（Locate）：已知要找什么，但不知道它在哪</td>
+</tr>
+<tr>
+<td><strong>目标未知</strong></td>
+<td>浏览（Browse）：在已知范围内随意看</td>
+<td>探索（Explore）：既不知道找什么，也不知道在哪</td>
+</tr>
+</tbody>
+</table></div>
+<p>举例：在一个商家地图上，&quot;我要去上次去过的那家店&quot;是 Lookup；&quot;我要找评分 4.5 以上但我还没去过的店&quot;是 Locate；&quot;这附近有哪些店，随便看看&quot;是 Browse；&quot;这片的餐饮市场有什么规律&quot;是 Explore。</p>
+<h4 id="va-query">查询（Query）：读取目标的信息<a class="anchor" href="#va-query" aria-label="链接">#</a></h4>
+<p>找到目标之后，查询负责读取它的信息。三种查询对应三种认知深度：</p>
+<ul>
+<li><strong>识别（Identify）</strong>：读出单个目标的属性值。&quot;这家店的价格是多少？&quot;</li>
+<li><strong>比较（Compare）</strong>：对比两个或多个目标。&quot;A 店和 B 店谁贵？&quot;</li>
+<li><strong>总结（Summarize）</strong>：把一批目标归纳成一个整体特征。&quot;这附近餐厅的平均价位是多少？&quot;</li>
+</ul>
+<h4 id="va-analyze">分析（Analyze）：产出新信息<a class="anchor" href="#va-analyze" aria-label="链接">#</a></h4>
+<p>分析是最高层，产出新的信息。它分两支：</p>
+<ul>
+<li><strong>消费（Consume）</strong>：把已有的信息用掉。细分为发现（Discover，得出新规律）、呈现（Present，把结论讲给别人听）、享受（Enjoy，为审美或娱乐而看）。</li>
+<li><strong>产出（Produce）</strong>：生成新的数据项或新属性。细分为标注（Annotate，给数据打标签）、记录（Record，把当前分析状态存下来）、推导（Derive，从已有属性算出新属性，例如由评论文本算出&quot;情感得分&quot;）。</li>
+</ul>
+<p>推导（Derive）是这三者里对系统设计影响最大的一个：一旦系统需要&quot;由原始数据算出新属性&quot;，就意味着必须有独立的计算层（第 11.8 节的 E-Comp 分析层做的正是这件事）。</p>
+<h3 id="va-targets">11.4.3 目标（Target）<a class="anchor" href="#va-targets" aria-label="链接">#</a></h3>
+<p>目标是动作的作用对象，分四类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>英文</th>
+<th>细分</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部数据</td>
+<td>All Data</td>
+<td>趋势（Trends）、离群点（Outliers）、特征（Features）</td>
+<td>整体评分走势、异常低的评分、某段突然出现的密集评论</td>
+</tr>
+<tr>
+<td>属性</td>
+<td>Attributes</td>
+<td>单个属性：分布（Distribution）、极值（Extremes）；多个属性：依赖（Dependency）、相关（Correlation）、相似（Similarity）</td>
+<td>评分分布、最贵的店、价格与评分是否相关、两家店的口味是否相似</td>
+</tr>
+<tr>
+<td>网络数据</td>
+<td>Network Data</td>
+<td>拓扑（Topology）、路径（Paths）</td>
+<td>好友网络的整体结构、两个人之间要经过几层朋友</td>
+</tr>
+<tr>
+<td>空间数据</td>
+<td>Spatial Data</td>
+<td>形状（Shape）</td>
+<td>某个传染病的地理扩散形状</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch11-why-taxonomy.png" alt="Why 维度的完整分类：左侧是动作（Search 的 2×2 象限、Query 的识别/比较/总结、Analyze 的消费与产出），右侧是目标（全部数据、属性、网络数据、空间数据），中间以 {action, target} 组合相连（课件 24-visual-analysis.pdf p.5）" loading="lazy"><figcaption>Why 维度的完整分类：左侧是动作（Search 的 2×2 象限、Query 的识别/比较/总结、Analyze 的消费与产出），右侧是目标（全部数据、属性、网络数据、空间数据），中间以 {action, target} 组合相连<span class="src">课件 24-visual-analysis.pdf p.5</span></figcaption></figure>
+<h3 id="sec-9">11.4.4 用 Why 驱动设计<a class="anchor" href="#sec-9" aria-label="链接">#</a></h3>
+<p>把 Why 写成 {action, target} 之后，设计决策就有了明确的对应关系：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Why 组合</th>
+<th>需要提供的功能</th>
+<th>对应 How 的哪一类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>locate outliers</td>
+<td>按属性排序、阈值筛选、异常高亮</td>
+<td>Reduce（筛选）+ Encode（颜色高亮）</td>
+</tr>
+<tr>
+<td>compare trends</td>
+<td>两个对象并排的时间序列图</td>
+<td>Facet（并列）+ Encode（位置/颜色）</td>
+</tr>
+<tr>
+<td>browse topology</td>
+<td>可逐层展开的网络视图</td>
+<td>Manipulate（导航）+ Reduce（聚合）</td>
+</tr>
+<tr>
+<td>summarize distribution</td>
+<td>直方图 / 密度图</td>
+<td>Encode（位置 + 长度）</td>
+</tr>
+<tr>
+<td>derive sentiment</td>
+<td>文本情感分析模块</td>
+<td>属于数据变换，产出新属性</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>Why 这一层更多讲的是&quot;怎么把数据组织起来、怎么跟用户交互&quot;：如果用户要搜索、查找、分析，UI 上就要提供相应功能——搜索框、聚类、选中后高亮，这些都是 Why 给出的指导。（2026-12-08 讲稿 00:44:37–00:45:23）</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出一个具体应用场景（例如&quot;分析某电商平台的商品评论&quot;），要求列出 3–5 个 {action, target} 组合，并说明每个组合需要什么可视化或交互功能。这类题没有唯一答案，但必须做到 action 与 target 都具体、可落地。</p>
+</div>
+<h2 id="sec-10">11.5 How：编码、操纵、分面、约简<a class="anchor" href="#sec-10" aria-label="链接">#</a></h2>
+<p>How 是四个大类：<strong>编码（Encode）</strong>、<strong>操纵（Manipulate）</strong>、<strong>分面（Facet）</strong>、<strong>约简（Reduce）</strong>。前三者改变&quot;怎么看&quot;，第四者改变&quot;看多少&quot;。</p>
+<h3 id="va-encode">11.5.1 编码（Encode）：标记与通道<a class="anchor" href="#va-encode" aria-label="链接">#</a></h3>
+<p>编码要做的事情是：把数据属性映射到图形上。它由两个部分组成：</p>
+<ul>
+<li><strong>标记（Mark）</strong>：几何图元，即&quot;画什么形状&quot;——点（Point）、线（Line）、面（Area）。标记对应的是<strong>项</strong>，一个标记代表一个数据项。</li>
+<li><strong>通道（Channel）</strong>：标记的可视属性，即&quot;这个形状长什么样&quot;——位置、颜色、形状、大小、角度、曲率、运动。通道对应的是<strong>属性</strong>，一个通道承载一个属性的值。</li>
+</ul>
+<p>通道按它能区分的数据类型分为两类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>通道类别</th>
+<th>通道</th>
+<th>能区分什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平面位置</td>
+<td>水平位置、垂直位置</td>
+<td>类别、顺序、定量</td>
+<td>表达力最强、精度最高，所以定量属性优先给位置</td>
+</tr>
+<tr>
+<td>颜色</td>
+<td>色相（Hue）</td>
+<td>类别</td>
+<td>色相无内在顺序，不能用来编码定量或顺序</td>
+</tr>
+<tr>
+<td>颜色</td>
+<td>饱和度（Saturation）、亮度（Luminance）</td>
+<td>顺序、定量</td>
+<td>有内在顺序，可编码大小</td>
+</tr>
+<tr>
+<td>形状</td>
+<td>形状（Shape）</td>
+<td>类别</td>
+<td>只能编码类别，且种类数有限（一般不超过 6–8 种）</td>
+</tr>
+<tr>
+<td>尺寸</td>
+<td>大小（Size）、角度（Angle）、曲率（Curvature）</td>
+<td>顺序、定量</td>
+<td>面积/角度的感知精度低于位置</td>
+</tr>
+<tr>
+<td>运动</td>
+<td>方向（Direction）、速率（Rate）、频率（Frequency）</td>
+<td>类别（方向）、顺序/定量（速率、频率）</td>
+<td><strong>动态通道</strong>，是唯一随时间变化的通道</td>
+</tr>
+</tbody>
+</table></div>
+<p>课件把编码的两种手法记作 <strong>Arrange（排布）</strong> 与 <strong>Map（映射）</strong>：</p>
+<ul>
+<li><strong>Arrange</strong> 决定标记在画布上怎么摆放，五个子动作是：表达（Express，选择用哪个通道承载哪个属性）、分离（Separate，把不同类别的标记在空间上分开）、排序（Order，按属性值给标记排序）、对齐（Align，让标记沿某个轴对齐以便比较）、使用（Use，用通道去强调或弱化某些标记）。</li>
+<li><strong>Map</strong> 决定属性值到通道取值的具体对应关系（连续属性如何映射到颜色深浅、类别属性如何映射到色相）。</li>
+</ul>
+<p><strong>静态与动态</strong>的区别值得单独强调：除运动以外的所有通道都是静态通道——一旦画出来，画面就不再变化；运动通道是动态通道，它让同一个标记随时间改变视觉状态，因此可以在不重新布局的前提下表达变化。动态通道的代价是需要持续的视觉注意，且多个动态通道同时使用会互相干扰，所以实践中通常只用一个运动通道。</p>
+<h3 id="va-manipulate">11.5.2 操纵（Manipulate）：在已有的图上做交互<a class="anchor" href="#va-manipulate" aria-label="链接">#</a></h3>
+<p>操纵不改变&quot;画什么&quot;，只改变&quot;当前看的是哪一部分、怎么呈现&quot;：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操纵</th>
+<th>英文</th>
+<th>做什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改变</td>
+<td>Change</td>
+<td>改变某个通道承载的属性，或改变编码方式</td>
+<td>把颜色从&quot;菜系&quot;切换成&quot;价格&quot;；散点图切换成柱状图</td>
+</tr>
+<tr>
+<td>选择</td>
+<td>Select</td>
+<td>标记出用户感兴趣的一批项，作为后续操作的作用对象</td>
+<td>框选几家店；点击一条评论</td>
+</tr>
+<tr>
+<td>导航</td>
+<td>Navigate</td>
+<td>改变视口：平移、缩放、滚动、跳转</td>
+<td>地图拖拽与缩放；时间轴滚动</td>
+</tr>
+</tbody>
+</table></div>
+<p>选择之所以是核心，是因为<strong>后续所有操作都要作用在一个明确的&quot;选中集合&quot;上</strong>——这与第 12 章讲的&quot;指点设备的核心任务是选中&quot;是同一件事在可视化里的体现。</p>
+<h3 id="va-facet">11.5.3 分面（Facet）：把数据拆成多个视图<a class="anchor" href="#va-facet" aria-label="链接">#</a></h3>
+<p>分面回答的是&quot;一个视图放不下怎么办&quot;：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分面</th>
+<th>英文</th>
+<th>做法</th>
+<th>适用</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并列</td>
+<td>Juxtapose</td>
+<td>多个视图并排显示，各自画同一份数据的不同侧面</td>
+<td>需要逐个对照比较</td>
+<td>视线要在视图间跳转，跨视图比较靠记忆</td>
+</tr>
+<tr>
+<td>分割</td>
+<td>Partition</td>
+<td>把数据按某个属性切成互斥的子集，每个子集一个视图（常称 small multiples）</td>
+<td>需要看&quot;同一图元在不同子集里的样子&quot;</td>
+<td>视图数量随子集数增长</td>
+</tr>
+<tr>
+<td>叠加</td>
+<td>Superimpose</td>
+<td>多个图层画在同一个坐标系里</td>
+<td>需要直接看重合与差异</td>
+<td>遮挡与视觉杂乱</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者的取舍很清楚：<strong>要比较差异用叠加，要避免遮挡用分割，要看不同侧面用并列</strong>。E-Comp 的桑基图是典型的叠加（两条评分分布画在同一坐标系里再连流带），地图与词云是并列。</p>
+<h3 id="va-reduce">11.5.4 约简（Reduce）：少画一点<a class="anchor" href="#va-reduce" aria-label="链接">#</a></h3>
+<p>约简回答的是&quot;数据太多画不下怎么办&quot;：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>约简</th>
+<th>英文</th>
+<th>做法</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>筛选</td>
+<td>Filter</td>
+<td>按条件去掉一部分数据项或属性</td>
+<td>只看 4 星以上、价格低于 20 美元的店</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>Aggregate</td>
+<td>把多个数据项合并成一个（求均值、计数、分箱）</td>
+<td>把逐条评论聚合成&quot;每月的评分分布&quot;</td>
+</tr>
+<tr>
+<td>嵌入</td>
+<td>Embed</td>
+<td>把大量项合并成一个视觉元素，在需要时再展开</td>
+<td>把成千上万个数据点画成密度热图，点开某个网格再看明细</td>
+</tr>
+</tbody>
+</table></div>
+<p>嵌入与聚合的区别在于<strong>是否保留个体</strong>：聚合直接丢弃个体信息；嵌入把个体藏在了一个可展开的容器里（密度图、词云、treemap 的叶子），用户需要时可以下钻。E-Comp 的词云就是嵌入——几十万条评论被压成几十个&quot;形容词-名词&quot;对，点开才看到原始评论。</p>
+<h3 id="va-how-summary">11.5.5 How 四类方法浓缩表<a class="anchor" href="#va-how-summary" aria-label="链接">#</a></h3>
+<p>课件 p.6 把上述内容压成一张四分支表，这里把它完整展开：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>大类</th>
+<th>分支</th>
+<th>关键问题</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>编码 Encode</strong></td>
+<td>排布 Arrange</td>
+<td>标记在画布上怎么摆？</td>
+<td>表达（Express）、分离（Separate）、排序（Order）、对齐（Align）、使用（Use）</td>
+</tr>
+<tr>
+<td></td>
+<td>映射 Map</td>
+<td>属性值怎么变成通道值？</td>
+<td>颜色：色相、饱和度、亮度；尺寸、角度、曲率；形状；运动：方向、速率、频率</td>
+</tr>
+<tr>
+<td><strong>操纵 Manipulate</strong></td>
+<td></td>
+<td>在已有视图上能做什么？</td>
+<td>改变（Change）、选择（Select）、导航（Navigate）</td>
+</tr>
+<tr>
+<td><strong>分面 Facet</strong></td>
+<td></td>
+<td>一个视图放不下怎么办？</td>
+<td>并列（Juxtapose）、分割（Partition）、叠加（Superimpose）</td>
+</tr>
+<tr>
+<td><strong>约简 Reduce</strong></td>
+<td></td>
+<td>数据太多怎么办？</td>
+<td>筛选（Filter）、聚合（Aggregate）、嵌入（Embed）</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch11-how-taxonomy.png" alt="How 维度的完整分类：编码分为排布（表达/分离/排序/对齐/使用）与映射（颜色、尺寸、形状、运动），操纵分为改变/选择/导航，分面分为并列/分割/叠加，约简分为筛选/聚合/嵌入（课件 24-visual-analysis.pdf p.6）" loading="lazy"><figcaption>How 维度的完整分类：编码分为排布（表达/分离/排序/对齐/使用）与映射（颜色、尺寸、形状、运动），操纵分为改变/选择/导航，分面分为并列/分割/叠加，约简分为筛选/聚合/嵌入<span class="src">课件 24-visual-analysis.pdf p.6</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;筛选&quot;和&quot;聚合&quot;属于<strong>约简（Reduce）</strong>，不属于操纵（Manipulate）；&quot;排列/排布&quot;属于<strong>编码（Encode）</strong>，不属于操纵。操纵只包含改变、选择、导航三项。答题时把筛选归到操纵是常见失分点。</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>How 完全是&quot;我该怎么把它画出来&quot;：用什么样的颜色、什么样的形状做可视化，支持用户选择、编辑、在不同页面间切换，以及并列图、重合图这些具体设计。（2026-12-08 讲稿 00:45:23–00:46:22）</p>
+</div>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：理解、记忆、辨析。能在给出具体设计描述时判断它属于编码/操纵/分面/约简中的哪一类；能说出每类下面的具体取值。</p>
+</div>
+<h2 id="va-pipeline">11.6 从数据到视图：Munzner 流水线<a class="anchor" href="#va-pipeline" aria-label="链接">#</a></h2>
+<p>What-Why-How 是分析框架，真正落到系统里是一条四段流水线：<strong>原始数据 → 数据表 → 视觉结构 → 视图</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>英文</th>
+<th>内容</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始数据</td>
+<td>Raw Data</td>
+<td>各种异构、格式各异的原始来源（CSV、日志、爬取的网页、数据库导出）</td>
+<td>格式不统一的数据</td>
+</tr>
+<tr>
+<td>数据表</td>
+<td>Data Tables</td>
+<td>关系型数据：行是项、列是变量，外加元数据（每个属性的类型、单位、缺失值情况）</td>
+<td>规范化的表</td>
+</tr>
+<tr>
+<td>视觉结构</td>
+<td>Visual Structures</td>
+<td>空间基底（坐标轴/网格） + 标记 + 图形属性</td>
+<td>一张尚未裁剪的图</td>
+</tr>
+<tr>
+<td>视图</td>
+<td>Views</td>
+<td>图形参数：位置、缩放、裁剪等</td>
+<td>屏幕上实际显示的那一块</td>
+</tr>
+</tbody>
+</table></div>
+<p>相邻两段之间各有一个变换：</p>
+<ul>
+<li><strong>数据变换（Data Transformations）</strong>：原始数据 → 数据表。包括清洗、类型推断、缺失值处理、<strong>推导新属性</strong>（对应 Why 里的 Derive）。</li>
+<li><strong>视觉映射（Visual Mappings）</strong>：数据表 → 视觉结构。即 How 里的 Encode。</li>
+<li><strong>视图变换（View Transformations）</strong>：视觉结构 → 视图。即 How 里的 Manipulate（导航）与 Facet/Reduce 中与视口相关的部分。</li>
+</ul>
+<p>图中最关键的设计是底部的<strong>人机交互回路（Human Interaction）</strong>：三条变换全部可以被人触发。这意味着人可以在任意一层介入——在数据层改筛选条件、在映射层换通道、在视图层拖拽缩放；同时**任务（task）**始终悬在人的脑子里，驱动他决定下一步看哪里。整条流水线因此不是一次性的批处理，而是一个人在回路中的迭代过程。</p>
+<figure><img src="../assets/images/ch11-pipeline.png" alt="Munzner 的数据-视觉-视图流水线：Raw Data → Data Tables → Visual Structures → Views，三段之间的变换（数据变换、视觉映射、视图变换）都由底部的人机交互回路触发，右侧的人代表任务驱动的用户（课件 24-visual-analysis.pdf p.3）" loading="lazy"><figcaption>Munzner 的数据-视觉-视图流水线：Raw Data → Data Tables → Visual Structures → Views，三段之间的变换（数据变换、视觉映射、视图变换）都由底部的人机交互回路触发，右侧的人代表任务驱动的用户<span class="src">课件 24-visual-analysis.pdf p.3</span></figcaption></figure>
+<h2 id="va-design-levels">11.7 设计层次与迭代<a class="anchor" href="#va-design-levels" aria-label="链接">#</a></h2>
+<h3 id="sec-11">11.7.1 四个嵌套的设计层次<a class="anchor" href="#sec-11" aria-label="链接">#</a></h3>
+<p>设计不是从&quot;选图源&quot;开始的，而是从&quot;把领域问题说清楚&quot;开始的。课件给出四个<strong>嵌套</strong>的层次，外层约束内层：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>内容</th>
+<th>回答什么</th>
+<th>对应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 概括表征现实领域问题</td>
+<td>把现实问题用领域语言描述出来（谁、在什么情境下、想解决什么）</td>
+<td>问题的边界在哪</td>
+<td>Why 的起点</td>
+</tr>
+<tr>
+<td>2. 抽象相应数据类型操作</td>
+<td>把领域问题翻译成数据与任务：需要哪些数据、要做哪些 {action, target}</td>
+<td>需要什么数据、什么任务</td>
+<td>What + Why</td>
+</tr>
+<tr>
+<td>3. 设计编码与交互方法</td>
+<td>选择标记、通道、视图与交互方式</td>
+<td>怎么表达、怎么交互</td>
+<td>How</td>
+</tr>
+<tr>
+<td>4. 实现算法与交互设计</td>
+<td>具体算法、数据结构、渲染与交互代码</td>
+<td>怎么把它跑起来</td>
+<td>实现</td>
+</tr>
+</tbody>
+</table></div>
+<p>之所以强调&quot;嵌套&quot;，是因为内层决策不能推翻外层：选定了&quot;比较两家店的趋势&quot;（第 2 层），就不能在第 3 层选一个只能看单店分布的视图。越靠外层的错误代价越大——在第 1 层误解了领域问题，后面三层做得再精致也是白做。</p>
+<figure><img src="../assets/images/ch11-design-levels.png" alt="四个嵌套的设计层次：最外层&quot;概括表征现实领域问题&quot;，向内依次是&quot;抽象相应数据类型操作&quot;&quot;设计编码与交互方法&quot;&quot;实现算法与交互设计&quot;，箭头表示由外向内逐层细化（课件 24-visual-analysis.pdf p.7）" loading="lazy"><figcaption>四个嵌套的设计层次：最外层&quot;概括表征现实领域问题&quot;，向内依次是&quot;抽象相应数据类型操作&quot;&quot;设计编码与交互方法&quot;&quot;实现算法与交互设计&quot;，箭头表示由外向内逐层细化<span class="src">课件 24-visual-analysis.pdf p.7</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>推荐从大到小的设计流程：先描述这个问题涉及怎样的领域 → 根据数据类型决定可视化的主要方案 → 根据交互方法做选择 → 最后才是细节设计。这个顺序与 What-Why-How 的层次是一致的：问题是什么、数据是什么对应 what；怎样设计编码和交互对应 why（用户要搜索就要做搜索，要分析就要做相关性展示）；最底层的 how 才是最终算法与交互设计的具体实践。（2026-12-08 讲稿 00:47:10–00:48:26）</p>
+</div>
+<h3 id="sec-12">11.7.2 迭代分析回路<a class="anchor" href="#sec-12" aria-label="链接">#</a></h3>
+<p>把上述四层与流水线合起来，就得到一个闭环：<strong>任务 → 数据 → 可视化 → 知识</strong>，同时数据经过<strong>数据挖掘</strong>生成<strong>模型</strong>，模型经过<strong>模型构建</strong>参与可视化，可视化经过<strong>模型可视化</strong>反过来帮助人理解与调整模型，模型也直接产出知识。</p>
+<figure><img src="../assets/images/ch11-iterative-loop.png" alt="可视分析的迭代回路：任务驱动数据，数据经转换到可视化、可视化产出知识；数据经数据挖掘得到模型，模型经模型构建与模型可视化同可视化互相作用；知识经反馈迭代回到数据，形成闭环（课件 24-visual-analysis.pdf p.7）" loading="lazy"><figcaption>可视分析的迭代回路：任务驱动数据，数据经转换到可视化、可视化产出知识；数据经数据挖掘得到模型，模型经模型构建与模型可视化同可视化互相作用；知识经反馈迭代回到数据，形成闭环<span class="src">课件 24-visual-analysis.pdf p.7</span></figcaption></figure>
+<p>读这张图要抓住两条主线：</p>
+<ol>
+<li><strong>纵向的&quot;人机协同与迭代分析&quot;</strong>：每一轮迭代都从任务出发、到知识结束，然后把新得到的知识反馈回数据层，改变下一轮的分析范围。这是可视分析与一次性出图的根本区别。</li>
+<li><strong>横向的&quot;知识发现与决策支持&quot;</strong>：系统存在的意义不是画图，而是让人产出解释、决策或发现（见 11.10 节）。</li>
+</ol>
+<p>图中的&quot;模型&quot;（Model）指自动数据分析的产物——聚类结果、情感得分、相似度、预测值。它是机器那一侧的贡献；人那一侧的贡献是&quot;看图判断&quot;。<strong>可视分析的价值恰恰在于让这两侧在同一张图上对话</strong>：模型给出的结构被可视化出来，人据此判断模型是否合理，再调整参数（图中&quot;参数改进&quot;的回环）。</p>
+<h2 id="va-challenges">11.8 可视分析的挑战<a class="anchor" href="#va-challenges" aria-label="链接">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>挑战</th>
+<th>具体表现</th>
+<th>常见应对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据规模与实时性能</td>
+<td>数据量极大，不可能穷举所有可能性；用户交互又要求实时响应，两者直接冲突</td>
+<td>约简（筛选/聚合/嵌入）、增量计算、预计算与缓存</td>
+</tr>
+<tr>
+<td>多维度与高复杂度</td>
+<td>数据与问题往往是高维的，带来的算法也很复杂（高维布局、相似度搜索）</td>
+<td>降维投影、平行坐标、多视图联动</td>
+</tr>
+<tr>
+<td>算法解释性与可信度</td>
+<td>模型给出一个结果，用户必须能判断它是否可信，否则不会据此决策</td>
+<td>可视化模型中间结果、提供可视证据、支持参数调整</td>
+</tr>
+<tr>
+<td>跨团队与跨学科合作</td>
+<td>需要数据科学家、领域专家、可视化研发工程师协同，工具与流程仍不完善</td>
+<td>统一的数据结构、明确的 {action, target} 清单、迭代式原型</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中第三条最容易被忽略但最关键：可视分析<strong>必须给用户提供模型解释或可视证据</strong>。一个黑盒模型算出&quot;这家店更好&quot;，用户无法验证，也就无法承担决策后果——这正是可视化不可替代的地方。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>整个过程充满挑战：数据规模一定非常大，不可能遍历所有可能性；同时因为要做用户交互，实时性需求也比较高；从数据来说问题和数据经常是多维度、高复杂性的，带来的算法也比较复杂；通常还需要跨领域的知识。（2026-12-08 讲稿 00:48:27–00:49:03）</p>
+</div>
+<h2 id="sec-13">11.9 E-Comp：把框架走一遍<a class="anchor" href="#sec-13" aria-label="链接">#</a></h2>
+<h3 id="sec-14">11.9.1 背景与问题<a class="anchor" href="#sec-14" aria-label="链接">#</a></h3>
+<p>E-Comp（Wang et al., 2018）是一个面向<strong>在线点评平台</strong>（Yelp、TripAdvisor 一类）的可视分析系统，逻辑上类似今天的大众点评。它的出发点是四个观察：</p>
+<ol>
+<li>在线点评平台积累了<strong>海量文本</strong>（评论）与<strong>高度异构的评分</strong>（每个人打分尺度不同）。</li>
+<li>用户因此陷入<strong>信息过载</strong>——评论太多，看不完。</li>
+<li>商家之间<strong>难以比较</strong>，尤其是相似商家（同类、同价位、同区域）。</li>
+<li>平台需要帮助用户做<strong>选择决策</strong>，而不只是展示信息。</li>
+</ol>
+<p>用 What-Why-How 复盘：What 是商家的评分、评论文本、时间戳、有用投票；Why 是下面六个任务；How 是三层架构加七个视图。</p>
+<h3 id="va-ecomp-tasks">11.9.2 六个核心用户任务<a class="anchor" href="#va-ecomp-tasks" aria-label="链接">#</a></h3>
+<p>这六条正是 Why 层的产出，每一条都写成&quot;动作 + 目标&quot;的形式：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>英文</th>
+<th>动作</th>
+<th>目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>快速概览</td>
+<td>Quick Overview</td>
+<td>通过地图筛选候选商家</td>
+<td>空间数据（形状/位置）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>可靠比较</td>
+<td>Reliable Comparison</td>
+<td>利用共同用户数据比较商家</td>
+<td>多个属性（相关/相似）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>时序分析</td>
+<td>Temporal Analysis</td>
+<td>追踪评论趋势随时间的变化</td>
+<td>全部数据（趋势）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>特征洞察</td>
+<td>Feature Insight</td>
+<td>从文本中提取细节（如&quot;服务好&quot;）</td>
+<td>属性（分布）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>细节探索</td>
+<td>Detail Exploration</td>
+<td>按需访问具体的原始评论</td>
+<td>项（单条评论）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>直观设计</td>
+<td>Intuitive Design</td>
+<td>用视觉字形降低认知负荷</td>
+<td>——（这是对 How 的约束）</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 2 条是这篇论文最有价值的部分：<strong>&quot;可靠比较&quot;的关键是共同用户（common customers）</strong>。如果两家店的评分分布相似，但给出这些评分的是完全不同的人，比较就不可靠；只有当同一批人同时评价过两家店时，评分差异才能归因于店铺本身。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>这六个任务里，第一条是快速筛选概览；第二条是对比——用户在纠结去哪里吃饭时，把两个商家做合适的对比对用户很有参考价值；第三条是时序分析——商家想知道最近的业绩比以前好还是差；第四条是特点提取——有的商家服务态度好，有的菜品丰富，提取出来便于用户做个性化选择；第五条是具体细节展示；第六条是提供更直观有趣的可视化设计。（2026-12-08 讲稿 00:52:06–00:54:32）</p>
+</div>
+<h3 id="va-ecomp-architecture">11.9.3 三层系统架构<a class="anchor" href="#va-ecomp-architecture" aria-label="链接">#</a></h3>
+<p>系统按&quot;数据 → 分析 → 可视化&quot;分三层，正好对应流水线上的三次变换：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>输入</th>
+<th>处理</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>数据层</strong> Data Layer</td>
+<td>Yelp 的评分、评论文本、时间戳、有用投票</td>
+<td>爬取后整理成统一数据结构；预处理做**&quot;形容词-名词&quot;对提取**（adjective-noun pair extraction）与<strong>情感分析</strong>（sentiment analysis）</td>
+<td>结构化数据表 + 每条评论的形容词-名词对及其情感极性</td>
+</tr>
+<tr>
+<td><strong>分析层</strong> Analysis Layer</td>
+<td>数据层的输出</td>
+<td>算法：<strong>共同用户识别</strong>（common customer identification）、<strong>情感聚类</strong>（sentiment clustering）；指标：<strong>&quot;有用度&quot;</strong>（helpfulness）计算</td>
+<td>商家之间的共同用户关系、情感分组、每条评论的有用度分数</td>
+</tr>
+<tr>
+<td><strong>可视化层</strong> Visualization Layer</td>
+<td>分析层的输出</td>
+<td>多个<strong>协同视图</strong>（地图、桑基图、词云等）</td>
+<td>用户可交互的界面</td>
+</tr>
+</tbody>
+</table></div>
+<p>三个关键设计点：</p>
+<ul>
+<li><strong>形容词-名词对</strong>是文本特征提取的单位。单独看&quot;好&quot;没有信息量，单独看&quot;服务&quot;也没有；&quot;服务好&quot;才是可比较的特征。提取出来后才能做 11.9.4 节的增强词云。</li>
+<li><strong>情感分析</strong>给每个形容词-名词对打上正负极性，这是词云里颜色编码的来源。</li>
+<li><strong>有用度</strong>由三个因素算出：评论长度、有用投票数、评分极端程度（rating extremity）。极端口味的评论（1 星或 5 星）往往更有信息量，所以被赋予更高权重。这个指标直接驱动时序视图里圆点的大小。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>架构是自顶向下逐层分析的：数据层用爬虫等技术拿到数据并整理成统一的数据结构；分析层把重要指标算出来；可视化层把用户想要的内容呈现出来，具体用到地图可视化、桑基图、词云。（2026-12-08 讲稿 01:05:18–01:06:16）</p>
+</div>
+<h3 id="va-ecomp-views">11.9.4 七个视图<a class="anchor" href="#va-ecomp-views" aria-label="链接">#</a></h3>
+<p>E-Comp 的界面由七个视图组成，各自对应 11.9.2 节的某几条任务：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th>名称</th>
+<th>主要回答的任务</th>
+<th>编码方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>控制面板 Control Panel</td>
+<td>全局筛选</td>
+<td>滑块、下拉框、按钮</td>
+</tr>
+<tr>
+<td>B</td>
+<td>地图视图 Map View</td>
+<td>任务 1（快速概览）</td>
+<td>位置编码地理坐标；饼图字形编码评分/价格/人气；灰色条带编码共同用户</td>
+</tr>
+<tr>
+<td>C</td>
+<td>共同用户视图 Common Customer View</td>
+<td>任务 2（可靠比较）</td>
+<td>两侧柱状编码评分分布；中间流带编码共同用户；Difference 列直接给出差值</td>
+</tr>
+<tr>
+<td>D</td>
+<td>时序视图 Temporal View</td>
+<td>任务 3（时序分析）</td>
+<td>位置编码时间与评分；颜色编码星级；大小编码有用度</td>
+</tr>
+<tr>
+<td>E</td>
+<td>增强词云 Augmented Word Cloud</td>
+<td>任务 4（特征洞察）</td>
+<td>字号编码频率；颜色编码情感极性；位置聚类编码语义分组</td>
+</tr>
+<tr>
+<td>F</td>
+<td>评论原文视图 Detailed Review Text View</td>
+<td>任务 5（细节探索）</td>
+<td>文本</td>
+</tr>
+<tr>
+<td>G</td>
+<td>商家表 Business Table</td>
+<td>任务 1、2 的表格化补充</td>
+<td>表格</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch11-ecomp-ui.png" alt="E-Comp 界面总览：A 控制面板（左上）、B 地图视图（中上）、C 共同用户视图（右上）、D 时序视图（中）、E 增强词云（右）、F 评论原文视图（右下）、G 商家表（左下）。注意 D 与 E 都是&quot;两家店并排&quot;的布局，这是并列分面的直接应用（课件 24-visual-analysis.pdf p.13）" loading="lazy"><figcaption>E-Comp 界面总览：A 控制面板（左上）、B 地图视图（中上）、C 共同用户视图（右上）、D 时序视图（中）、E 增强词云（右）、F 评论原文视图（右下）、G 商家表（左下）。注意 D 与 E 都是&quot;两家店并排&quot;的布局，这是并列分面的直接应用<span class="src">课件 24-visual-analysis.pdf p.13</span></figcaption></figure>
+<p><strong>A 控制面板</strong>提供全局数据筛选：按城市、类别、区域、价格档位、顾客数量、评分、链接数过滤，并可切换时间单位与呈现方式。它是整个系统的&quot;入口&quot;——先用筛选把候选集缩小到可分析规模，再进入具体视图。</p>
+<p><strong>B 地图视图</strong>承担快速概览。地图上的每个商家用一个<strong>饼图字形（glyph）<strong>表示，饼图的分块编码评分分布（或人气、价格），字形大小编码整体热度。商家之间的</strong>灰色条带</strong>编码共同用户关系：条带越宽，说明同时光顾过两家店的用户越多。选中的商家（图中被放大的蓝色圆）会把它的所有共同用户条带高亮。</p>
+<figure><img src="../assets/images/ch11-ecomp-map.png" alt="地图视图：饼图字形编码商家的评分/人气/价格，灰色条带编码两家店之间的共同用户数量，条带越宽表示共同用户越多（课件 24-visual-analysis.pdf p.14）" loading="lazy"><figcaption>地图视图：饼图字形编码商家的评分/人气/价格，灰色条带编码两家店之间的共同用户数量，条带越宽表示共同用户越多<span class="src">课件 24-visual-analysis.pdf p.14</span></figcaption></figure>
+<p><strong>C 共同用户视图</strong>是可靠比较的核心。左右两侧分别是两家店的评分分布（Rating 5 到 Rating 1 的柱状），中间是<strong>流带（桑基图）</strong>：每条带子连接&quot;在左店打 X 分的同一批人&quot;与&quot;在右店打 Y 分&quot;，带宽编码人数。中间一列 <strong>Difference</strong> 直接给出两侧的差值，用户不必心算。</p>
+<p>这一列的读法要注意：它是一条<strong>独立的轴</strong>（从 Diff: 2 一路排到 Diff: −4），并不与左右两侧的 Rating 行对齐；按图上带子的走向，<strong>Diff = 左店评分 − 右店评分</strong>（课件没有明写这个符号约定，需要从带子流向读出来）。所以：</p>
+<ul>
+<li><strong>Diff: 0</strong> 是&quot;两店打同一档分&quot;的那批人。课件 p.15 两张图里这一格都最大，说明大多数用户对两家店的评价档位一致。</li>
+<li><strong>Diff: −1、−2……</strong> 表示左店给分更低；<strong>Diff: 1、2</strong> 表示左店给分更高。绝对值越大，说明这批人眼里两店差别越明显。</li>
+</ul>
+<p>读法举例：左店打 5 分、右店也打 5 分的那批人落在 <strong>Diff: 0</strong>，而这一格人数最多，说明这批人习惯给高分；反之若某格 Diff 绝对值很大，则说明两店在这批人眼里差别明显。</p>
+<figure><img src="../assets/images/ch11-ecomp-sankey.png" alt="共同用户视图：左右两侧柱状分别是两家店的评分分布，中间流带把&quot;同一批用户&quot;在两店的打分连起来，中间的 Difference 列是一条独立的轴（Diff: 2 → Diff: −4），直接给出差值；点击某个差异格可以调出对应的两条原始评论（课件 24-visual-analysis.pdf p.15）" loading="lazy"><figcaption>共同用户视图：左右两侧柱状分别是两家店的评分分布，中间流带把&quot;同一批用户&quot;在两店的打分连起来，中间的 Difference 列是一条独立的轴（Diff: 2 → Diff: −4），直接给出差值；点击某个差异格可以调出对应的两条原始评论<span class="src">课件 24-visual-analysis.pdf p.15</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>别把 Difference 列的格子与左右两侧的 Rating 行对齐着读——它们不是同一条轴。另外 <strong>Diff: 0 才是&quot;两店打分相同&quot;</strong>，不是 Diff: −1。课件 p.15 上方那张图 Diff 从 2 一直排到 −4，下方那张图缺 Diff: −1（该档没有用户），格子的高度编码人数。</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>桑基图在这里的作用是：除了平均分有意义之外，打分本身是很差异化的，所以要看 5 分、3 分、2 分、1 分各自的分布；更重要的是分析&quot;在左店打 5 分的这个人，在右店是不是也打 5 分&quot;——通过桑基图能看出有多少人是习惯性给高分。视图之间是联动的：用户发现某个 2 分的差异，可以真的选中它，把这两条评论调出来看具体在描述什么。（2026-12-08 讲稿 01:10:16–01:12:20）</p>
+</div>
+<p><strong>D 时序视图</strong>回答&quot;这家店随时间怎么变&quot;。每家店一个面板，横轴是时间，纵轴是星级，每个点是一条评论；颜色编码星级（5 星深蓝 → 1 星红），<strong>点的大小编码该评论的有用度</strong>（越有用点越大）。右侧的横向条形图给出该店评分分布的总体统计。上下两个面板并列，分别对应被比较的两家店。</p>
+<figure><img src="../assets/images/ch11-ecomp-temporal.png" alt="时序视图：横轴时间、纵轴星级，每个点是一条评论，颜色编码星级、面积编码有用度；上下两个面板并列对应两家店，右侧条形图给出评分分布统计（课件 24-visual-analysis.pdf p.16）" loading="lazy"><figcaption>时序视图：横轴时间、纵轴星级，每个点是一条评论，颜色编码星级、面积编码有用度；上下两个面板并列对应两家店，右侧条形图给出评分分布统计<span class="src">课件 24-visual-analysis.pdf p.16</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>时序视图里能明显看出客流量的差异——到 2017、2018 年经营变好，人流量变多；早期整体客流量少。同时柱状图展示不同星标的分布变化：后期 5 分变多，3 分、2 分逐渐变少。面板还用圆形和矩形的大小来编码评论&quot;是否有用&quot;，面积大的点说明很多人认为这条评论非常有用，可以帮助店家定位到关键评论。鼠标悬停可以对具体条目做完整展示。（2026-12-08 讲稿 01:12:20–01:14:13）</p>
+</div>
+<p><strong>E 增强词云</strong>把评论文本压缩成可比较的形式。左右两家店各一张词云，词是提取出的形容词-名词对；<strong>字号编码出现频率</strong>，<strong>颜色编码情感极性</strong>（蓝色为正面、橙色为负面），词语按语义聚类成组。读图方式很直接：左店高频词是 wing、pasta、salad、sauce、style、meal、plate，右店高频词是 sandwich、wrap、soup、bread、bowl、dressing——前者偏西式快餐，后者偏健康轻食。</p>
+<figure><img src="../assets/images/ch11-ecomp-wordcloud.png" alt="增强词云：左右两家店各一张，字号编码出现频率，颜色编码情感极性（蓝正橙负），词语按语义聚类；左店以 wing/pasta/salad/sauce 为主，右店以 sandwich/wrap/soup/bread 为主（课件 24-visual-analysis.pdf p.17）" loading="lazy"><figcaption>增强词云：左右两家店各一张，字号编码出现频率，颜色编码情感极性（蓝正橙负），词语按语义聚类；左店以 wing/pasta/salad/sauce 为主，右店以 sandwich/wrap/soup/bread 为主<span class="src">课件 24-visual-analysis.pdf p.17</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>词云的作用是把某一家店评论中的关键词做直观生动的可视化，用户对比两家店时点开某一家，会注意到这家主要是洋葱圈、肉类这类西式快餐，另一家则是沙拉、果汁更好一些，这些信息帮助用户做进一步筛选。（2026-12-08 讲稿 01:14:14–01:15:03）</p>
+</div>
+<p><strong>F 评论原文视图</strong>与 <strong>G 商家表</strong>是细节层。F 显示被选中评论的完整信息（商家名、评论日期、评分、用户票数、评论正文），是典型的<strong>细节按需（details-on-demand）</strong>；G 以表格形式列出所有商家的名称、评论数、评分、类别，便于排序与批量浏览。</p>
+<h3 id="va-ecomp-implementation">11.9.5 实现与交互<a class="anchor" href="#va-ecomp-implementation" aria-label="链接">#</a></h3>
+<p>系统是一个<strong>基于 Web 的原型</strong>，用 D3.js、JavaScript、HTML/CSS 实现。选 Web 的原因是同一套代码可以同时在桌面浏览器与手机端运行——2018 年手机端刚开始流行，这类系统的界面该怎么设计本身还很不确定。</p>
+<p>实现上需要四类具体技术：</p>
+<ul>
+<li><strong>碰撞避免（Collision avoidance）</strong>：地图上的饼图字形互相不重叠。</li>
+<li><strong>地图可视化</strong>：底图 + 字形叠加。</li>
+<li><strong>词云布局</strong>：在给定区域内把不同字号的词排满且不重叠。</li>
+<li><strong>平行坐标与桑基图生成</strong>：这两类图都是&quot;按属性把项分到不同轴上再连线&quot;，需要专门的几何计算。</li>
+</ul>
+<p>交互上只有两条，但都是可视化系统的通用范式：</p>
+<ul>
+<li><strong>联动与刷选（Linking &amp; Brushing）</strong>：在一个视图里的操作会更新所有其他视图。在地图上框选两家店，桑基图、时序视图、词云全部切换到这两家店。</li>
+<li><strong>细节按需（Details-on-Demand）</strong>：数值信息用悬停提示（tooltip）显示；点击可展开完整评论原文。</li>
+</ul>
+<p>这两条正好对应 How 里的 Manipulate（选择 + 导航）与 Reduce（嵌入 + 下钻）。注意&quot;联动&quot;本身不改变任何编码，只是把选择集合广播到所有视图——它是多视图系统能称为&quot;协同视图（coordinated views）&quot;的技术前提。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>系统主要基于 Web 实现，依赖 D3.js 这个 JavaScript 平台提供的可视化方案；具体实现上是经典的可视化技术——基于词云的可视化、桑基图等。除了图本身的实现，用户交互也很重要：鼠标悬停时把具体细节展示出来，选择时做相应处理。（2026-12-08 讲稿 01:15:58–01:17:17）</p>
+</div>
+<h3 id="va-ecomp-evaluation">11.9.6 案例研究与用户评估<a class="anchor" href="#va-ecomp-evaluation" aria-label="链接">#</a></h3>
+<p><strong>案例研究</strong>给了一个具体场景：在亚利桑那州立大学（ASU）附近选一家餐厅。用户的工作流是：</p>
+<ol>
+<li>在地图上按位置筛选，得到周边餐厅的概览，锁定了 <strong>Restaurant A</strong>——很受欢迎但价格偏贵。</li>
+<li>打开共同用户视图，发现 A 的顾客同时也喜欢 <strong>Chuck Box</strong> 和 <strong>Original ChopShop</strong>。</li>
+<li>深入时序视图与词云，发现 ChopShop 的人气在上升，而且提供更健康的选项。</li>
+<li>最终做出选择。</li>
+</ol>
+<p>这条工作流的意义在于：它不是&quot;看一张图得出结论&quot;，而是<strong>跨视图逐层下钻</strong>——概览 → 候选 → 对比 → 细节。每一步的输出是下一步的输入，这正是 11.7.2 节迭代回路的真实案例。</p>
+<p><strong>用户评估</strong>采用可视分析领域的主流方案：</p>
+<ol>
+<li>描述系统的使用场景（scenario）；</li>
+<li>根据场景定义用户的工作流（workflow）；</li>
+<li>让用户按工作流执行任务；</li>
+<li>执行完毕后由用户对体验打分。</li>
+</ol>
+<p>评估结果有两个指标：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>效率（Efficiency）</td>
+<td>决策时间减少 <strong>40%</strong></td>
+<td>用户完成同样的选择任务所花的时间显著缩短</td>
+</tr>
+<tr>
+<td>信心（Confidence）</td>
+<td>决策信心提升 <strong>35%</strong></td>
+<td>用户对自己最终选择的把握程度提高（对照标准 Yelp 界面）</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二个指标比第一个更重要：速度提升只说明界面更顺手，而信心提升说明用户<strong>真正获得了足以支撑决策的信息</strong>——这正是 11.8 节&quot;算法解释性与可信度&quot;要解决的问题。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>评估方案是：先描述可视化系统的使用场景，根据场景定义用户的主要活动与工作流，然后用户按工作流执行完毕之后对感受做总结和打分。E-Comp 的结果是：相比直接用 Yelp 做筛选，用 E-Comp 的用户平均选择时间减少了 40%；另一个很重要的指标是用户对自己最后做的决定有没有信心——通过用户调研发现比用 Yelp 筛选之后更有信心。（2026-12-08 讲稿 01:17:18–01:20:08）</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>以 E-Comp 为例说明 How 的四类方法各用在哪里：编码（地图的位置/饼图字形、时序视图的颜色与大小、词云的字号与颜色）、操纵（联动刷选、悬停提示）、分面（两家店并列的时序视图与词云、桑基图的叠加）、约简（筛选面板、共同用户聚合、词云嵌入）。也可能是&quot;如果让你改进 E-Comp，你会加什么视图、为什么&quot;，这种题要写清对应的 {action, target}。</p>
+</div>
+<h2 id="va-vision-to-think">11.10 用视觉来思考<a class="anchor" href="#va-vision-to-think" aria-label="链接">#</a></h2>
+<p>可视分析之所以值得单独作为一个方向，根本理由是<strong>人的视觉带宽极大</strong>：一次扫视就能并行处理整屏的颜色、大小、形状、邻近关系，这种并行处理能力是文字阅读或表格查阅无法比拟的。具体表现有三条：</p>
+<ul>
+<li><strong>人的感知能力非常强</strong>：能一眼看出趋势（trend）、聚簇（cluster）、空缺（gap）、离群点（outlier）；能同时利用颜色、大小、形状、邻近性（proximity）多个通道。</li>
+<li><strong>人的图像记忆又快又大</strong>：看过一遍的图形布局可以在相当长时间内被回忆起来，这使得&quot;在多个视图之间跳转对比&quot;成为可能。</li>
+<li><strong>视觉 + 计算的组合</strong>：可视分析把人的直觉与机器的计算能力接在一起——机器做它擅长的（大规模计算、聚类、相似度），人做他擅长的（模式识别、假设形成、价值判断）。</li>
+</ul>
+<p>由此产生的三类产出是：<strong>解释（Explanations）</strong>、<strong>决策（Decisions）</strong>、<strong>发现（Discoveries）</strong>。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>可视分析是一个从 What-Why-How 三个角度详细设计的方案，总的来说它是一个很跟具体事情相关的方向，很多时候没有特别详尽、特别明确的最终设计方案，需要具体情况具体分析。在可视分析的流程里，我们主要利用的是用户的知识（knowledge）或直觉，来得到更好的可视化方案的最终呈现。（2026-12-08 讲稿 01:20:08–01:21:07）</p>
+</div>
+<h2 id="sec-15">11.11 课程对这一部分的考核方式<a class="anchor" href="#sec-15" aria-label="链接">#</a></h2>
+<p>可视化与交互这两部分在课程里讲得比较&quot;泛&quot;——概念多、技术细节少，因此考核方式以<strong>选择题或简答题</strong>这类文字论述形式为主，<strong>不考太多计算题</strong>。这意味着：</p>
+<ul>
+<li>复习重点是<strong>框架与概念辨析</strong>（What-Why-How 各维度的取值、How 四类方法的归属），而不是推导。</li>
+<li>简答题往往是开放的：&quot;给一个场景，说明你会怎么设计&quot;，只要言之成理即可。</li>
+<li>唯一带一点计算的是科学可视化部分（体渲染、流场可视化），信息可视化与交互部分基本不涉及。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>可视化和交互这部分讲得比较泛，本身不够深入、技术细节不多，所以从考核方式来说会以选择题或者简答题这种文字论述的形式为主，不会考太多计算题。信息可视化以及交互这边更多是简答题类型，可能没有固定答案，言之成理即可，比如提供一种可视化的设计方案。（2026-12-08 讲稿 01:23:27–01:24:26）</p>
+</div>
+
+<nav class="pager"><a class="prev" href="10-infovis.html">← 第 10 章 信息可视化</a><a class="next" href="12-pointing-devices.html">第 12 章 交互技术与指点设备 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

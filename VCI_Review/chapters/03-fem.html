@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 章 连续介质力学与有限元方法简介 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details open><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a><a class="lv3" href="#fem-why-spring-insufficient">3.1 弹簧质点为什么&quot;不够物理&quot;</a><a class="lv3" href="#fem-continuum-start">3.2 连续介质力学的出发点</a><a class="lv3" href="#fem-deformation-gradient">3.2.1 形变梯度</a><a class="lv3" href="#fem-stress-equilibrium">3.2.2 应力张量与运动方程</a><a class="lv3" href="#fem-element-discretization">3.3 空间离散：把连续体切成单元</a><a class="lv3" href="#fem-basis-functions">3.3.1 基函数与插值</a><a class="lv3" href="#fem-energy-discretization">3.4 弹性能量的离散</a><a class="lv3" href="#fem-material-params">3.4.1 材料参数可以由实验测得</a><a class="lv3" href="#fem-io">3.5 有限元的输入与输出</a><a class="lv3" href="#fem-vs-spring-mass">3.6 FEM 与弹簧质点的关系</a><a class="lv3" href="#fem-implicit-euler">3.7 时间积分：隐式欧拉在 FEM 中的地位</a><a class="lv3" href="#fem-linear-fem">3.8 线性有限元与高阶有限元</a><a class="lv3" href="#fem-hessian-assembly">3.9 附录：Hessian 的累加思想如何迁移到有限元</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 3 章 连续介质力学与有限元方法简介</h1>
+<p>第 2 章的弹簧质点系统能跑、够快、也足够稳定，但它把物体的内力限制在&quot;弹簧的连线上&quot;，这与物体作为连续介质的本质相违背。本章把空间离散这一步换成有限元（Finite Element Method, FEM）：能量改由形变给出，内力改由应力张量给出，离散单元改用三角形/四面体。时间离散与数值求解器完全沿用第 2 章，本章不重复。</p>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>本章对应的课件只有两页（p.33–34），讲稿也只有几分钟，因此只搭骨架。边界如下：</p>
+<ul>
+<li>课件只写了 &quot;discretization of elastic energy: (e.g. StVK, Neo-Hookean, ……)&quot; 一行，<strong>没有</strong>给出这两种本构的具体表达式；</li>
+<li>课件<strong>没有</strong>定义 <span class="math-inline">\(\mathbf{F}\)</span>、<span class="math-inline">\(\mu\)</span>、<span class="math-inline">\(\lambda\)</span>，也没给出 <span class="math-inline">\(\boldsymbol{\sigma}\)</span> 与 <span class="math-inline">\(\Psi\)</span> 的关系式，本章按通行定义补充并在原地标明；</li>
+<li>基函数表达式、单元刚度矩阵的组装、能量积分的求积方式，课件均未展开；</li>
+<li>课件 p.35–37 的导数附录属第 2 章内容；累加思想如何迁移到有限元，见 3.9 节。</li>
+</ul>
+</div>
+<h2 id="fem-why-spring-insufficient">3.1 弹簧质点为什么"不够物理"<a class="anchor" href="#fem-why-spring-insufficient" aria-label="链接">#</a></h2>
+<p>第 2 章的弹簧力只沿弹簧方向：设 <span class="math-inline">\(\mathbf{x}_{ij}=\mathbf{x}_j-\mathbf{x}_i\)</span>，则</p>
+<div class="math-display">\[\mathbf{f}_{ij}=-k\left(\|\mathbf{x}_{ij}\|-L\right)\frac{\mathbf{x}_{ij}}{\|\mathbf{x}_{ij}\|}\]</div>
+<p>这意味着一个粒子受到的内力，只能是它周围那几根边上的力的叠加——内力的方向被网格的边&quot;钉死&quot;了。</p>
+<p>而真实的连续介质不是这样：物体内部任意一小块都处在一个应力状态里，周围介质通过这个应力状态对它施力，这个力<strong>可以指向任意方向</strong>，方向与大小由该处的形变决定，而不是由&quot;哪根边连着它&quot;决定。用弹簧去逼近连续介质，等于人为规定&quot;内力只能沿着我连的这些边走&quot;。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>弹簧质点模型认为物体只出现沿弹簧方向的内力，这与物体本身作为一个连续介质的本质相违背；更物理准确的方法要回到物体的连续介质本质，这就是有限元方法。（2026-11-16 讲稿 01:43:27–01:43:56）</p>
+</div>
+<p>需要说清楚的是：&quot;不够物理&quot;不等于&quot;不能用&quot;——它实现简单、并行性好，最前沿的图形学论文里仍在使用（第 2 章 2.9.4 展示的 SIGGRAPH 2021 布料工作即是一例）。它的问题在于<strong>准确性没有保证</strong>：第 1 章 1.6.3 说过，弹簧质点不具备收敛性，网格加密时能量形式本身就变了。</p>
+<h2 id="fem-continuum-start">3.2 连续介质力学的出发点<a class="anchor" href="#fem-continuum-start" aria-label="链接">#</a></h2>
+<p>课件 p.33 的标题就是 &quot;A More physical Way&quot;，第一条写的是 &quot;Based on continuum mechanics&quot;，给出两条式子：</p>
+<div class="math-display">\[\Psi(\mathbf{F})=\mu\,\mathbf{F}:\mathbf{F}+\frac{\lambda}{2}\operatorname{tr}^{2}(\mathbf{F})
+\qquad\text{（Energy from deformation）}\]</div>
+<div class="math-display">\[\rho\ddot{\mathbf{x}}=\nabla\cdot\boldsymbol{\sigma}+\mathbf{f}_{\text{ext}}
+\qquad\text{（Force from stress tensor）}\]</div>
+<p>这两条式子串起来就是连续介质力学的完整链条：</p>
+<div class="math-display">\[\text{形变 }\mathbf{F}\ \longrightarrow\ \text{能量 }\Psi(\mathbf{F})\ \longrightarrow\ \text{应力 }\boldsymbol{\sigma}\ \longrightarrow\ \text{力}\ \longrightarrow\ \text{运动}\]</div>
+<p>对比第 2 章：弹簧质点是&quot;先有弹簧、再有能量&quot;，能量只描述长度变化；连续介质是&quot;先有形变、再有能量&quot;，而形变是一个 3×3 矩阵，比一个标量长度携带的信息多得多——这正是&quot;内力可以沿任意方向&quot;的来源。</p>
+<h3 id="fem-deformation-gradient">3.2.1 形变梯度<a class="anchor" href="#fem-deformation-gradient" aria-label="链接">#</a></h3>
+<p>课件没有定义 <span class="math-inline">\(\mathbf{F}\)</span>。按通行定义：设参考构形（无形变时的形状）中的物质点为 <span class="math-inline">\(\mathbf{X}\)</span>，当前构形中的位置为 <span class="math-inline">\(\mathbf{x}=\phi(\mathbf{X})\)</span>，则<strong>形变梯度（Deformation Gradient）</strong></p>
+<div class="math-display">\[\mathbf{F}=\frac{\partial\mathbf{x}}{\partial\mathbf{X}}\in\mathbb{R}^{3\times 3}\]</div>
+<p>它的含义是：参考构形里的一小段向量 <span class="math-inline">\(\mathrm{d}\mathbf{X}\)</span>，形变后变成 <span class="math-inline">\(\mathrm{d}\mathbf{x}=\mathbf{F}\,\mathrm{d}\mathbf{X}\)</span>。<span class="math-inline">\(\mathbf{F}=\mathbf{I}\)</span> 表示没有形变（纯平移也满足 <span class="math-inline">\(\mathbf{F}=\mathbf{I}\)</span>），<span class="math-inline">\(\mathbf{F}=\mathbf{R}\)</span>（正交阵）表示只有旋转。</p>
+<p>真实的本构模型会把能量写成 <span class="math-inline">\(\mathbf{F}\)</span> 的旋转不变量（例如 <span class="math-inline">\(\mathbf{F}^\top\mathbf{F}\)</span> 的不变量）的组合，这样物体整体转动时能量不变。课件给出的那一行把能量写成 <span class="math-inline">\(\mathbf{F}:\mathbf{F}\)</span>（即 <span class="math-inline">\(\operatorname{tr}(\mathbf{F}^\top\mathbf{F})\)</span>）与 <span class="math-inline">\(\operatorname{tr}^2(\mathbf{F})\)</span> 的组合。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>不要把课件这一行当成完整的本构模型。它是简写：<span class="math-inline">\(\mathbf{F}=\mathbf{I}\)</span> 时该式并不取极小值（对 <span class="math-inline">\(\mathbf{F}\)</span> 求导在 <span class="math-inline">\(\mathbf{F}=\mathbf{I}\)</span> 处不为零），完整的弹性本构需要相应的一次项与常数项来保证&quot;无形变时能量最小&quot;。考试不会要求写出 StVK 或 Neo-Hookean 的具体形式——课件只点名了它们。</p>
+</div>
+<h3 id="fem-stress-equilibrium">3.2.2 应力张量与运动方程<a class="anchor" href="#fem-stress-equilibrium" aria-label="链接">#</a></h3>
+<p>第二条式子是连续介质版本的牛顿第二定律。逐项看：</p>
+<ul>
+<li><span class="math-inline">\(\rho\ddot{\mathbf{x}}\)</span>：单位体积的质量乘以加速度（<span class="math-inline">\(\rho\)</span> 为密度，<span class="math-inline">\(\ddot{\mathbf{x}}\)</span> 为物质点的加速度）；</li>
+<li><span class="math-inline">\(\nabla\cdot\boldsymbol{\sigma}\)</span>：应力张量（Stress Tensor）<span class="math-inline">\(\boldsymbol{\sigma}\in\mathbb{R}^{3\times3}\)</span> 的散度，表示周围介质通过应力作用在这块物质上的<strong>单位体积合力</strong>；</li>
+<li><span class="math-inline">\(\mathbf{f}_{\text{ext}}\)</span>：单位体积的外力（重力、风力等）。</li>
+</ul>
+<p>量纲可以自检：<span class="math-inline">\(\boldsymbol{\sigma}\)</span> 的单位是 Pa（<span class="math-inline">\(\mathrm{N/m^2}\)</span>），散度是 <span class="math-inline">\(\mathrm{N/m^3}\)</span>；<span class="math-inline">\(\rho\ddot{\mathbf{x}}\)</span> 是 <span class="math-inline">\(\mathrm{kg/m^3}\cdot\mathrm{m/s^2}=\mathrm{N/m^3}\)</span>，两边一致。</p>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>课件只写了&quot;Force from stress tensor&quot;，没有给出 <span class="math-inline">\(\boldsymbol{\sigma}\)</span> 与 <span class="math-inline">\(\Psi\)</span> 的关系式。通行做法是：先对 <span class="math-inline">\(\mathbf{F}\)</span> 求导得到第一 Piola–Kirchhoff 应力 <span class="math-inline">\(\mathbf{P}=\partial\Psi/\partial\mathbf{F}\)</span>，再由它推出柯西应力 <span class="math-inline">\(\boldsymbol{\sigma}=\tfrac{1}{J}\mathbf{P}\mathbf{F}^\top\)</span>（<span class="math-inline">\(J=\det\mathbf{F}\)</span> 为体积比）。这一关系属于补充内容，课程不要求推导。</p>
+</div>
+<h2 id="fem-element-discretization">3.3 空间离散：把连续体切成单元<a class="anchor" href="#fem-element-discretization" aria-label="链接">#</a></h2>
+<p>课件 p.33 给出的离散方案按维度列出：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>单元（Element）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1D</td>
+<td>区间（intervals）</td>
+</tr>
+<tr>
+<td>2D</td>
+<td>三角形、正方形（triangles, squares, ……）</td>
+</tr>
+<tr>
+<td>3D</td>
+<td>四面体、立方体（tetrahedra, cubes, ……）</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch03-tet-mesh.png" alt="把一块软体切成四面体单元，右侧放大显示其中一个四面体：能量与内力都在单元上计算，再组装到节点（课件 18-simulation.pdf p.33）" loading="lazy"><figcaption>把一块软体切成四面体单元，右侧放大显示其中一个四面体：能量与内力都在单元上计算，再组装到节点<span class="src">课件 18-simulation.pdf p.33</span></figcaption></figure>
+<p>自由度落在**节点（Node）**上：三维情形每个节点 3 个位移分量，<span class="math-inline">\(n\)</span> 个节点共 <span class="math-inline">\(3n\)</span> 个自由度，与第 2 章的 <span class="math-inline">\(\mathbf{x}\in\mathbb{R}^{3n}\)</span> 一致。讲稿强调的是&quot;把物体离散成很多四面体&quot;，二维则是三角形；离散方式并不唯一，但都遵循&quot;单元 + 节点 + 节点上的未知量&quot;这套结构。</p>
+<h3 id="fem-basis-functions">3.3.1 基函数与插值<a class="anchor" href="#fem-basis-functions" aria-label="链接">#</a></h3>
+<p>离散之后必须回答第 1 章 1.5.1 提出的问题：<strong>在离散表达上如何插值出任意点的量</strong>。课件用三步图给出答案：</p>
+<figure><img src="../assets/images/ch03-basis-functions.png" alt="有限元的插值：(1) 每个节点一个基函数 \Phi_i，只在相邻节点之间非零；(2) 乘上该节点的位移 u_i；(3) 求和得到分段线性函数（课件 18-simulation.pdf p.33）" loading="lazy"><figcaption>有限元的插值：(1) 每个节点一个基函数 <span class="math-inline">\(\Phi_i\)</span>，只在相邻节点之间非零；(2) 乘上该节点的位移 <span class="math-inline">\(u_i\)</span>；(3) 求和得到分段线性函数<span class="src">课件 18-simulation.pdf p.33</span></figcaption></figure>
+<p>即任意点的位移由节点位移线性组合得到：</p>
+<div class="math-display">\[u(\mathbf{x})=\sum_{i}u_i\,\Phi_i(\mathbf{x})\]</div>
+<p>图中的 <span class="math-inline">\(\Phi_i\)</span> 是&quot;帽函数&quot;：在第 <span class="math-inline">\(i\)</span> 个节点处取 1，在相邻节点处取 0，中间线性过渡。三个步骤分别是&quot;基函数 → 按节点位移缩放 → 求和&quot;，求和结果是一条分段线性曲线。课件没有给出 <span class="math-inline">\(\Phi_i\)</span> 的解析表达式，也没有展开单元刚度矩阵的组装。</p>
+<h2 id="fem-energy-discretization">3.4 弹性能量的离散<a class="anchor" href="#fem-energy-discretization" aria-label="链接">#</a></h2>
+<p>课件 p.33 的最后一行是 &quot;discretization of elastic energy: (e.g. StVK, Neo-Hookean, ……)&quot;。它对应的工作是：把连续的能量密度 <span class="math-inline">\(\Psi(\mathbf{F})\)</span> 在每个单元上积分并求和，得到离散总能量</p>
+<div class="math-display">\[E(\mathbf{x})=\sum_{e}\int_{\Omega_e}\Psi(\mathbf{F})\,\mathrm{d}V\]</div>
+<p>再由能量求梯度得到内力。讲稿的表述是：物体离散成四面体之后，在这个体空间内存在可以朝任何方向的、由弹性势能带来的内力，这个内力可以写成弹性势能的梯度（<span class="math-inline">\(\mathbf{f}_{\text{int}}=-\nabla E\)</span>）。</p>
+<p>这一步是 FEM 与弹簧质点最实质的差别：弹簧质点的能量项是&quot;一根边的长度偏离原长的平方&quot;，FEM 的能量项是&quot;一个单元的形变梯度代入本构模型后的积分&quot;。<strong>StVK（Saint Venant–Kirchhoff）与 Neo-Hookean 只是两种本构模型的名字，课件没有展开它们的表达式。</strong></p>
+<h3 id="fem-material-params">3.4.1 材料参数可以由实验测得<a class="anchor" href="#fem-material-params" aria-label="链接">#</a></h3>
+<p>讲稿给出的另一个&quot;更物理&quot;的论据是参数的可测性：弹性势能与<strong>拉伸</strong>和<strong>体积压缩</strong>都有关，而各种材质的拉伸与体积变化可以在实验中测得，于是实验里与材质相关的物理量（讲稿称为拉梅参数）可以直接拿来当作仿真的超参。</p>
+<p>按通行定义补充（课件未定义）：<span class="math-inline">\(\mu\)</span> 是剪切模量，<span class="math-inline">\(\lambda\)</span> 与体积模量 <span class="math-inline">\(K=\lambda+\tfrac{2}{3}\mu\)</span> 相关，二者合称拉梅参数（Lamé Parameters），都可以由杨氏模量与泊松比换算。对比之下，弹簧质点里的刚度 <span class="math-inline">\(k\)</span> 是一个人为设定的超参，不直接对应某个可测量的材料属性。</p>
+<h2 id="fem-io">3.5 有限元的输入与输出<a class="anchor" href="#fem-io" aria-label="链接">#</a></h2>
+<p>把 p.33 的公式与第 2 章的仿真流程合起来，有限元求解器的输入输出可以列成一张表（下表为按课件公式与第 2 章流程整理，课件本身没有给这份清单）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>网格（节点坐标 + 单元连接关系）；材料参数 <span class="math-inline">\(\mu,\lambda\)</span>；初始位置与速度；边界条件（被固定的节点）；外力（重力等）；时间步长 <span class="math-inline">\(h\)</span></td>
+</tr>
+<tr>
+<td>中间量</td>
+<td>每个单元的形变梯度 <span class="math-inline">\(\mathbf{F}\)</span>、单元能量、节点内力 <span class="math-inline">\(-\nabla E\)</span>、全局 Hessian <span class="math-inline">\(H=\partial^2E/\partial\mathbf{x}^2\)</span></td>
+</tr>
+<tr>
+<td>输出</td>
+<td>每个时间步各节点的位置 <span class="math-inline">\(\mathbf{x}(t)\)</span> 与速度 <span class="math-inline">\(\mathbf{v}(t)\)</span>，即形变后的网格；需要时还可输出应力场 <span class="math-inline">\(\boldsymbol{\sigma}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>注意输出与第 2 章完全一样：都是&quot;节点的位置与速度&quot;。差别只在中间量怎么算。</p>
+<h2 id="fem-vs-spring-mass">3.6 FEM 与弹簧质点的关系<a class="anchor" href="#fem-vs-spring-mass" aria-label="链接">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>弹簧质点（第 2 章）</th>
+<th>有限元（本章）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空间离散</td>
+<td>粒子 + 弹簧（边）</td>
+<td>节点 + 单元（三角形/四面体/……）</td>
+</tr>
+<tr>
+<td>能量</td>
+<td><span class="math-inline">\(E=\sum \tfrac{k}{2}(\|\mathbf{x}_{ij}\|-L)^2\)</span></td>
+<td><span class="math-inline">\(E=\sum_e\int_{\Omega_e}\Psi(\mathbf{F})\,\mathrm{d}V\)</span></td>
+</tr>
+<tr>
+<td>内力方向</td>
+<td>只能沿弹簧方向</td>
+<td>单元内任意方向，由应力张量决定</td>
+</tr>
+<tr>
+<td>参数</td>
+<td>刚度 <span class="math-inline">\(k\)</span>（人为设定）</td>
+<td>拉梅参数 <span class="math-inline">\(\mu,\lambda\)</span>（可实验测得）</td>
+</tr>
+<tr>
+<td>时间离散</td>
+<td>显式欧拉 / 隐式欧拉</td>
+<td>显式欧拉 / 隐式欧拉（隐式为主）</td>
+</tr>
+<tr>
+<td>数值求解器</td>
+<td>隐式时：牛顿法 + Hessian</td>
+<td>隐式时：牛顿法 + Hessian</td>
+</tr>
+</tbody>
+</table></div>
+<p>结论只有一句：**FEM 与弹簧质点的差别集中在空间离散化这一块，时间积分与数值求解器原封不动。**课件 p.34 的总结页也是这个结构——三大支柱（spatial discretization / temporal discretization / numerical solver）加上&quot;Spring Mass System: explicit Euler, implicit Euler (and a simple intro to FEM)&quot;。</p>
+<p>课件没有直接比较两者的收敛性。按第 1 章 1.6.3 的定义推断：FEM 的能量表达式来自连续介质力学，网格加密时逼近的是同一个连续问题，因此具备收敛性；弹簧质点不具备。</p>
+<h2 id="fem-implicit-euler">3.7 时间积分：隐式欧拉在 FEM 中的地位<a class="anchor" href="#fem-implicit-euler" aria-label="链接">#</a></h2>
+<p>讲稿的结论非常直接：图形学里已知的物理仿真系统，时间积分上都只用显式欧拉与隐式欧拉（讲稿在此处还提到第三种，转写不清）；FEM 用的同样是隐式欧拉——显式欧拉会爆炸，隐式欧拉稳定甚至能量减少。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>隐式欧拉已经是图形学物理仿真中最普遍、最重要、对软体最有效的时间求解方案，它同样适用于 FEM 以及与碰撞相关的其他势能方法；流体甚至不需要隐式欧拉，用显式欧拉本身就稳定。因此时间积分其实没有那么难，物理仿真现在的核心创新都在提出各种各样的空间离散方法。（2026-11-16 讲稿 01:49:37–01:50:48；2026-11-24 讲稿 00:40:07–00:40:36）</p>
+</div>
+<p>落到实现上，第 2 章 2.8 的目标函数原封不动：</p>
+<div class="math-display">\[g(\mathbf{x})=\frac{1}{2h^{2}}\|\mathbf{x}-\mathbf{y}\|_{M}^{2}+E(\mathbf{x}),\qquad \mathbf{y}=\mathbf{x}^{n}+h\mathbf{v}^{n}+h^{2}M^{-1}\mathbf{f}_{\text{ext}}\]</div>
+<p>牛顿法需要的 <span class="math-inline">\(\nabla E\)</span> 与 <span class="math-inline">\(H=\partial^{2}E/\partial\mathbf{x}^{2}\)</span> 照旧，只是 <span class="math-inline">\(E\)</span> 换成 3.4 的单元能量之和。Lab 4 只要求实现弹簧质点版本；换成 FEM 只需要替换&quot;能量、梯度、Hessian&quot;这三个函数。</p>
+<h2 id="fem-linear-fem">3.8 线性有限元与高阶有限元<a class="anchor" href="#fem-linear-fem" aria-label="链接">#</a></h2>
+<p>讲稿提到：有限元是目前软体仿真中最普遍的一系列方法；入门推荐 GAMES103 后面讲的最简单的<strong>线性有限元</strong>；所谓线性有限元，就是像显式欧拉一样只展开到一阶、只做到一阶精度；当然也可以做二阶精度，但更高阶的有限元更复杂。课件没有展开线性有限元的具体推导。</p>
+<h2 id="fem-hessian-assembly">3.9 附录：Hessian 的累加思想如何迁移到有限元<a class="anchor" href="#fem-hessian-assembly" aria-label="链接">#</a></h2>
+<p>课件 p.35–37 是导数附录：p.35 给出梯度与 Jacobian，p.36 给出 Hessian 并以单根弹簧为例推出切向刚度 <span class="math-inline">\(H_e\)</span>，p.37 给出多弹簧系统的累加</p>
+<div class="math-display">\[H(\mathbf{x})=\sum_{e=\{i,j\}}\begin{bmatrix}H_e &amp; -H_e\\ -H_e &amp; H_e\end{bmatrix},
+\qquad
+\nabla g=\frac{1}{h^{2}}M(\mathbf{x}-\mathbf{y})-\mathbf{f}(\mathbf{x}),
+\qquad
+\frac{\partial^{2}g}{\partial\mathbf{x}^{2}}=\frac{1}{h^{2}}M+H(\mathbf{x})\]</div>
+<p>这些内容在第 2 章 2.11、2.12 已经完整推导并配了 Lab 4 的实现要点，本章不重复。迁移到 FEM 时变的只有一处：<strong>局部块不再来自&quot;一根弹簧&quot;，而来自&quot;一个单元&quot;</strong>——对每个单元算出它对所属节点的 Hessian 块，累加到全局 <span class="math-inline">\(3n\times3n\)</span> 矩阵的对应位置。累加（而不是赋值）这个原则不变，因为一个节点被多个单元共享。</p>
+
+<nav class="pager"><a class="prev" href="02-spring-mass.html">← 第 02 章 弹簧质点系统与时间积分</a><a class="next" href="04-fluid.html">第 04 章 流体仿真 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

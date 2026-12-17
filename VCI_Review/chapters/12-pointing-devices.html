@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章 交互技术与指点设备 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details open><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a><a class="lv3" href="#point-interaction-technique">12.1 交互技术是什么</a><a class="lv3" href="#sec-2">12.1.1 定义与三个要素</a><a class="lv3" href="#sec-3">12.1.2 物理控件与虚拟控件</a><a class="lv3" href="#sec-4">12.1.3 需求 → 设计 → 评估</a><a class="lv3" href="#point-why-hard">12.2 为什么交互技术难设计</a><a class="lv3" href="#sec-5">12.2.1 决策数量惊人</a><a class="lv3" href="#sec-6">12.2.2 个体差异与偏好</a><a class="lv3" href="#sec-7">12.2.3 细节直接决定人的性能</a><a class="lv3" href="#sec-8">12.2.4 三条容易被忽略的工程约束</a><a class="lv3" href="#point-metrics">12.3 怎么评价一个交互技术</a><a class="lv3" href="#sec-9">12.3.1 八项质量指标</a><a class="lv3" href="#sec-10">12.3.2 泛化性</a><a class="lv3" href="#point-affordance">12.4 可供性</a><a class="lv3" href="#sec-11">12.5 指点设备</a><a class="lv3" href="#point-device-definition">12.5.1 定义与核心任务</a><a class="lv3" href="#point-device-table">12.5.2 指点设备的种类</a><a class="lv3" href="#point-cursor-selection">12.5.3 指针光标、文本光标与选中项</a><a class="lv3" href="#point-buttons">12.5.4 指针&quot;按钮&quot;：如何示意&quot;当前位置重要&quot;</a><a class="lv3" href="#sec-12">12.6 历史上的指点设备</a><a class="lv3" href="#point-early-devices">12.6.1 光笔与步进键</a><a class="lv3" href="#point-mouse">12.6.2 鼠标与控制-显示增益曲线</a><a class="lv3" href="#point-clutching">12.6.3 Clutching：抬鼠复位</a><a class="lv3" href="#point-rate-devices">12.6.4 摇杆、跟踪球与 IBM 指点杆</a><a class="lv3" href="#point-graphics-tablet">12.6.5 数位板</a><a class="lv3" href="#point-touch-and-remote">12.6.6 触摸屏、大屏与远程交互</a><a class="lv3" href="#sec-13">12.7 指点设备的设计维度</a><a class="lv3" href="#point-direct-indirect">12.7.1 直接 vs 间接、绝对 vs 相对</a><a class="lv3" href="#point-states">12.7.2 支持多少种状态</a><a class="lv3" href="#sec-14">12.8 Fitts 定律</a><a class="lv3" href="#point-fitts-experiments">12.8.1 实验与拟合</a><a class="lv3" href="#point-fitts-law">12.8.2 数学模型与难度指数</a><a class="lv3" href="#sec-15">12.8.3 自拟示例：用 Fitts 定律比较两种界面改动</a><a class="lv3" href="#sec-16">12.8.4 新版 Fitts 测试与模型的局限</a><a class="lv3" href="#sec-17">12.9 用 Fitts 定律改进指向</a><a class="lv3" href="#point-bubble-cursor">12.9.1 Bubble Cursor</a><a class="lv3" href="#point-drag-and-pop">12.9.2 Drag-and-Pop</a><a class="lv3" href="#sec-18">12.10 改变个人电脑产业的简史</a><a class="lv3" href="#point-sketchpad">12.10.1 Ivan Sutherland 的 Sketchpad（1963）</a><a class="lv3" href="#point-parc-apple">12.10.2 Xerox PARC 与 Apple 的产品化</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 12 章 交互技术、指点设备与 Fitts 定律</h1>
+<p>第 11 章的可视分析把&quot;人&quot;正式拉进了可视化流程，本章把&quot;人怎么操作&quot;这一环单独拿出来讲。课程以**指点设备（pointing device）**为切入例子，是因为它足够具体：鼠标、触摸屏、触控笔都是人人用过的设备，但它们背后的设计权衡（直接还是间接、要不要悬停状态、增益曲线怎么定）很少有人认真想过。本章先给出交互技术的定义与评价指标，再逐个拆解历史上的指点设备，然后用 Fitts 定律把这些设备放到同一把尺子上比较，最后看两个用 Fitts 定律反过来改进指向效率的研究工作，以及一段改变了整个个人电脑产业的简史。</p>
+<p>本章对应课程给出的四项学习目标（课件 25-1.pdf p.2）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>学习目标</th>
+<th>英文</th>
+<th>对应小节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>能阐述交互技术涉及的设计问题</td>
+<td>Articulate design issues regarding interaction techniques</td>
+<td>12.1–12.4、12.7</td>
+</tr>
+<tr>
+<td>能在给定需求与约束下设计一种新的交互技术</td>
+<td>Design a new interaction technique given a set of requirements and constraints</td>
+<td>12.2、12.7、12.9</td>
+</tr>
+<tr>
+<td>能用合适的性能与可用性测试评估交互技术</td>
+<td>Evaluate interaction techniques using the appropriate tests for performance and usability</td>
+<td>12.3、12.8</td>
+</tr>
+<tr>
+<td>能描述重要交互技术的历史演进及影响其普及的因素</td>
+<td>Describe the historical progression of the most important interaction techniques and the factors that impacted their evolution and eventual widespread adoption</td>
+<td>12.6、12.10</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="point-interaction-technique">12.1 交互技术是什么<a class="anchor" href="#point-interaction-technique" aria-label="链接">#</a></h2>
+<h3 id="sec-2">12.1.1 定义与三个要素<a class="anchor" href="#sec-2" aria-label="链接">#</a></h3>
+<p>Foley 与 van Dam 在 1990 年给出的定义至今仍是标准表述：</p>
+<blockquote>
+<p>交互技术（Interaction Technique）是<strong>使用物理输入/输出设备在人机对话中完成某类通用任务的方式</strong>。
+（An interaction technique is a way of using a physical input/output device to perform a generic task in a human-computer dialogue.）</p>
+</blockquote>
+<p>这句话里有三个不能省略的要素：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>英文</th>
+<th>含义</th>
+<th>在本课程里的具体化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>用户</strong></td>
+<td>User</td>
+<td>发起对话的人</td>
+<td>使用产品的人，其能力、偏好、经验差异极大</td>
+</tr>
+<tr>
+<td><strong>任务</strong></td>
+<td>Generic Task</td>
+<td>人想完成的通用操作</td>
+<td>选中、输入文本、移动、缩放……</td>
+</tr>
+<tr>
+<td><strong>设备</strong></td>
+<td>Physical Input/Output Device</td>
+<td>完成任务的物理媒介</td>
+<td>输入：鼠标、键盘、触摸屏；输出：显示器、扬声器</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者缺一不可：只有设备没有任务，就只是一堆硬件；只有任务没有设备，就只是需求文档；把三者连起来的方式才是&quot;交互技术&quot;。同一类任务（选中）配不同设备（鼠标 / 手指 / 激光笔），得到的是三种<strong>不同的交互技术</strong>，它们的性能与体验也完全不同——这正是本章要比较的东西。</p>
+<p>围绕这个定义还有几个配套概念，务必区分清楚：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>英文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户</td>
+<td>User</td>
+<td>将要使用产品的人</td>
+</tr>
+<tr>
+<td>设计者</td>
+<td>Designer</td>
+<td>创造（或设计）产品的人</td>
+</tr>
+<tr>
+<td>实现者</td>
+<td>Implementer / Developer</td>
+<td>同样参与创造（写代码）的人</td>
+</tr>
+<tr>
+<td>用户界面</td>
+<td>User Interface (UI)</td>
+<td>用户使用产品时<strong>遇到的一切</strong></td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>Usability</td>
+<td>衡量 UI 好坏的程度</td>
+</tr>
+<tr>
+<td>输入 / 输出</td>
+<td>Input / Output</td>
+<td><strong>始终从计算机的视角看</strong>：输入是&quot;进&quot;计算机，输出是&quot;从&quot;计算机出来</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一条容易搞反：手写笔在屏幕上写字，笔迹是<strong>输出</strong>（屏幕显示出来的），手的运动是<strong>输入</strong>（进计算机）。</p>
+<h3 id="sec-3">12.1.2 物理控件与虚拟控件<a class="anchor" href="#sec-3" aria-label="链接">#</a></h3>
+<p>交互技术依托的&quot;控件&quot;有两类：</p>
+<ul>
+<li><strong>物理控件（Physical controls）</strong>：键盘按键、旋钮、滑动条、滚轮——真实存在的硬件。</li>
+<li><strong>虚拟控件（Virtual controls）</strong>：图形界面里的复选框、下拉菜单、滑块、按钮——它们是画在屏幕上的图元，但刻意模仿了物理控件的外观（复选框像一个小方框，滑块像一条导轨上的推子）。</li>
+</ul>
+<p>虚拟控件的存在说明交互技术不只属于硬件：<strong>同一种交互技术可以同时有物理实现与屏幕实现</strong>（例如&quot;拖动滑块改变音量&quot;既可以用真实推子，也可以用屏幕滑块）。但两者并不等价——物理控件有真实的力反馈与触觉定位，虚拟控件没有，这是后面 12.7 节&quot;直接 vs 间接&quot;讨论的一部分。</p>
+<h3 id="sec-4">12.1.3 需求 → 设计 → 评估<a class="anchor" href="#sec-4" aria-label="链接">#</a></h3>
+<p>无论设计哪一种交互技术，工作都分三步，顺序不能颠倒：</p>
+<ol>
+<li><strong>描述背景与需求</strong>：说明这是什么情境、要完成什么任务、有什么约束。</li>
+<li><strong>设计</strong>：提出具体的交互技术方案。</li>
+<li><strong>评估</strong>：用合适的测试方法量化它的性能与可用性。</li>
+</ol>
+<p>这三步是人机交互学科的主干（1992 年 ACM SIGCHI 给出的正式定义也是&quot;关于交互系统的设计、评价与实现&quot;）。本章的结构正是这三步：12.2–12.4 讲背景与评价准则，12.5–12.7 讲指点设备的具体设计，12.8 讲评估（以 Fitts 定律为核心）。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>人机交互最核心的三件事：第一是先解释背景、说明需求到底是什么，也就是给定需求——我们需要完成怎样的交互任务；第二是具体设计，该怎么完成这些需求；第三是必须对设计进行评估，比如效率怎么样、成功率怎么样、用户是不是习惯并能记住。（2026-12-14 讲稿 00:05:38–00:06:37）</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>以指点设备为例引入人机交互，就是让大家感受这三件事：先描述这个交互有什么问题、目标是什么；然后对具体的交互手段进行设计，它需要满足一定的需求与约束；最后还要对这个交互手段进行评价。（2026-12-08 讲稿 01:26:05–01:26:44）</p>
+</div>
+<h2 id="point-why-hard">12.2 为什么交互技术难设计<a class="anchor" href="#point-why-hard" aria-label="链接">#</a></h2>
+<p>表面上看交互技术很简单——&quot;鼠标点一下&quot;有什么好设计的？但真正做起来会碰到四类困难。</p>
+<h3 id="sec-5">12.2.1 决策数量惊人<a class="anchor" href="#sec-5" aria-label="链接">#</a></h3>
+<p>一个交互技术要定的东西远比想象的多：按键有几个、每个键在什么状态下触发什么、按下与抬起如何配对、双击的时间阈值是多少、拖拽的起始距离阈值是多少、指针移到边界时怎么办……每一条都会影响人的实际操作结果，而且这些细节<strong>没有一条能凭直觉拍板</strong>，必须靠实验与迭代。</p>
+<h3 id="sec-6">12.2.2 个体差异与偏好<a class="anchor" href="#sec-6" aria-label="链接">#</a></h3>
+<p>用户不是同质的：有人用右手有人用左手，有人手指粗有人手指细，有人习惯高速移动有人习惯慢慢对准，有人已经形成了肌肉记忆（换一套键位就要重新适应）。设计者无法为&quot;平均用户&quot;优化，只能做取舍。</p>
+<h3 id="sec-7">12.2.3 细节直接决定人的性能<a class="anchor" href="#sec-7" aria-label="链接">#</a></h3>
+<p>最典型的例子：<strong>鼠标在桌面上移动 1 英寸，屏幕上的光标该移动多少？</strong> 这个问题没有量化答案。它取决于鼠标移动的速度——移动得越快，光标移动得越多（这叫控制-显示增益，control-display gain，简称 CD gain），而这个映射关系是一条由实验测出来的复杂曲线（见 12.6.2）。同类的问题还有：键盘按住不放多久开始连发、连发速率多少（这一条是课件 p.6 备注里提到的&quot;大家打开鼠标键盘的设定，可以在一定范围内修改反应速度，键盘连击等等的调节&quot;）。</p>
+<h3 id="sec-8">12.2.4 三条容易被忽略的工程约束<a class="anchor" href="#sec-8" aria-label="链接">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>约束</th>
+<th>说明</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>键盘与辅助使用</td>
+<td>不能只支持鼠标，必须同时支持键盘操作与辅助技术（读屏、放大镜、切换开关）</td>
+<td>很多网页按钮只能点不能 Tab 到，键盘用户无法操作</td>
+</tr>
+<tr>
+<td>中止与撤销</td>
+<td>任何交互都要能被中止，任何有副作用的操作都要能撤销</td>
+<td>编辑软件里 Ctrl+Z；游戏里撤销一步会牵动多少状态是复杂设计问题；VR 里如何撤销一次滑动</td>
+</tr>
+<tr>
+<td>本地化与国际化</td>
+<td>界面要适配不同语言与文化</td>
+<td>文字方向从左到右还是从右到左、是否从上到下；同一条文字在德语里比英语长得多，按钮要能容纳不同长度</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>人机交互难，首先因为用户多种多样、各有偏好，设计一个符合大多数用户喜好的交互手段是一个复杂的探索空间；其次这个学科很难量化——用户体验往往是定性的而不是定量的，比如用户移动鼠标一英寸，屏幕上的光标究竟该移动多少，没有一个具体的量化答案。此外还要支持键盘与辅助使用、中止与撤销、国际化。（2026-12-08 讲稿 01:29:41–01:32:32）</p>
+</div>
+<h2 id="point-metrics">12.3 怎么评价一个交互技术<a class="anchor" href="#point-metrics" aria-label="链接">#</a></h2>
+<h3 id="sec-9">12.3.1 八项质量指标<a class="anchor" href="#sec-9" aria-label="链接">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>英文</th>
+<th>衡量什么</th>
+<th>低分的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>效率</td>
+<td>Efficiency (speed)</td>
+<td>完成任务所需的时间或步数</td>
+<td>操作冗长、步骤多</td>
+</tr>
+<tr>
+<td>错误率</td>
+<td>Error rate</td>
+<td>用户产生错误的频率</td>
+<td>误点、误触、选不中</td>
+</tr>
+<tr>
+<td>可学习性</td>
+<td>Learnability</td>
+<td>初次使用时学会的难易</td>
+<td>需要读很长的说明书</td>
+</tr>
+<tr>
+<td>可发现性</td>
+<td>Discoverability</td>
+<td>无需教导就能发现功能</td>
+<td>功能藏得太深，用户根本不知道存在</td>
+</tr>
+<tr>
+<td>可记忆性</td>
+<td>Memorability</td>
+<td>隔一段时间再用还能不能想起来</td>
+<td>快捷键背了就忘</td>
+</tr>
+<tr>
+<td>美学与情绪影响</td>
+<td>Aesthetics &amp; emotional impact</td>
+<td>对用户情感与审美感受的影响</td>
+<td>用起来别扭、廉价</td>
+</tr>
+<tr>
+<td>满意度</td>
+<td>Satisfaction (Pleasurable)</td>
+<td>整体满意程度</td>
+<td>用户抱怨</td>
+</tr>
+<tr>
+<td>与其他交互的一致性</td>
+<td>Consistency with other interactions</td>
+<td>与系统中相似交互是否一致</td>
+<td>同一个软件里 Ctrl+C 和别的操作逻辑相反</td>
+</tr>
+</tbody>
+</table></div>
+<p>这八项彼此<strong>经常冲突</strong>。例如加大按钮能降低错误率（目标变大），但会占用屏幕空间、减少同屏信息量；增加快捷键能提升效率与可记忆性（熟练用户），但会降低可发现性（新手找不到）。评价时必须先明确<strong>任务</strong>与<strong>各指标的相对权重</strong>，不存在&quot;全面更优&quot;的交互技术。</p>
+<h3 id="sec-10">12.3.2 泛化性<a class="anchor" href="#sec-10" aria-label="链接">#</a></h3>
+<p>除质量指标外，还有一个问题：这个交互技术<strong>能用多广</strong>？这就是泛化性（Generalizability），它问四件事（PPTX 隐藏页，幻灯片第 10 页）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>泛化维度</th>
+<th>问题</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用频次</td>
+<td>这个交互能被用多少次？</td>
+<td>一次性设置 vs 每分钟都要用的操作</td>
+</tr>
+<tr>
+<td>应用范围</td>
+<td>能用在不同应用里吗？</td>
+<td>滚动（几乎所有应用都有）vs 某个专业软件的专用手势</td>
+</tr>
+<tr>
+<td>输入取值</td>
+<td>能处理不同类型的输入值吗？</td>
+<td>只能选固定项的下拉菜单 vs 能输入任意数值的文本框</td>
+</tr>
+<tr>
+<td>维度与规模</td>
+<td>输入是几维的？要处理多少个项？</td>
+<td>一维（菜单、滑块）、二维（鼠标）、更高维；从 5 个项里选 vs 从 100 个、1000 个项里选</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一条尤其关键：<strong>从 5 个项里选和从 1000 个项里选，需要的交互技术完全不同</strong>。5 个项可以直接铺开成 5 个按钮；100 个项必须引入搜索、筛选或分组；1000 个项还要再加排序与分页。这正是第 11 章&quot;约简（Reduce）&quot;要解决的问题在交互层面的对应物。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>评价交互技术可以从很多角度：效率（完成任务的时间或步骤）、错误率（比如按钮太小会增加操作难度、带来误操作）、可学习性与可发现性（需要很长的说明书才能学会）、可记忆性（最好让人肢体就能记住，这样操作会变成熟练动作，用户留存率高）、美学、满意度，以及与日常使用习惯的一致性。（2026-12-08 讲稿 01:32:32–01:34:25）</p>
+</div>
+<h2 id="point-affordance">12.4 可供性<a class="anchor" href="#point-affordance" aria-label="链接">#</a></h2>
+<p>前面八项指标都偏&quot;事后测量&quot;。人机交互还有一个更上位的追求——<strong>可供性</strong>（Affordance，也译作功能可见性）。Don Norman 在《设计日常用品》（<em>The Design of Everyday Things</em>）第 9 页给出的定义是：</p>
+<blockquote>
+<p>一个事物<strong>被感知到的与实际的属性</strong>，主要是那些决定&quot;这个事物可能怎么被使用&quot;的根本属性。</p>
+</blockquote>
+<p>它的判据非常直接：<strong>当可供性被利用好时，用户只要看一眼就知道该做什么</strong>。换句话说，好的设计不需要说明书——控件的外观本身就在告诉用户它能怎么用。</p>
+<p>课件给的例子是门：安全门要醒目（很大的红色），让人一眼就知道它是危险时用的、平时不要用；反例是标着&quot;推&quot;的门——人离得远时看不清那个字，但门上有把手，把手的形状强烈暗示&quot;拉&quot;，于是人走过去就拉，结果与门的实际开启方式相反。</p>
+<p>这个例子揭示了可供性的核心机制：<strong>外观暗示的强度会压过文字说明</strong>。文字是&quot;后天的&quot;信息，需要先读再理解；外观暗示是&quot;先天的&quot;信息，直接触发动作倾向。所以交互设计的优先级是：先让外观说对，再考虑要不要加文字。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>如果笼统抽象地只提一个指标，人机交互认为最重要的应该是可供性（功能可见性）：我是不是设计了某种东西，人在交互的时候直觉就能告诉你该怎么用它；或者即使直觉没告诉你，经过一定学习和掌握之后你发现能很熟练地掌握它、它比较适合你。好的设计要帮助用户直接理解该做什么。安全门要设计成很大的红色，让人直观感受到它是危险时使用的；反例是推拉门——人离得远看不清字，但门上有把手，直觉会让人去拉，与它本身是 push 相反。（2026-12-08 讲稿 01:34:26–01:37:41）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>可供性不是&quot;易用性&quot;，也不是&quot;好看&quot;。它指的是<strong>事物本身的属性与人的能力之间形成的可能性关系</strong>——把手&quot;可以被拉&quot;是可供性，把手&quot;看起来可以被拉&quot;是被感知到的可供性。设计的任务是让这两者一致。</p>
+</div>
+<h2 id="sec-11">12.5 指点设备<a class="anchor" href="#sec-11" aria-label="链接">#</a></h2>
+<h3 id="point-device-definition">12.5.1 定义与核心任务<a class="anchor" href="#point-device-definition" aria-label="链接">#</a></h3>
+<p><strong>指点设备（Pointing Device）<strong>是让用户</strong>指明某个特定位置或感兴趣对象</strong>的设备，通常是<strong>后续某个操作的前奏</strong>（allows a user to indicate a particular location or object of interest, typically as a prelude to doing some operation）。课程只讨论二维指点，三维指点设备仍在研究阶段、尚不成熟。</p>
+<p>这个定义里的关键词是&quot;前奏&quot;：指点的目的不是指点本身，而是<strong>选中</strong>（selection）——选中之后才能删除、移动、打开、修改。所以：</p>
+<blockquote>
+<p><strong>指点设备的核心任务是选中。</strong> 相应地，评价指点设备的核心指标就是两条：<strong>能不能准确选中</strong>、<strong>选中要花多少时间</strong>。</p>
+</blockquote>
+<p>最原始的指点设备就是人手——&quot;我要讲什么就指一下&quot;，这是最符合人类直觉的操作。人手进化出来就是适合指指点点的，所以这个交互需求几乎不需要学习成本；也正因为它太自然，指点设备成了人机交互里最值得研究的一类交互技术。</p>
+<h3 id="point-device-table">12.5.2 指点设备的种类<a class="anchor" href="#point-device-table" aria-label="链接">#</a></h3>
+<p>课件列举的设备有：鼠标、跟踪球、笔记本触摸板、手指触摸屏（手机、平板）、触控笔触摸屏、远程传感器（激光笔、Wii 控制器、Kinect）、眼动仪等。把它们放在一张表里对比，是理解后续所有设计权衡的最快方式：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>操纵方式</th>
+<th>直接 / 间接</th>
+<th>绝对 / 相对</th>
+<th>有无 hover</th>
+<th>主要优点</th>
+<th>主要缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鼠标 Mouse</td>
+<td>在桌面上移动</td>
+<td>间接</td>
+<td>相对</td>
+<td>有</td>
+<td>舒适、快、准；增益曲线可调</td>
+<td>需要学习手-眼映射；占桌面空间；需 clutching</td>
+</tr>
+<tr>
+<td>跟踪球 Trackball</td>
+<td>手指拨动球体</td>
+<td>间接</td>
+<td>相对</td>
+<td>有</td>
+<td>不占移动空间；符合人体工学</td>
+<td>手指精细控制要求高</td>
+</tr>
+<tr>
+<td>触摸板 Touchpad</td>
+<td>手指在板面滑动</td>
+<td>间接</td>
+<td>相对（也可配置为绝对）</td>
+<td>有</td>
+<td>集成在笔记本上，无需外设</td>
+<td>手指易疲劳；精度低于鼠标</td>
+</tr>
+<tr>
+<td>步进键 Step keys</td>
+<td>方向键逐格移动</td>
+<td>间接</td>
+<td>相对</td>
+<td>有</td>
+<td>无需额外硬件；与文本编辑天然契合</td>
+<td>离散移动，长距离极慢</td>
+</tr>
+<tr>
+<td>光笔 Lightpen</td>
+<td>笔尖指向屏幕</td>
+<td>直接</td>
+<td>绝对</td>
+<td>无（需触发）</td>
+<td>首次实现&quot;直接指屏幕&quot;</td>
+<td>分辨率低；需举手；&quot;大猩猩臂&quot;</td>
+</tr>
+<tr>
+<td>摇杆（速率控制）Joystick</td>
+<td>推杆，靠倾斜量控制速度</td>
+<td>间接</td>
+<td>相对</td>
+<td>有</td>
+<td>航空与游戏的标准设备</td>
+<td>需持续施力，易疲劳</td>
+</tr>
+<tr>
+<td>摇杆（位置控制）Joystick</td>
+<td>拨到某一位置，靠位置控制</td>
+<td>间接</td>
+<td>绝对</td>
+<td>有</td>
+<td>位置稳定，无回中</td>
+<td>无弹簧回中，位置不易找</td>
+</tr>
+<tr>
+<td>IBM 指点杆 TrackPoint</td>
+<td>按压键盘中央的小红点</td>
+<td>间接</td>
+<td>相对</td>
+<td>有</td>
+<td>手不离键盘</td>
+<td>需要训练；杆的材质很关键</td>
+</tr>
+<tr>
+<td>数位板 Graphics tablet</td>
+<td>笔或游标在板面移动</td>
+<td>直接（对板面）</td>
+<td>绝对</td>
+<td>有（悬停可测）</td>
+<td>高精度；可测按压力与笔角度</td>
+<td>板面与屏幕分离，需手眼协调</td>
+</tr>
+<tr>
+<td>触摸屏（手指）Touchscreen</td>
+<td>手指触屏</td>
+<td>直接</td>
+<td>绝对</td>
+<td>电阻式无；电容式基本无</td>
+<td>最自然、最直接</td>
+<td>精度低（&quot;胖手指&quot;）；手遮挡内容</td>
+</tr>
+<tr>
+<td>触摸屏（触控笔）Touchscreen + stylus</td>
+<td>笔触屏</td>
+<td>直接</td>
+<td>绝对</td>
+<td>磁性笔可有</td>
+<td>比手指精确</td>
+<td>需要随身携带笔</td>
+</tr>
+<tr>
+<td>大屏触摸屏 Large touchscreen</td>
+<td>手指/笔触大屏</td>
+<td>直接</td>
+<td>绝对</td>
+<td>无</td>
+<td>支持多人协作</td>
+<td>多人同时触屏时该响应谁</td>
+</tr>
+<tr>
+<td>远程设备 Remote（激光笔、Wii、Kinect）</td>
+<td>远距离指向或做手势</td>
+<td>直接</td>
+<td>绝对</td>
+<td>无</td>
+<td>无需接触屏幕</td>
+<td><strong>非常不准确</strong>；长时间使用易疲劳</td>
+</tr>
+<tr>
+<td>眼动仪 Eye tracker</td>
+<td>视线方向</td>
+<td>直接</td>
+<td>绝对</td>
+<td>有（注视即指向）</td>
+<td>完全无需手部动作</td>
+<td>精度低；需要校准</td>
+</tr>
+</tbody>
+</table></div>
+<p>读这张表要抓三条主线：</p>
+<ol>
+<li><strong>直接 vs 间接</strong>（12.7.1）：光笔、触摸屏、数位板是直接；鼠标、跟踪球、指点杆是间接。</li>
+<li><strong>绝对 vs 相对</strong>（12.7.1）：直接设备必须绝对定位；间接设备用相对位移。</li>
+<li><strong>状态数</strong>（12.7.2）：鼠标有 hover、有左右键、有滚轮；触摸屏几乎没有 hover；远程设备连&quot;选中&quot;都吃力。</li>
+</ol>
+<h3 id="point-cursor-selection">12.5.3 指针光标、文本光标与选中项<a class="anchor" href="#point-cursor-selection" aria-label="链接">#</a></h3>
+<p>屏幕上其实有<strong>三种不同的位置标记</strong>，初学者最容易把它们混为一谈：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标记</th>
+<th>英文</th>
+<th>含义</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指针光标</td>
+<td>Pointer Cursor（也叫 mouse cursor）</td>
+<td>显示用户<strong>正在指向哪里</strong></td>
+<td>随指点设备移动；形状可变化（箭头、手型、十字）</td>
+</tr>
+<tr>
+<td>文本光标</td>
+<td>Text Cursor</td>
+<td>显示<strong>下一个字符将出现在哪里</strong></td>
+<td>通常是一条竖线，位于两个字符之间</td>
+</tr>
+<tr>
+<td>选中项</td>
+<td>Selection</td>
+<td><strong>下一条命令将作用于哪些项</strong></td>
+<td>是一个高亮区域，通常只有 1 个活动选中</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者早期是<strong>绑定在一起</strong>的：在纯文本界面里，光标位置就是文本光标位置，也就是选中位置。Vim 这类编辑器至今仍保留这种绑定——你只能靠光标位置决定在哪里操作。随着图形界面发展，三者<strong>分离</strong>了：鼠标指针可以停在屏幕任意位置，文本光标停在文本里，选中高亮覆盖一段文字，三者互不干扰。分离带来的好处是&quot;鼠标停在别处待命，文本光标保持在当前编辑位置&quot;。</p>
+<p>选中的两条性质要记住：</p>
+<ul>
+<li><strong>选中项 ≠ 指针位置</strong>。指针只是&quot;现在指着哪&quot;，选中是&quot;下一条命令作用在哪&quot;。</li>
+<li><strong>通常只有 1 个活动选中</strong>（typically, only 1 active selection at a time）。同时存在多个选中集合需要额外机制（多选列表、图层、选择集），代价是复杂度上升。</li>
+<li>选中项通常<strong>与文本光标相连</strong>（selection is usually connected to text cursor）：在文本编辑器里，文本光标在选区的开头或结尾。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>光标最早出现在文字里，用上下左右的步进键控制。早期设备通常把指针和文本光标绑定在一起——用 Vim 这类编辑器的人会发现基本上只能靠光标位置决定在哪里完成工作；后来随着交互的发展，鼠标和文本光标通常可以在两个不同的位置：文本光标表示文字编辑的具体位置，鼠标则保留在某个区域待命，等将来去做具体的选择。指点设备最核心的事情就是服务于&quot;选中&quot;这个任务，选中之后通常还要高亮显示（比如选中的文字用不同颜色标亮）。人机交互真正困难的地方在于<strong>提出方案</strong>——在还没有这些方案的时候要拿出一个方案并让它被用户认同、被大规模使用；一旦推广开，大家反而会觉得&quot;这不是理所当然吗&quot;。（2026-12-08 讲稿 01:41:07–01:43:46）</p>
+</div>
+<h3 id="point-buttons">12.5.4 指针"按钮"：如何示意"当前位置重要"<a class="anchor" href="#point-buttons" aria-label="链接">#</a></h3>
+<p>指针移动本身不携带任何&quot;我关注这里&quot;的信息。要把&quot;当前位置重要&quot;这个意图告诉系统，必须有<strong>按钮</strong>（或触摸）。按钮把连续的指向变成离散的事件，从而把交互状态从&quot;只是移动&quot;切换到&quot;我要操作了&quot;。</p>
+<p><strong>基本事件词汇</strong>（以 JavaScript 的命名为例）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>触发方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MouseDown</code></td>
+<td>按下</td>
+<td>press = &quot;down&quot;</td>
+</tr>
+<tr>
+<td><code>MouseUp</code></td>
+<td>抬起</td>
+<td>release = &quot;up&quot;</td>
+</tr>
+<tr>
+<td>click</td>
+<td>按下 + 抬起</td>
+<td>一次完整的按下与释放</td>
+</tr>
+<tr>
+<td>press &amp; hold</td>
+<td>按下不放</td>
+<td>常用于上下文菜单或持续性操作</td>
+</tr>
+<tr>
+<td>drag</td>
+<td>按下 + 移动</td>
+<td>拖拽，常用于移动对象或框选</td>
+</tr>
+<tr>
+<td>double-click</td>
+<td>按下-抬起-按下-抬起</td>
+<td><strong>不一定</strong>要求很快、也不一定要求在同一位置，取决于实现</td>
+</tr>
+<tr>
+<td>triple-click</td>
+<td>三击</td>
+<td>常用于选中整段/整行</td>
+</tr>
+<tr>
+<td><code>TouchStart</code> / <code>TouchEnd</code></td>
+<td>手指触碰 / 离开屏幕</td>
+<td>触摸屏上的对应事件，也常叫 Touch / Tap</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>修饰与扩展</strong>：</p>
+<ul>
+<li><strong>左右键区分</strong>：鼠标的左键与右键可以触发不同动作（单击 vs 上下文菜单）。</li>
+<li><strong>键盘修饰</strong>：shift-click（加选）、control-drag（复制拖拽）等，用键盘按键改变点击的语义。</li>
+<li><strong>手指计数</strong>：触摸屏上可以跟踪同时有几根手指（第一指、第二指），这是多点触控手势（缩放、旋转）的基础。</li>
+</ul>
+<p>按钮的意义在于<strong>增加了指点与选择任务的丰富程度</strong>：同样是&quot;指着这个位置&quot;，按下-抬起、按住不放、按住并移动、双击，可以是四种完全不同的操作。这些今天习以为常的操作，在历史上都是需要与用户反复磨合才定型的设计。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>最早设计鼠标时就已经开始给鼠标放更多 button，左键和右键可以触发不同的动作，触控笔也经常在侧面放一些 button。这些 button 很重要的意义是增加了指示与选择任务的丰富程度：可以一边按压然后马上释放；可以按压后不抬起保持一个状态（悬停或移动）；可以做双击；可以按压同时移动做与位置相关的操作。（2026-12-08 讲稿 01:44:15–01:46:16）</p>
+</div>
+<h2 id="sec-12">12.6 历史上的指点设备<a class="anchor" href="#sec-12" aria-label="链接">#</a></h2>
+<h3 id="point-early-devices">12.6.1 光笔与步进键<a class="anchor" href="#point-early-devices" aria-label="链接">#</a></h3>
+<p>**光笔（Lightpen）**是历史上第一个具备&quot;指哪点哪&quot;能力的设备，起源于 1950 年代，1963 年的 Sketchpad 让它广为人知。它的工作原理与现代触摸技术完全不同：</p>
+<ul>
+<li>笔的前端装了一个<strong>很小的相机</strong>；</li>
+<li>屏幕上有各种图案，相机捕捉笔尖所对的屏幕图案；</li>
+<li>系统根据**时序（timing）**推算出笔在屏幕上的位置——本质上是&quot;屏幕在什么时刻刷新到这一像素&quot;这一时间信息反推出位置。</li>
+</ul>
+<p>这个方案是在电容屏、电压传感触摸屏出现之前唯一可行的&quot;直接指点&quot;手段。优点是能做大范围的直观移动；缺点有三条：</p>
+<ol>
+<li><strong>分辨率低</strong>：位置靠像素匹配确定，屏幕本身分辨率低，定位精度就低。</li>
+<li><strong>需要把手举在空中</strong>：当时的机器是庞然大物，使用者要长时间保持举手姿势。</li>
+<li><strong>&quot;大猩猩臂&quot;（Gorilla arm）</strong>：长期悬臂操作导致肌肉疲劳。</li>
+</ol>
+<figure><img src="../assets/images/ch12-lightpen.png" alt="光笔的内部结构：前端是镜头（Lens），中间是光电管（Photoelectric Cell），后端是控制按钮（Control Button）与放大器（Amplifier）；屏幕刷新时笔尖对准的像素被镜头捕捉，系统据此反推位置（课件 25-1.pdf p.16）" loading="lazy"><figcaption>光笔的内部结构：前端是镜头（Lens），中间是光电管（Photoelectric Cell），后端是控制按钮（Control Button）与放大器（Amplifier）；屏幕刷新时笔尖对准的像素被镜头捕捉，系统据此反推位置<span class="src">课件 25-1.pdf p.16</span></figcaption></figure>
+<figure><img src="../assets/images/ch12-sketchpad-photo.png" alt="Sketchpad 的工作照片：操作者手持光笔，**左半边是显示线框图形的屏幕**（图里画着椅子、杯子、桌子等线框模型），**右半边是操作者本人**，他身后的面板上排着成列的开关与指示灯；屏幕上方那一排也是开关与旋钮（课件 25-1.pdf p.16）" loading="lazy"><figcaption>Sketchpad 的工作照片：操作者手持光笔，**左半边是显示线框图形的屏幕**（图里画着椅子、杯子、桌子等线框模型），**右半边是操作者本人**，他身后的面板上排着成列的开关与指示灯；屏幕上方那一排也是开关与旋钮<span class="src">课件 25-1.pdf p.16</span></figcaption></figure>
+<p><strong>步进键（Step Keys）<strong>是早期更成功的方案。它通常用来移动</strong>文本光标</strong>（上下左右），也可以移动指针光标。Windows 里有一个典型例子：按 <code>ALT-Space</code> 调出窗口菜单、再按 <code>m</code>、再用方向键，可以移动窗口——此时<strong>指针光标也会跟着移动</strong>。文本编辑里还有 PageUp / PageDown 这类翻页键。</p>
+<p>步进键的特点是<strong>离散</strong>：每按一次移动固定距离，所以移动所需时间与距离成<strong>线性</strong>关系（这一点在 12.8.2 的实验里会再次出现）。它至今仍是键盘用户与文本编辑的基础交互。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>光笔出现在大概 1950 年，在当时非常昂贵；它的设计是前端放一个很小的相机，电脑本身有一个分辨率比较低的屏幕，屏幕上有各种图案，当光笔凑近图案中的某一块时相机捕捉图案，再据此确定光标在屏幕上的位置。不足是一方面屏幕分辨率比较低，另一方面机器是个大块头，使用者往往要举着手保持在空中姿态，会出现类似现在&quot;鼠标手&quot;的问题，当时被戏称为&quot;大猩猩臂&quot;。早期比较成功的是步进键，通常和文字光标一起使用；文本编辑里除了步进还有 PageUp/PageDown 这类翻页功能。（2026-12-08 讲稿 01:46:16–01:49:19）</p>
+</div>
+<h3 id="point-mouse">12.6.2 鼠标与控制-显示增益曲线<a class="anchor" href="#point-mouse" aria-label="链接">#</a></h3>
+<p>鼠标由 Bill English 与 Doug Engelbart 于 1967 年在 SRI（Stanford Research Institute，斯坦福研究院）发明。它的三个优点是<strong>舒适、快、准确</strong>，这三个词也是后面所有设备竞逐的目标。</p>
+<p>鼠标最关键的设计是<strong>控制-显示增益（Control-Display Gain, CD gain）</strong>：屏幕上光标的位移量 ÷ 鼠标的物理位移量。这个增益<strong>不是常数</strong>——鼠标移动得越快，光标移动得越多，映射关系是一条<strong>非线性曲线</strong>。这看起来反直觉，但它解决了一个真实问题：如果增益是常数，用户要么为了移动远距离而把鼠标推出桌面，要么为了精确对准而把鼠标移动得很慢；非线性增益让&quot;快速甩动 → 大幅跨越&quot;和&quot;慢速微调 → 精细对准&quot;两种需求同时满足。</p>
+<p>课件引用的经典研究是 Casiez、Vogel、Balakrishnan、Cockburn 在 <em>Human-Computer Interaction</em> 2008 年第 23 卷第 3 期（pp. 215–250）发表的《The Impact of Control-Display Gain on User Performance in Pointing Tasks》。其中最有意思的是 Windows 与 macOS 走了<strong>两条不同的曲线</strong>：</p>
+<figure><img src="../assets/images/ch12-mouse-gain.png" alt="控制-显示增益曲线对比：横轴是鼠标移动速度（m/s），纵轴是 CD 增益。Windows XP/Vista（b）的增益随速度单调上升并趋于饱和；Mac OS X（c）的增益是非单调的，在 0.25–0.5 m/s 附近达到峰值后反而下降（课件 25-1.pdf p.18）" loading="lazy"><figcaption>控制-显示增益曲线对比：横轴是鼠标移动速度（m/s），纵轴是 CD 增益。Windows XP/Vista（b）的增益随速度单调上升并趋于饱和；Mac OS X（c）的增益是非单调的，在 0.25–0.5 m/s 附近达到峰值后反而下降<span class="src">课件 25-1.pdf p.18</span></figcaption></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>平台</th>
+<th>曲线形状</th>
+<th>设计意图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows XP / Vista</td>
+<td>单调递增并<strong>饱和</strong>（saturating）：慢速时近似线性，快速时增益趋于上限</td>
+<td>屏幕空间有限，光标速度存在上限；用户移动得非常快只意味着&quot;想移动到远处&quot;，而&quot;远处&quot;最大也就是屏幕那么大</td>
+</tr>
+<tr>
+<td>Mac OS X</td>
+<td><strong>非单调</strong>（non-monotonic）：增益先升后降，在中等速度附近达到峰值</td>
+<td>超过峰值速度后增益下降，反过来抑制用户&quot;总是以极高速移动鼠标&quot;的行为</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mac 的非单调设计一度被认为反直觉，但它的好处是避免了用户养成&quot;总是甩鼠标&quot;的习惯——因为甩得再快也不会更快。</p>
+<p>硬件上，鼠标也经历了一次换代：</p>
+<ul>
+<li><strong>滚球鼠标（早期）</strong>：内部有一个滚球，靠<strong>桌面的摩擦力</strong>带动滚球转动，滚球带动一对转轴（X 轴、Y 轴），转轴末端有译码轮，译码轮上的金属导电片与电刷接触，通/断分别对应二进制 1/0，从而产生坐标偏移信号。缺点是滚球容易藏污纳垢、磨损，鼠标移动速度也受限。</li>
+<li><strong>光电鼠标（现在）</strong>：内部有发光二极管（LED）与光学传感器，通过光的反射与桌面纹理的对比来测定位移，完全避免了机械磨损。</li>
+</ul>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件与讲稿把早期鼠标叫&quot;<strong>滚轮</strong>鼠标&quot;，这里的&quot;滚轮&quot;指的是<strong>滚球</strong>（ball），不是今天鼠标上那个用来翻页的<strong>滚轮</strong>（scroll wheel）——别把两者混为一谈。另外，这段&quot;转轴 → 译码轮 → 导电片与电刷 → 通/断对应 1/0&quot;的机械细节出自<strong>课件 p.20（Trackballs）那一页的 PPTX 备注</strong>，讲的是跟踪球里的同一个机构；课件 p.18（Mouse）页面上只有鼠标照片、增益曲线与光电鼠标剖面图，没有这段文字。</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>鼠标物理上移动一英寸、屏幕光标该移动多少，是经历了一阵子人机交互磨合才最终确认的方案。Windows 和苹果最终确定了两条不同的曲线：Windows 认为鼠标移动得慢时光标也慢，前面这一段近似线性；但屏幕空间一共就那么大，所以光标速度有一个上限。苹果的曲线是非单调的——鼠标移动到某个速度时最快，但再超过这个速度反而没那么快，这有点反直觉，但好处是能避免人们经常以非常高的速度去移动鼠标。硬件上，现在的光电鼠标靠内部的发光二极管与光学传感器测定移动；最早的鼠标是滚轮设计，靠磁头判断滚轮转动，所以必须依赖桌面的摩擦力，滚轮还容易藏污纳垢。（2026-12-08 讲稿 01:49:19–01:53:10）</p>
+</div>
+<h3 id="point-clutching">12.6.3 Clutching：抬鼠复位<a class="anchor" href="#point-clutching" aria-label="链接">#</a></h3>
+<p>鼠标是<strong>相对</strong>设备：系统只关心&quot;这一小段时间内鼠标移动了多少&quot;，不关心鼠标在桌面上的绝对位置。于是当鼠标移到桌面边缘时，它就动不了了——必须<strong>把鼠标抬起来、挪回桌面中间、再放下</strong>才能继续移动。这个动作叫 <strong>clutching</strong>（离合），类比汽车的离合器：踩下离合把发动机与车轮断开，松开再接上。触摸板也有同样的问题（手指滑到板子边缘要抬起来再放回去），而<strong>触摸屏没有这个问题</strong>——触摸屏是绝对定位，手指抬起时指针就停在那里，不存在&quot;位置累积&quot;。</p>
+<p>（PPTX 隐藏页，幻灯片第 21 页）</p>
+<p>clutching 看似只是个小麻烦，但它直接影响了增益曲线的设计（<strong>这一句是讲义的推断</strong>：课件与讲稿都没有把两者联系起来）。直觉上的理由是：非线性增益让&quot;快速甩动 → 大幅跨越&quot;成为可能，而甩到桌面边缘后需要抬鼠复位，再慢速微调对准；如果设备不支持 clutching（例如早期不支持抬起的触摸板），增益曲线就必须设计得更保守。</p>
+<h3 id="point-rate-devices">12.6.4 摇杆、跟踪球与 IBM 指点杆<a class="anchor" href="#point-rate-devices" aria-label="链接">#</a></h3>
+<p>**摇杆（Joystick）**广泛用于航空、电脑游戏以及汽车等消费电子。它分两类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>英文</th>
+<th>机构</th>
+<th>控制方式</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>速率控制</td>
+<td>Rate-controlled</td>
+<td>有自动居中弹簧（self-centering springs）</td>
+<td>摇杆的<strong>倾斜量</strong>控制光标移动的<strong>速率</strong></td>
+<td>松手自动回中，光标停止；需要持续施力</td>
+</tr>
+<tr>
+<td>位置控制</td>
+<td>Position-controlled</td>
+<td>无弹簧</td>
+<td>摇杆的<strong>绝对位置</strong>直接对应目标位置</td>
+<td>松手后停在原处；类似收音机调频旋钮、音量旋钮</td>
+</tr>
+</tbody>
+</table></div>
+<p>速率控制摇杆还有一个变体叫<strong>等长摇杆（isometric）</strong>——摇杆<strong>看起来几乎不动</strong>，靠施加的力的大小来控制速率。IBM 指点杆就是这一类。</p>
+<p><strong>跟踪球（Trackball）<strong>相当于把滚球鼠标</strong>倒过来</strong>（课件原文：like an &quot;upside down&quot; mouse）：球固定在机身里，用任意手指拨动。它有三个特点：</p>
+<ul>
+<li><strong>始终是相对设备</strong>（always relative）：只有球的转动量有意义，球本身的绝对角度无意义。</li>
+<li><strong>增益函数与鼠标类似</strong>：速度越快增益越高。</li>
+<li>空间效率高、人体工学好，适合需要长时间精细操作的场景（早期 CAD 工作站、ATM 机、老式手机）。</li>
+</ul>
+<p><strong>IBM 指点杆（IBM Pointing Stick / TrackPoint）<strong>是键盘中央 G、H、B 三键之间的那个小红点。它是一个</strong>速率控制的等长摇杆</strong>：外力使杆下部的陶瓷片发生微小形变，电阻随之变化，电路分析这些电信号就能判断指针的移动方向与速度。它在设计上做过多轮迭代，被形容为&quot;十年的人因工程工作&quot;（10 years of human factors work），关键设计点有四个：</p>
+<ol>
+<li><strong>杆的材质</strong>（material of the stick matters）——材质的摩擦系数直接决定手感；</li>
+<li><strong>按键的位置</strong>（placement of buttons）——按键要放在手指自然够得到的地方；</li>
+<li><strong>传递（增益）函数</strong>（transfer function）——力与光标速度的映射曲线；</li>
+<li><strong>训练</strong>（training helps performance）——用户经过练习后性能明显提升。</li>
+</ol>
+<figure><img src="../assets/images/ch12-pointing-stick.png" alt="IBM 指点杆（TrackPoint）：位于键盘 G、H、B 三个键之间的红色小杆，是一个速率控制的等长摇杆，靠按压的力控制光标移动速度（课件 25-1.pdf p.21）" loading="lazy"><figcaption>IBM 指点杆（TrackPoint）：位于键盘 G、H、B 三个键之间的红色小杆，是一个速率控制的等长摇杆，靠按压的力控制光标移动速度<span class="src">课件 25-1.pdf p.21</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>摇杆广泛出现在游戏与航空模拟器的控制中，最早主要面向飞行驾驶，后来发展到游戏设备；trackball 可以理解为把传统的滚轮鼠标倒过来、用滚轮作为方向控制；trackball 现在用得不多，但曾有一个时期所有 IBM 笔记本都默认搭载这个小红点，甚至有用户因为这个小红点只买 IBM 的笔记本——后来 IBM 笔记本业务卖给联想，联想在这个传统系列上依然保留了小红点。人机交互是设计者与使用者共同促进的方向：设计时很难预测哪种技术最终会普及，所以设计师会提出很多方案，让大众来做最终选择。（2026-12-08 讲稿 01:53:10–01:54:59；2026-12-14 讲稿 00:08:21–00:11:03）</p>
+</div>
+<h3 id="point-graphics-tablet">12.6.5 数位板<a class="anchor" href="#point-graphics-tablet" aria-label="链接">#</a></h3>
+<p>**数位板（Graphics Tablet，又称 digitizer）**的历史可以追溯到 1964 年的 <strong>Rand Tablet</strong>。它的特点是：<strong>笔、游标（puck）或手指在一块表面上移动，但这块表面不是显示屏</strong>。这与触摸屏形成鲜明对比——触摸屏的输入面就是输出面，数位板的输入面与输出面是分离的。</p>
+<p>它主要面向 <strong>CAD/CAM</strong>（计算机辅助设计与制造）这类高精度需求，最初用于捕捉手写与图形输入。相比其他指点设备，它能额外测出两个物理量：</p>
+<ul>
+<li><strong>按压力</strong>（force of press）——笔尖下压的力度；</li>
+<li><strong>笔的角度</strong>（angle of pen）——笔的倾斜角。</li>
+</ul>
+<p>这两个额外维度让用户可以通过改变倾斜角与按压力产生不同效果（笔触粗细、浓淡），这是纯二维位置输入做不到的。</p>
+<figure><img src="../assets/images/ch12-graphics-tablet.png" alt="Rand Tablet 数位板的两件输入工具：**中间偏左是笔（stylus）**，笔身连着一根长线；**右侧是带四个彩色按钮的游标（puck）**，顶上有一个圆形的定位线圈。笔与游标都在板面上移动，板面本身不是显示屏（课件 25-1.pdf p.22）" loading="lazy"><figcaption>Rand Tablet 数位板的两件输入工具：**中间偏左是笔（stylus）**，笔身连着一根长线；**右侧是带四个彩色按钮的游标（puck）**，顶上有一个圆形的定位线圈。笔与游标都在板面上移动，板面本身不是显示屏<span class="src">课件 25-1.pdf p.22</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>画图板（数位板）最早面向高精度设计需求，主要面向 CAD/CAM：最初人们习惯画草图再扫描进机器，后来有了纯数字创作，就需要非常精确的画图手段；数位板不仅可以输入笔划，还可以感知输入时笔的角度，用户可以通过调整倾斜角与按压力实现不同的输入。（2026-12-14 讲稿 00:11:03–00:12:25）</p>
+</div>
+<h3 id="point-touch-and-remote">12.6.6 触摸屏、大屏与远程交互<a class="anchor" href="#point-touch-and-remote" aria-label="链接">#</a></h3>
+<p><strong>触摸屏（Touchscreen）<strong>是目前最广为使用的移动交互手段。它的优势是</strong>最直接</strong>——手指直接碰屏幕上的东西，符合人类最早的交互习惯；缺点是<strong>准确性存在模糊</strong>（手指接触面积大，&quot;胖手指&quot;问题），而且<strong>手会遮挡屏幕内容</strong>。</p>
+<p>手指与触控笔之间存在一组明确的权衡：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>手指</th>
+<th>触控笔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自然度</td>
+<td>高——不需要额外工具</td>
+<td>低——需要拿笔</td>
+</tr>
+<tr>
+<td>准确度</td>
+<td>低</td>
+<td>高</td>
+</tr>
+<tr>
+<td>屏幕可容纳内容</td>
+<td>少——按钮必须做得足够大</td>
+<td>多——可以做小目标</td>
+</tr>
+<tr>
+<td>遮挡</td>
+<td>严重——手指与手掌挡住内容</td>
+<td>轻——笔尖遮挡面积小</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch12-touchscreen.png" alt="触摸屏的&quot;胖手指&quot;问题：这是一张手机备忘录的截图，手指（卡通手）正按在屏幕中间，**手指挡住了下面一整片文字**；屏幕上方那个圆形放大镜把手指附近的文字放大显示出来，让用户能看清自己按到了哪里（课件 25-1.pdf p.23）" loading="lazy"><figcaption>触摸屏的&quot;胖手指&quot;问题：这是一张手机备忘录的截图，手指（卡通手）正按在屏幕中间，**手指挡住了下面一整片文字**；屏幕上方那个圆形放大镜把手指附近的文字放大显示出来，让用户能看清自己按到了哪里<span class="src">课件 25-1.pdf p.23</span></figcaption></figure>
+<p>**大屏触摸屏（Large Touchscreens）**是触摸屏的放大版：投影仪或大电视，竖放或平放（tabletop），典型产品有 Smartboard、最初的 Microsoft Surface（注意不是后来的 Surface 平板）、2015 年的 Microsoft Surface Hub。应用场景是教室、博物馆、小型会议。除了尺寸，<strong>它的核心新问题是&quot;单人还是多人&quot;</strong>：支持多点触控后，多个人可以同时操作，这带来了新的设计问题——<strong>该响应谁的手</strong>。</p>
+<p>**远程交互（Remote interaction with large screens）**指人离屏幕较远时的操作方式。课件专门给了一页激光笔示例（PPTX 隐藏页，幻灯片第 34 页），但那一页除标题与来源外没有文字说明，其要点已并入下表与 12.8.4 节的方向各向异性讨论：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>原理</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>激光笔（laser pointer）</td>
+<td>激光点落在屏幕上的位置即指向位置</td>
+<td>非常不准确；能选中但<strong>不能后续编辑</strong></td>
+</tr>
+<tr>
+<td>荧光笔式指示</td>
+<td>照射屏幕即可选择并编辑</td>
+<td>同上，精度仍受限</td>
+</tr>
+<tr>
+<td>Wii 控制器</td>
+<td>加速度计 + 光学传感器感知运动与指向</td>
+<td>精度有限</td>
+</tr>
+<tr>
+<td>深度相机手势（Kinect）</td>
+<td>深度感知追踪身体与手指</td>
+<td><strong>非常不准确</strong>；需要按键辅助做精确控制；长时间使用<strong>易疲劳</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>这四类的共同结论是：<strong>远程交互都很不准确，所以实践中常用按键来做精确控制；而且长时间操作容易疲劳</strong>，不适合长期交互。</p>
+<figure><img src="../assets/images/ch12-remote.png" alt="远程交互的典型布置：操作者坐在**椅子**上、面前是一张圆桌，手里拿着一个小设备；**右上角是投影出来的大屏幕**（屏上是一幅柱状图），屏幕下方与地面上有成团的线缆。画面里还有三台 CRT 显示器与一张放满杂物的桌子，说明这是实验室环境而不是客厅（课件 25-1.pdf p.25）" loading="lazy"><figcaption>远程交互的典型布置：操作者坐在**椅子**上、面前是一张圆桌，手里拿着一个小设备；**右上角是投影出来的大屏幕**（屏上是一幅柱状图），屏幕下方与地面上有成团的线缆。画面里还有三台 CRT 显示器与一张放满杂物的桌子，说明这是实验室环境而不是客厅<span class="src">课件 25-1.pdf p.25</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>触摸屏最直接符合人类最早的交互习惯，缺点是准确性相比鼠标和步进键存在模糊，需要更好的人机交互设计，而且用手会遮挡屏幕空间。大屏触摸屏要考虑单人还是多人交互，微软从 2015 年开始研究大型多点触控显示屏（Surface Hub），目标是支持多人协作办公。远程控制方面，最简单的激光笔能起到选中某个物体的作用，但选中之后不能后续编辑；后来出现荧光笔，照射屏幕可以起到选择与后续编辑的作用；更常见的是游戏机遥控器与手柄，以及基于深度相机的手势交互。整体来说这些远程操作都非常不准确，所以经常要用按键做精确控制，而且容易疲劳，不利于长期交互。（2026-12-14 讲稿 00:12:25–00:15:46）</p>
+</div>
+<h2 id="sec-13">12.7 指点设备的设计维度<a class="anchor" href="#sec-13" aria-label="链接">#</a></h2>
+<h3 id="point-direct-indirect">12.7.1 直接 vs 间接、绝对 vs 相对<a class="anchor" href="#point-direct-indirect" aria-label="链接">#</a></h3>
+<p>这是指点设备最基本的一组分类。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>直接（Direct）</th>
+<th>间接（Indirect）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>含义</td>
+<td>直接指向屏幕，位置即所指</td>
+<td>移动设备来移动光标，位置由位移累加得到</td>
+</tr>
+<tr>
+<td>典型设备</td>
+<td>光笔、触控笔、手指触摸屏</td>
+<td>鼠标、跟踪球、触摸板、指点杆、步进键</td>
+</tr>
+<tr>
+<td>可见光标</td>
+<td>通常<strong>没有</strong></td>
+<td><strong>必须有</strong></td>
+</tr>
+<tr>
+<td>优点</td>
+<td>更自然、更快</td>
+<td>有光标（形状可作反馈）；增益函数可调，因此可以更准更快；软件可以移动光标位置</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>分辨率低；遮挡内容；手抖（jitter）</td>
+<td>必须学习（手与屏幕的映射关系要靠长期磨合形成惯例）</td>
+</tr>
+</tbody>
+</table></div>
+<p>间接设备还有一个容易被忽略的问题：<strong>移动方向是任意的</strong>（issue – direction of movement, up or down is arbitrary）。课件 p.26 只提出这个问题、没有给答案；下面两个例子是讲义自拟的：鼠标往前推，光标是往上还是往下？触摸板上手指往下滑，是内容滚动还是光标移动？这些都必须靠约定俗成解决，而且不同平台约定不同。</p>
+<p>**绝对（Absolute）vs 相对（Relative）**是与之呼应的另一组分类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>绝对</th>
+<th>相对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>含义</td>
+<td>只有绝对位置有意义</td>
+<td>只有相对位移有意义</td>
+</tr>
+<tr>
+<td>典型设备</td>
+<td>触摸屏、光笔（<strong>直接设备必须是绝对的</strong>）</td>
+<td>鼠标、跟踪球</td>
+</tr>
+<tr>
+<td>特殊</td>
+<td>触摸板<strong>两者皆可</strong>（可配置为绝对或相对）</td>
+<td>——</td>
+</tr>
+</tbody>
+</table></div>
+<p>这两组分类是<strong>呼应的</strong>（不是严格等价）：绝对定位基本对应直接操作，相对定位基本对应间接操作。区别在于：触摸板是间接设备，但可以配置成绝对定位。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>直接指示就是你能直接确定所指物体的位置，直接操纵的是物体的空间位置——光笔、触摸屏、触控笔都属于这一类；间接指示必须通过移动并对历史移动积分才能最终确定位置，鼠标、trackball 都属于这一类。直接设备更自然、可以更快地选取，但精确性有限、用手会遮挡、还会有手抖。间接设备最大的缺点是必须被学习——鼠标移动多远的物理距离在屏幕上应该移动多长的距离，是经过一段时间设计与用户磨合才形成的惯例；它的优势是习惯之后会逐渐更精确、效率也比较好。（2026-12-14 讲稿 00:15:46–00:18:35）</p>
+</div>
+<h3 id="point-states">12.7.2 支持多少种状态<a class="anchor" href="#point-states" aria-label="链接">#</a></h3>
+<p>指点设备除了&quot;选中&quot;之外还能表达多少种状态，是设计上的核心权衡。</p>
+<p><strong>能不能有 hover 状态？</strong> hover 指&quot;指着但没有按下也没有选中&quot;（pointing but not &quot;pressed&quot; or &quot;selected&quot;）——即&quot;有位置但没按下&quot;（location but not pressed）。</p>
+<ul>
+<li><strong>鼠标</strong>：有 hover。悬停可以触发提示、展开菜单、预览。</li>
+<li><strong>触摸屏</strong>：基本没有——手指要么碰着屏幕要么离开，不存在&quot;悬停在屏幕上方某点&quot;的状态。</li>
+<li><strong>磁性触控笔</strong>：可以在触摸屏上实现 hover，因为笔的磁场在接触前就能被感应到。</li>
+</ul>
+<p>hover 看似小功能，但它支撑了大量交互：工具提示、悬停高亮、下拉菜单展开。没有 hover 的设备必须用别的机制替代（长按、点击后显示提示）。</p>
+<p><strong>还有哪些额外维度？</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>说明</th>
+<th>带来的状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按键数</td>
+<td>鼠标左右键 + 滚轮；触控笔侧面的按钮</td>
+<td>每个键都是一条独立的事件通道</td>
+</tr>
+<tr>
+<td>按压力</td>
+<td>屏幕可测按压力（曾被称为 &quot;3D touch&quot;）</td>
+<td>轻按 / 重按</td>
+</tr>
+<tr>
+<td>手指数量</td>
+<td>单点 vs 多点</td>
+<td>单击、双指缩放、三指截屏</td>
+</tr>
+<tr>
+<td>传感方式</td>
+<td>电阻式 vs 电容式 vs 其他</td>
+<td>电阻式<strong>只能单点</strong>；电容式<strong>支持多点</strong></td>
+</tr>
+<tr>
+<td>多人</td>
+<td>大屏上多只手同时触屏</td>
+<td>必须决定响应谁</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>电阻式 vs 电容式</strong>这一条直接改变了产业格局：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>电阻式（Resistive）</th>
+<th>电容式（Capacitive）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原理</td>
+<td>依靠<strong>两层导电材料之间的压力变化</strong>来定位触摸点</td>
+<td>利用<strong>人体电流的干扰</strong>来检测触摸位置</td>
+</tr>
+<tr>
+<td>可用的触物</td>
+<td><strong>任何</strong>触摸物（手指、笔、戴手套都行）</td>
+<td><strong>只能是有导电性的物体</strong>（手指）</td>
+</tr>
+<tr>
+<td>触点数</td>
+<td><strong>只能单点</strong></td>
+<td><strong>支持多点</strong></td>
+</tr>
+<tr>
+<td>手感与透光</td>
+<td>触感较差、透明度较低</td>
+<td>触感好</td>
+</tr>
+<tr>
+<td>结局</td>
+<td>被电容式取代</td>
+<td>成为主流</td>
+</tr>
+</tbody>
+</table></div>
+<p>（原理、触物、手感三行出自课件 p.27 的 PPTX 备注；&quot;只能单点 / 支持多点&quot;与&quot;电阻式最终被电容式取代&quot;出自讲稿，见下方【教师强调】。课件页面上只有一行 &quot;Resistive vs. capacitive vs. other sensing&quot;，没有更细的内容。）</p>
+<p>电阻式最终被电容式取代，<strong>根本原因就是它能支持的状态太少</strong>（只有单点）。这正好印证了&quot;状态数&quot;这条设计维度的重要性。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>除了选取以外，我们往往还要做一些后续操作，所以一个经典问题是：这个指点设备除了做选取以外还能支持多少种不同的状态？过去常见的设计是在设备上提供一些按钮，按钮越多能支持的状态越多，但按钮太多对用户来说既有精确控制的难易度问题，也有学习成本问题。鼠标核心要区分的状态是：这个物体已经被选中还是没有被选中；操作鼠标时是同时按键进行拖拽，还是单纯移动鼠标。触摸屏有单点和多点之分，电阻式只能接受单点触控，电容式能接受多点——电阻式最终被电容式取代，也是状态数带来的后果。（2026-12-14 讲稿 00:19:30–00:21:45）</p>
+</div>
+<h2 id="sec-14">12.8 Fitts 定律<a class="anchor" href="#sec-14" aria-label="链接">#</a></h2>
+<h3 id="point-fitts-experiments">12.8.1 实验与拟合<a class="anchor" href="#point-fitts-experiments" aria-label="链接">#</a></h3>
+<p><strong>出发点</strong>：怎么判断一个输入设备比另一个&quot;更好&quot;？评价指标有速度、准确度、舒适度、可学习性，但它们经常互相冲突，所以必须先明确<strong>任务</strong>与各指标的相对权重。对指点设备而言，核心追求只有两点：<strong>准确选中</strong>与<strong>选中速度</strong>。Fitts 定律正是把这两点统一起来的一个数学模型。</p>
+<p><strong>定性结论（Paul Fitts, 1954）</strong>：一个人把指针移到目标区域所需的时间，是<strong>到目标的距离 D</strong> 与<strong>目标大小 W</strong> 的函数——距离越长、目标越小，所需时间越长。</p>
+<div class="math-display">\[T = f(D/W)\]</div>
+<p>这个结论虽然朴素，但适用范围极广：无论直接设备（手指、光笔）还是间接设备（鼠标、摇杆），只要任务都是&quot;点选&quot;，定律都成立。这也是它成为人机交互经典指标的原因。</p>
+<p><strong>理论模型</strong>：点选过程被拆成两部分（课件 p.30）：</p>
+<div class="math-display">\[\text{Cognitive Processes} + \text{Physical Processes} = \text{Pointing Performance}\]</div>
+<p>即：认知过程（人自身的反应 + 设备的启动时间）加上物理过程（真正执行移动与点击的时间）构成整体的指向性能。</p>
+<ul>
+<li><strong>认知过程</strong>：人自身要有一个反应——看到目标在哪、决定去点它；再加上设备自身的启动时间。这一部分近似一个<strong>与距离和目标大小无关的固定常数</strong>。</li>
+<li><strong>物理过程</strong>：真正执行移动与点击的时间。这一部分与距离正相关、与目标宽度反相关。</li>
+</ul>
+<p><strong>实验（Card, English, Burr, 1978）</strong>：把步进键、文字键、摇杆、鼠标四种设备放在同一组任务下，改变目标距离与目标宽度，测量定位时间（positioning time）。</p>
+<p><strong>实验一：改变距离</strong>。横轴是距离（对数坐标），纵轴是定位时间（正常尺度）：</p>
+<figure><img src="../assets/images/ch12-fitts-distance.png" alt="Card/English/Burr 1978 的距离实验：横轴为目标距离（cm，对数坐标），纵轴为定位时间（s）。鼠标与摇杆在图中近似直线，说明时间随距离的对数增长；步进键在对数坐标下呈现上凸曲线，说明它的时间与距离成线性关系（课件 25-1.pdf p.31）" loading="lazy"><figcaption>Card/English/Burr 1978 的距离实验：横轴为目标距离（cm，对数坐标），纵轴为定位时间（s）。鼠标与摇杆在图中近似直线，说明时间随距离的对数增长；步进键在对数坐标下呈现上凸曲线，说明它的时间与距离成线性关系<span class="src">课件 25-1.pdf p.31</span></figcaption></figure>
+<p>读图要点（这是本图最容易考的地方）：</p>
+<ul>
+<li><strong>鼠标与摇杆</strong>在图中近似<strong>直线</strong>。因为横轴是对数坐标，直线意味着 <span class="math-inline">\(T \propto \log D\)</span>——时间随距离的<strong>对数</strong>增长。这正是 Fitts 定律的形式。</li>
+<li><strong>步进键</strong>在图中是一条<strong>上凸曲线</strong>，看起来像指数增长。但这是对数坐标造成的错觉——真实关系是 <span class="math-inline">\(T \propto D\)</span>，即时间与距离成<strong>线性</strong>关系（每按一次键移动固定距离、多花固定时间）。</li>
+<li>文字键介于两者之间，且在远距离处趋于平缓。</li>
+</ul>
+<p><strong>实验二：改变目标宽度</strong>。同样在对数坐标下，两种设备的定位时间都随目标尺寸的<strong>对数</strong>下降，但下降速度不同：步进键下降得更剧烈，鼠标更平缓。（课件 p.32 页面只写了&quot;随目标尺寸的对数下降&quot;，<strong>没有像 p.31 那样明说&quot;对数坐标&quot;</strong>；但图上横轴刻度 1/2/4/6/8/10 的间距是等比而非等差的，可以看出确实是对数轴。）</p>
+<figure><img src="../assets/images/ch12-fitts-width.png" alt="Card/English/Burr 1978 的宽度实验：横轴为目标尺寸（字符数，对数坐标），纵轴为定位时间（s）。鼠标与摇杆的定位时间都随目标尺寸的对数下降，鼠标下降更平缓（课件 25-1.pdf p.32）" loading="lazy"><figcaption>Card/English/Burr 1978 的宽度实验：横轴为目标尺寸（字符数，对数坐标），纵轴为定位时间（s）。鼠标与摇杆的定位时间都随目标尺寸的对数下降，鼠标下降更平缓<span class="src">课件 25-1.pdf p.32</span></figcaption></figure>
+<p><strong>拟合（Figure 6）</strong>：把 <span class="math-inline">\(\log_2(D/S + 0.5)\)</span> 作为自变量、定位时间作为因变量做最小二乘线性拟合，估计出模型里的两个参数。论文给出的拟合结果为：</p>
+<div class="math-display">\[\text{MOUSE:}\quad T_{\text{pos}} = 1.03 + 0.095\,\log_2\!\left(\frac{D}{S} + 0.5\right)\]</div>
+<div class="math-display">\[\text{JOYSTICK:}\quad T_{\text{pos}} = K_D + 0.1\,\log_2\!\left(\frac{D}{S} + 0.5\right)\]</div>
+<p>其中摇杆的截距 <span class="math-inline">\(K_D\)</span> <strong>随目标距离变化</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>距离 <span class="math-inline">\(D\)</span></th>
+<th>16 cm</th>
+<th>8 cm</th>
+<th>4 cm</th>
+<th>2 cm</th>
+<th>1 cm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(K_D\)</span></td>
+<td>1.68</td>
+<td>1.44</td>
+<td>1.26</td>
+<td>1.12</td>
+<td>1.05</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch12-fitts-fit.png" alt="Card/English/Burr 1978 的拟合结果：横轴为 log2(D/S+0.5)，纵轴为定位时间（s）。两条拟合直线分别是鼠标（截距 1.03，斜率 0.095）与摇杆（斜率 0.1，截距 K_D 随距离取 1.68/1.44/1.26/1.12/1.05）（课件 25-1.pdf p.34）" loading="lazy"><figcaption>Card/English/Burr 1978 的拟合结果：横轴为 log2(D/S+0.5)，纵轴为定位时间（s）。两条拟合直线分别是鼠标（截距 1.03，斜率 0.095）与摇杆（斜率 0.1，截距 K_D 随距离取 1.68/1.44/1.26/1.12/1.05）<span class="src">课件 25-1.pdf p.34</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.34 是<strong>扫描进来的论文截图</strong>，分辨率很低，鼠标斜率那一位数字（0.09<strong>5</strong>）容易看成 0.096——放大对比&quot;0.095&quot;的末位与同一行&quot;(D/S + 0.5)&quot;里的 5 形状一致（顶部是平横杠），而与 <span class="math-inline">\(K_D=1.68\)</span> 里的 6 不同（顶部是弧线）。<strong>但这门课不会考这个数字的记忆</strong>——讲义下文的 ID–<span class="math-inline">\(T\)</span> 表与自拟示例只是演示计算流程。<strong>考试时按题目给出的 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span> 数值算</strong>，不要背 0.095 还是 0.096。</p>
+</div>
+<p><strong>怎么验证模型是否成立</strong>：收集不同设备、不同用户的数据，以 <span class="math-inline">\(\log_2(D/S+0.5)\)</span> 为自变量、时间 <span class="math-inline">\(T\)</span> 为因变量做散点图，看是否呈线性关系；若是，用最小二乘估计 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span>；再检查残差——如果误差较小，就认为实验支撑了这个模型。允许存在区间外的离群点，只要整体误差小即可。</p>
+<p><strong>模型的适用范围与开放问题</strong>：这个模型 1978 年提出时符合当时的实验数据，但它只是<strong>假设</strong>，不是定律。留给大家的思考题是：如果换成步进键，它还符合 <span class="math-inline">\(\log\)</span> 关系吗？直接设备呢？如果要为其他设备设计模型，该怎样用实验验证？</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>费茨定律 1954 年提出，核心发现是点选时间与距离正相关、与目标宽度反相关；由于任务都是点选，它对直接和间接点选设备都有适用性。理论模型上点选过程分两部分：人自身的反应（要看到目标在哪）加上设备的启动时间，以及真正执行点选的物理处理时间。实验用步进键、文字键、摇杆、鼠标，横轴距离用对数坐标、纵轴时间用正常尺度——鼠标和摇杆基本是线性的，说明它们按对数增长；步进键看起来像指数，但因为是对数坐标，事实上它和距离本身是线性关系。宽度实验里鼠标下降趋势缓一些、步进键下降更剧烈。1978 年的论文提出数学模型：认知部分的时间大概是固定常数 a，其余与设备自身反应速度 b 相关；用最小二乘线性拟合估计 a 和 b，误差小就认为实验足以支撑模型。（2026-12-14 讲稿 00:22:44–00:32:23）</p>
+</div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>留给大家的思考：这里提到的摇杆和鼠标都属于间接指点设备，如果换成步进键，它是不是还符合 log 关系？如果是直接设备呢？核心是费茨定律只说了与距离和宽度相关，具体的数学模型是在很多实验中提出的；如果你能给其他指点设备设计某种模型，又该怎样根据实验来验证它。（2026-12-14 讲稿 00:32:53–00:33:54）</p>
+</div>
+<h3 id="point-fitts-law">12.8.2 数学模型与难度指数<a class="anchor" href="#point-fitts-law" aria-label="链接">#</a></h3>
+<p>课件 p.33 给出的是 <strong>Shannon 形式</strong>的 Fitts 定律，也是今天最常用的写法：</p>
+<div class="math-display">\[T = a + b\,\log_2\!\left(\frac{D}{W} + 1\right)\]</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+<th>单位</th>
+<th>取值范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(T\)</span></td>
+<td>完成一次移动并点击所需的<strong>时间</strong></td>
+<td>秒</td>
+<td><span class="math-inline">\(T &gt; 0\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(a\)</span></td>
+<td>启动/停止移动以及点击的<strong>固定开销</strong></td>
+<td>秒</td>
+<td><span class="math-inline">\(a &gt; 0\)</span>，由实验拟合得到</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(b\)</span></td>
+<td>设备的<strong>固有速度</strong>（每比特耗时）</td>
+<td>秒/比特</td>
+<td><span class="math-inline">\(b &gt; 0\)</span>，<span class="math-inline">\(b\)</span> 越小设备越快</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(D\)</span></td>
+<td>指针当前位置到目标的<strong>距离</strong></td>
+<td>与 <span class="math-inline">\(W\)</span> 同单位（像素或毫米）</td>
+<td><span class="math-inline">\(D \ge 0\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(W\)</span></td>
+<td>目标的<strong>宽度</strong>（沿运动方向）</td>
+<td>同上</td>
+<td><span class="math-inline">\(W &gt; 0\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\log_2(D/W+1)\)</span></td>
+<td><strong>难度指数</strong>（Index of Difficulty, ID）</td>
+<td>比特（bit）</td>
+<td><span class="math-inline">\(\mathrm{ID} \ge 0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么是 <span class="math-inline">\(\log_2\)</span></strong>：<span class="math-inline">\(\log_2\)</span> 把比值 <span class="math-inline">\(D/W\)</span> 换算成&quot;信息量&quot;——每移动一个&quot;目标宽度&quot;相当于传递 1 比特信息。这样 <span class="math-inline">\(b\)</span> 的单位就是&quot;秒每比特&quot;，不同设备之间可以直接比较。</p>
+<p><strong>为什么加 1</strong>：保证 <span class="math-inline">\(\mathrm{ID} \ge 0\)</span>。当 <span class="math-inline">\(D \to 0\)</span>（目标就在指针旁边）时 <span class="math-inline">\(\mathrm{ID} \to 0\)</span>，<span class="math-inline">\(T \to a\)</span>，只剩固定开销——这符合直觉。若写成 <span class="math-inline">\(\log_2(D/W)\)</span>，当 <span class="math-inline">\(D &lt; W\)</span>（目标比距离还大）时会得到<strong>负数</strong>，物理上无意义。</p>
+<p><strong>三条直接可用的推论</strong>：</p>
+<ol>
+<li><strong>ID 只取决于比值 <span class="math-inline">\(D/W\)</span></strong>。把 <span class="math-inline">\(D\)</span> 和 <span class="math-inline">\(W\)</span> 同时乘以任意常数 <span class="math-inline">\(k\)</span>，<span class="math-inline">\(\mathrm{ID}\)</span> 完全不变（缩放不变性）。</li>
+<li><strong>&quot;距离加倍、宽度也加倍&quot;时 ID 不变</strong>（PPTX 隐藏页，幻灯片第 39 页）——因为比值没变，所以所需时间也不变。</li>
+<li><strong>距离减半与宽度加倍完全等价</strong>——两者都让比值减半。区别只在于工程上能做到多大幅度：宽度受屏幕空间限制，距离不受限制。</li>
+</ol>
+<p><strong>使用前提</strong>（不满足时模型会失准）：</p>
+<ul>
+<li>目标是矩形或圆形区域，且<strong>宽度沿运动方向度量</strong>；</li>
+<li>用户经过训练（<span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span> 对生手与熟手差别很大）；</li>
+<li>用户采用固定的<strong>速度-准确度权衡</strong>（既不刻意求快也不刻意求准）；</li>
+<li>任务是&quot;移动 + 点击&quot;，不包含拖拽、缩放等复杂操作。</li>
+</ul>
+<p><strong>怎么用</strong>：给定设备（已知 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span>）与界面布局（已知各目标的 <span class="math-inline">\(D\)</span>、<span class="math-inline">\(W\)</span>），可以直接预测每个操作的耗时；反过来，给定可接受的时间预算 <span class="math-inline">\(T\)</span>，可以反推允许的最大 <span class="math-inline">\(D/W\)</span> 比值，从而决定按钮大小与间距。</p>
+<p><strong>ID 与 <span class="math-inline">\(D/W\)</span> 的对应表</strong>（用鼠标的 <span class="math-inline">\(a=1.03\)</span> s、<span class="math-inline">\(b=0.095\)</span> s/bit 计算）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">\(D/W\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+<th>128</th>
+<th>256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID（bit）</td>
+<td>1.000</td>
+<td>1.585</td>
+<td>2.322</td>
+<td>3.170</td>
+<td>4.087</td>
+<td>5.044</td>
+<td>6.022</td>
+<td>7.011</td>
+<td>8.006</td>
+</tr>
+<tr>
+<td><span class="math-inline">\(T\)</span>（s）</td>
+<td>1.125</td>
+<td>1.181</td>
+<td>1.251</td>
+<td>1.331</td>
+<td>1.418</td>
+<td>1.509</td>
+<td>1.602</td>
+<td>1.696</td>
+<td>1.791</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意 <span class="math-inline">\(D/W\)</span> <strong>每翻一倍，ID 增加约 1 比特</strong>，<span class="math-inline">\(T\)</span> 增加约 0.095 s。这就是&quot;目标大小与距离的权衡&quot;的定量形式。</p>
+<figure><img src="../assets/images/ch12-fitts-target.png" alt="Fitts 定律的几何定义：D 是指针当前位置到目标的距离，W 是目标沿运动方向的宽度；两者同单位，ID 只取决于比值 D/W（课件 25-1.pdf p.29）" loading="lazy"><figcaption>Fitts 定律的几何定义：<span class="math-inline">\(D\)</span> 是指针当前位置到目标的距离，<span class="math-inline">\(W\)</span> 是目标沿运动方向的宽度；两者同单位，ID 只取决于比值 <span class="math-inline">\(D/W\)</span><span class="src">课件 25-1.pdf p.29</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p><span class="math-inline">\(a\)</span> 与 <span class="math-inline">\(b\)</span> <strong>不是普适常数</strong>，必须由实验拟合得到，且随设备、用户群体、屏幕尺寸、指针速度设置而变。课件 Figure 6 里摇杆的截距 <span class="math-inline">\(K_D\)</span> 随距离变化（1.05–1.68），正说明&quot;固定开销&quot;这个假设本身只是近似。做计算题时必须先给出 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span> 的数值。</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.33 的通用式是 <span class="math-inline">\(\log_2(D/W+1)\)</span>，而 p.34 的 Figure 6 拟合用的是 1978 年原文的 <span class="math-inline">\(\log_2(D/S+0.5)\)</span>。两者的差别在<strong>常数项</strong>（<span class="math-inline">\(+1\)</span> 与 <span class="math-inline">\(+0.5\)</span>），因此拟合出来的 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span> 数值不能混用：<span class="math-inline">\(a=1.03\)</span>、<span class="math-inline">\(b=0.095\)</span> 是配 <span class="math-inline">\(\log_2(D/S+0.5)\)</span> 拟合出来的。答题时按题目给定的形式计算即可。</p>
+</div>
+<h3 id="sec-15">12.8.3 自拟示例：用 Fitts 定律比较两种界面改动<a class="anchor" href="#sec-15" aria-label="链接">#</a></h3>
+<p>下面这道题是<strong>自拟示例</strong>（不是课件或课程中的原题），用课件 Figure 6 给出的鼠标参数 <span class="math-inline">\(a = 1.03\)</span> s、<span class="math-inline">\(b = 0.095\)</span> s/bit 计算。</p>
+<p><strong>场景</strong>：某绘图软件把&quot;保存&quot;按钮放在屏幕右上角。光标初始位置到该按钮的距离 <span class="math-inline">\(D = 1200\)</span> px，按钮宽度 <span class="math-inline">\(W = 24\)</span> px。现提出两种改进方案：方案 A 把按钮宽度加倍到 <span class="math-inline">\(48\)</span> px；方案 B 把按钮移到光标附近，<span class="math-inline">\(D\)</span> 缩短到 <span class="math-inline">\(200\)</span> px、宽度不变。</p>
+<p><strong>计算</strong>（所有数值已用 Python 验证）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th><span class="math-inline">\(D\)</span>（px）</th>
+<th><span class="math-inline">\(W\)</span>（px）</th>
+<th><span class="math-inline">\(D/W\)</span></th>
+<th><span class="math-inline">\(\mathrm{ID} = \log_2(D/W+1)\)</span>（bit）</th>
+<th><span class="math-inline">\(T = a + b\,\mathrm{ID}\)</span>（s）</th>
+<th>相对现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现状</td>
+<td>1200</td>
+<td>24</td>
+<td>50.00</td>
+<td><span class="math-inline">\(\log_2(51) = 5.672\)</span></td>
+<td><span class="math-inline">\(1.03 + 0.095 \times 5.672 = 1.569\)</span></td>
+<td>——</td>
+</tr>
+<tr>
+<td>A（加宽）</td>
+<td>1200</td>
+<td>48</td>
+<td>25.00</td>
+<td><span class="math-inline">\(\log_2(26) = 4.700\)</span></td>
+<td><span class="math-inline">\(1.03 + 0.095 \times 4.700 = 1.477\)</span></td>
+<td>省 0.092 s（5.9%）</td>
+</tr>
+<tr>
+<td>B（移近）</td>
+<td>200</td>
+<td>24</td>
+<td>8.33</td>
+<td><span class="math-inline">\(\log_2(9.333) = 3.222\)</span></td>
+<td><span class="math-inline">\(1.03 + 0.095 \times 3.222 = 1.336\)</span></td>
+<td>省 0.233 s（14.8%）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mf">1.03</span><span class="p">,</span> <span class="mf">0.095</span>          <span class="c1"># 秒, 秒/比特（课件 Figure 6 的鼠标拟合参数）</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fitts</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">W</span><span class="p">):</span>
+    <span class="n">ID</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">D</span> <span class="o">/</span> <span class="n">W</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>          <span class="c1"># 难度指数，单位 bit</span>
+    <span class="k">return</span> <span class="n">ID</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">ID</span>              <span class="c1"># (ID, T)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">W</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;现状&quot;</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;A 加宽&quot;</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="mi">48</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;B 移近&quot;</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">24</span><span class="p">)]:</span>
+    <span class="n">ID</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">fitts</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: D/W=</span><span class="si">{</span><span class="n">D</span><span class="o">/</span><span class="n">W</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  ID=</span><span class="si">{</span><span class="n">ID</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> bit  T=</span><span class="si">{</span><span class="n">T</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s&quot;</span><span class="p">)</span>
+
+<span class="c1"># 缩放不变性：D 与 W 同乘 k，ID 不变</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">fitts</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">40</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fitts</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="mi">400</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+<span class="c1"># 距离减半 ≡ 宽度加倍</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">fitts</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">10</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fitts</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre>
+<p><strong>结论</strong>：两种方案都能缩短时间，但方案 B（移近）明显更有效。原因是 <span class="math-inline">\(\mathrm{ID}\)</span> 只取决于比值 <span class="math-inline">\(D/W\)</span>：方案 A 把比值从 50 降到 25（降到 1/2），方案 B 把比值从 50 降到 8.33（降到约 1/6）。<strong>&quot;把目标做大&quot;受屏幕空间限制，&quot;把目标移近&quot;不受限制</strong>——这就是为什么弹出菜单（context menu）总是出现在指针旁边，而不是固定在屏幕角落。</p>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：理解、记忆、计算、辨析。能写出公式并说明每个符号的含义与单位；能给定 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span>、<span class="math-inline">\(D\)</span>、<span class="math-inline">\(W\)</span> 计算 <span class="math-inline">\(T\)</span>；能说明 <span class="math-inline">\(\mathrm{ID}\)</span> 只取决于 <span class="math-inline">\(D/W\)</span> 以及由此得到的三条推论；能判断&quot;加宽&quot;与&quot;移近&quot;哪种更有效并说明理由。</p>
+</div>
+<h3 id="sec-16">12.8.4 新版 Fitts 测试与模型的局限<a class="anchor" href="#sec-16" aria-label="链接">#</a></h3>
+<p>Fitts 定律的原始实验用的是两个矩形目标。新版测试做了若干改进（PPTX 隐藏页，幻灯片第 40 页）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>改进 / 局限</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用圆代替两个矩形</td>
+<td><strong>ISO 9241-9 标准</strong>采用圆形目标；圆形的&quot;宽度&quot;定义更明确（直径），避免了矩形目标的宽高歧义</td>
+</tr>
+<tr>
+<td>在非正方形屏幕上拟合变差</td>
+<td>屏幕宽高比不同时，水平与垂直方向的可用距离不同，模型拟合优度下降</td>
+</tr>
+<tr>
+<td>水平与垂直运动难度可能不同</td>
+<td>因为<strong>用的肌肉不同</strong>；Card/English/Burr 1978 的实验对摇杆显示出差异，对鼠标没有</td>
+</tr>
+<tr>
+<td>激光笔研究：垂直方向抖动可达水平的 10 倍</td>
+<td>远程指点设备的方向各向异性尤其严重</td>
+</tr>
+<tr>
+<td>设备本身的性质也会影响</td>
+<td>例如 Contour 的 &quot;RollerMouse Red plus&quot;；即使是跟踪球也存在同样的方向差异</td>
+</tr>
+</tbody>
+</table></div>
+<p>这条&quot;各向异性&quot;是 Fitts 定律最重要的现实修正：<strong>模型里的 <span class="math-inline">\(a\)</span>、<span class="math-inline">\(b\)</span>、甚至 <span class="math-inline">\(W\)</span> 的有效值都随运动方向而变</strong>。因此严格的研究会分别测量水平与垂直方向。</p>
+<h2 id="sec-17">12.9 用 Fitts 定律改进指向<a class="anchor" href="#sec-17" aria-label="链接">#</a></h2>
+<p>有了 Fitts 定律，&quot;如何让指向更快&quot;就有了明确的方向：<strong>减小 <span class="math-inline">\(D\)</span>、增大 <span class="math-inline">\(W\)</span></strong>。两个经典研究分别从这两端入手。</p>
+<h3 id="point-bubble-cursor">12.9.1 Bubble Cursor<a class="anchor" href="#point-bubble-cursor" aria-label="链接">#</a></h3>
+<p><strong>问题</strong>：屏幕上有一批彼此靠近的小目标。传统光标是一个<strong>点</strong>，必须把点精确移到目标上才能选中——目标越小、越密，越难选。</p>
+<p><strong>方法</strong>：把光标换成一个<strong>圆</strong>（称为&quot;区域光标&quot;area cursor，而不是点光标），并且<strong>半径根据目标密度动态调整</strong>，始终保证<strong>恰好覆盖且仅覆盖一个目标</strong>（make cursor into a circle big enough to capture exactly 1 target）。</p>
+<p><strong>为什么有效</strong>：用户不需要把光标移到目标中心，只需要让目标落进气泡里。此时：</p>
+<ul>
+<li><strong>有效宽度 <span class="math-inline">\(W\)</span> 增大</strong>：气泡覆盖的范围比一个点大得多；</li>
+<li><strong>有效距离 <span class="math-inline">\(D\)</span> 减小</strong>：不必移动到目标上，移动到&quot;目标进入气泡&quot;即可。</li>
+</ul>
+<p>按 Fitts 定律，<span class="math-inline">\(D\)</span> 减小且 <span class="math-inline">\(W\)</span> 增大，两个因子同时改善，所以点选效率显著提升。**&quot;恰好覆盖一个&quot;**是这个设计的核心约束：如果气泡覆盖了多个目标，就失去了&quot;唯一确定&quot;的意义，用户仍需二次选择。</p>
+<figure><img src="../assets/images/ch12-bubble-cursor.png" alt="Bubble Cursor：蓝色圆形光标（气泡）覆盖且仅覆盖一个灰色目标，被覆盖的目标高亮为绿色；气泡半径随光标移动持续变化，始终保证只捕获一个目标（课件 25-1.pdf p.35）" loading="lazy"><figcaption>Bubble Cursor：蓝色圆形光标（气泡）覆盖且仅覆盖一个灰色目标，被覆盖的目标高亮为绿色；气泡半径随光标移动持续变化，始终保证只捕获一个目标<span class="src">课件 25-1.pdf p.35</span></figcaption></figure>
+<p><strong>出处</strong>：Tovi Grossman 与 Ravin Balakrishnan，《The bubble cursor: enhancing target acquisition by dynamic resizing of the cursor's activation area》，CHI'05，pp. 281–290。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>Bubble Cursor 把光标变成一个气泡，气泡的半径在你移动光标的时候一直在变化，它恰好等于当前位置到最近那个目标的距离，也就是说这个蓝色的圈一定<strong>覆盖且仅覆盖某一个气泡</strong>。好处是在移动过程中你总是能覆盖某一个物体，点选的距离被大大缩小——原本必须把光标移到物体上，现在只要蓝色圈覆盖了你想要的气泡，按压就能选中，无形中放大了要选的有效区域。按费茨定律看，它<strong>同时减少了距离并增大了宽度</strong>。（2026-12-14 讲稿 00:34:24–00:36:23）</p>
+</div>
+<h3 id="point-drag-and-pop">12.9.2 Drag-and-Pop<a class="anchor" href="#point-drag-and-pop" aria-label="链接">#</a></h3>
+<p><strong>问题</strong>：在<strong>很大的触控屏</strong>上，如果直接套用桌面操作系统的交互，把一个文件拖到回收站或某个文件夹需要<strong>很长的拖拽距离</strong>，对大屏交互非常不友好。</p>
+<p><strong>方法</strong>：<strong>把运动方向上的对象拉近光标</strong>（bring the objects in the direction of movement closer to the cursor）。具体做法是：当用户选中某个文件并开始拖拽时，系统把&quot;可以接收这个文件的那些目标&quot;（文件夹、回收站）临时<strong>复制一份到离该文件更近的位置</strong>，用户只需很短的距离就能完成拖拽。</p>
+<p><strong>为什么有效</strong>：目标<strong>大小不变</strong>（<span class="math-inline">\(W\)</span> 不变），但<strong>距离 <span class="math-inline">\(D\)</span> 明显减小</strong>，所以点选时间下降。</p>
+<figure><img src="../assets/images/ch12-drag-and-pop.png" alt="Drag-and-Pop：在大型触摸屏上拖拽文件时，系统把运动方向上可接收该文件的目标（回收站、文件夹）拉近到光标附近，使拖拽距离大幅缩短（课件 25-1.pdf p.36）" loading="lazy"><figcaption>Drag-and-Pop：在大型触摸屏上拖拽文件时，系统把运动方向上可接收该文件的目标（回收站、文件夹）拉近到光标附近，使拖拽距离大幅缩短<span class="src">课件 25-1.pdf p.36</span></figcaption></figure>
+<p><strong>出处</strong>：P. Baudisch、E. Cutrell、D. Robbins、M. Czerwinski、P. Tandler、B. Bederson、A. Zierlinger，《Drag-and-Pop and Drag-and-Pick: Techniques for Accessing Remote Screen Content on Touch- and Pen-operated Systems》，Interact 2003，Zurich，pp. 57–64。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>在非常大的触控平板上有很多移动物体的需求，如果直接套用电脑上的操作系统，把文件移动到垃圾箱或某个文件夹里，会发现需要拖拽的距离很长，对大屏幕的人机交互非常不友善。从费茨定律出发，可以在用户选择某个文件的同时，把这个文件支持编辑的那些操作全部放到离这个文件相对更近的位置，让用户以非常短的距离完成拖拽和选择。它是明显缩短目标移动距离的情况，虽然最终大小完全一样，但整体也能有效减少人机交互时间。（2026-12-14 讲稿 00:37:02–00:38:14）</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>比较 Bubble Cursor 与 Drag-and-Pop：前者增大 <span class="math-inline">\(W\)</span> 且减小 <span class="math-inline">\(D\)</span>，后者只减小 <span class="math-inline">\(D\)</span>；前者要求目标分布稀疏到&quot;恰好覆盖一个&quot;，后者要求系统能预测拖拽方向。也可以考&quot;给出你自己的改进方案并用 Fitts 定律说明为什么有效&quot;。</p>
+</div>
+<h2 id="sec-18">12.10 改变个人电脑产业的简史<a class="anchor" href="#sec-18" aria-label="链接">#</a></h2>
+<h3 id="point-sketchpad">12.10.1 Ivan Sutherland 的 Sketchpad（1963）<a class="anchor" href="#point-sketchpad" aria-label="链接">#</a></h3>
+<p><strong>Sketchpad</strong> 由 Ivan Sutherland 于 1963 年在麻省理工林肯实验室的 <strong>TX-2 计算机</strong>上开发，是 CAD 领域的一个突破，也是&quot;直接操纵&quot;这一交互范式的起点。它用<strong>光笔</strong>作为指点设备，并且<strong>发明了大量今天仍在使用的交互技术</strong>（PPTX 隐藏页，幻灯片第 43、44 页）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>交互技术</th>
+<th>英文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接操纵</td>
+<td>Direct manipulation</td>
+<td>直接操作屏幕上的图形对象，而不是输入指令</td>
+</tr>
+<tr>
+<td>橡皮筋线</td>
+<td>Rubber Band Lines</td>
+<td>拖拽时线段一端固定、另一端跟随光标，像拉一根橡皮筋</td>
+</tr>
+<tr>
+<td>基于约束的绘图</td>
+<td>Constraint-based drawing</td>
+<td>图形之间维持约束关系：<strong>保持线段的连通性</strong>（maintains connectivity of lines），以及垂直线、水平线约束</td>
+</tr>
+<tr>
+<td>原型-实例绘图</td>
+<td>Prototype-instance drawing</td>
+<td>画一个<strong>主件（master）</strong>，可以生成多个副本；<strong>编辑主件会影响所有副本</strong></td>
+</tr>
+<tr>
+<td>近乎任意的缩放</td>
+<td>Almost arbitrary scaling</td>
+<td>整张图可以几乎任意比例缩放</td>
+</tr>
+<tr>
+<td>大量独立开关与旋钮</td>
+<td>Lots of individual switches and knobs</td>
+<td>用成排的物理开关与旋钮控制绘图操作</td>
+</tr>
+<tr>
+<td>三维绘图与隐藏线消除</td>
+<td>3D drawings, hidden line elimination</td>
+<td>由其他人后来加入 Sketchpad，包括消隐算法</td>
+</tr>
+<tr>
+<td>第一张流程图</td>
+<td>First flow chart – graphical programming</td>
+<td>图形化编程的起点</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>&quot;原型-实例&quot;值得单独强调</strong>：它就是今天面向对象编程里&quot;类与实例&quot;以及设计软件里&quot;组件与实例&quot;的交互版雏形——改一次母版，全部副本同步更新。这个思想在 1963 年就已经以<strong>交互技术</strong>的形式存在了。</p>
+<p>Ivan 的兄弟 <strong>William &quot;Bert&quot; Sutherland</strong> 也参与了这项工作。</p>
+<h3 id="point-parc-apple">12.10.2 Xerox PARC 与 Apple 的产品化<a class="anchor" href="#point-parc-apple" aria-label="链接">#</a></h3>
+<p><strong>Xerox PARC</strong>（Palo Alto Research Center）由施乐公司于 <strong>1970 年</strong>成立，至今仍作为一家半自治的研究实验室存在。它的特殊之处在于<strong>聚集了惊人的人才</strong>——从 SRI（Stanford Research Institute，斯坦福研究院）招来了大批研究者与工程师。</p>
+<figure><img src="../assets/images/ch12-parc.png" alt="施乐 PARC 的标识牌：&quot;PALO ALTO RESEARCH CENTER XEROX&quot;（课件 25-1.pdf p.37）" loading="lazy"><figcaption>施乐 PARC 的标识牌：&quot;PALO ALTO RESEARCH CENTER XEROX&quot;<span class="src">课件 25-1.pdf p.37</span></figcaption></figure>
+<p><strong>1970–1982 年间的发明</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>领域</th>
+<th>发明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬件</td>
+<td><strong>工作站</strong>（workstations）、<strong>激光打印</strong>（laser printing）、<strong>以太网</strong>（Ethernet）；个人电脑 <strong>Xerox Alto</strong>；<strong>位图显示器</strong>（bitmapped displays）</td>
+</tr>
+<tr>
+<td>软件</td>
+<td>许多标准操作系统与系统原理；<strong>面向对象编程</strong>（Smalltalk）；**模型-视图-控制器（MVC）**架构；<strong>Interpress</strong>（一种分辨率无关的图形页面描述语言，是 PostScript 的前身）</td>
+</tr>
+<tr>
+<td>用户界面</td>
+<td><strong>WYSIWYG</strong>（What You See Is What You Get，所见即所得）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>能力陷阱（competency trap）</strong>：PARC 本可以改变整个计算机产业，却错失了大量机会。原因在于&quot;能力陷阱&quot;——过去的成功会阻碍对新机会的判断，导致代价高昂的失败。施乐没有及时把这些发明商业化。</p>
+<p><strong>Apple 的产品化</strong>：施乐当时想投资苹果；作为交换，<strong>乔布斯获得了使用施乐全部想法的权利</strong>。1979 年，乔布斯与他的团队（Bill Atkinson）获准参观并演示 Alto 上的各种程序：</p>
+<ul>
+<li><strong>鼠标</strong>；</li>
+<li><strong>Smalltalk</strong>（Alan Kay 等人开发）的<strong>重叠窗口</strong>（overlapping windows）；</li>
+<li><strong>Bravo</strong> 编辑器的 <strong>WYSIWYG 编辑</strong>。</li>
+</ul>
+<p>1980 年，苹果雇用了 <strong>Larry Tesler</strong>（剪切 / 复制与粘贴的发明者）等一批 PARC 员工。乔布斯与比尔·盖茨都从 PARC 获得了启发，并把 Alto 的元素融入了自己的产品设计。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>施乐在微软和苹果之前是比较著名的电子计算机设计厂商，他们建了 PARC 研究院，在 1970 到 1982 年间有非常多的发明：激光打印机、工作站、最早的以太网协议、历史上第一台个人电脑（引入图形界面与鼠标概念）、位图显示器；软件上有许多操作系统与系统编程原则、面向对象编程、MVC 架构、分辨率独立的图形页面描述语言；交互上提出 WYSIWYG 所见即所得。可惜由于&quot;能力陷阱&quot;——以前的成功可能阻碍新的机会——施乐没能及时把这些产品商业化。当时乔布斯和比尔·盖茨都来到这个公司交流，乔布斯借助合作机会拿到了施乐早期很多设计的使用权限；1980 年苹果雇用了大量施乐 PARC 的员工，带来了 cut/copy/paste 这些经典设计。（2026-12-14 讲稿 00:38:38–00:43:20）</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>简述 Sketchpad 对交互技术的贡献（直接操纵、橡皮筋线、约束绘图、原型-实例）；说明 Xerox PARC 的主要发明与&quot;能力陷阱&quot;的含义；说明施乐与苹果之间的技术转移过程。这类题是纯文字论述，不需要计算。</p>
+</div>
+
+<nav class="pager"><a class="prev" href="11-visual-analytics.html">← 第 11 章 可视分析</a><a class="next" href="13-hci-history-usability.html">第 13 章 交互技术史与可用性评估 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>

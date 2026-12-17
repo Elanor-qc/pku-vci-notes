@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 章 弹簧质点系统与时间积分 · VCI 期末复习</title>
+<link rel="stylesheet" href="../assets/math/katex.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body data-root="..">
+<div class="topbar">
+  <button id="sidebar-toggle" type="button">目录</button>
+  <button type="button" data-search-open>搜索</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="sidebar-head">
+    <a class="sidebar-title" href="../index.html">可视计算与交互概论 · 期末复习</a>
+    <div class="sidebar-sub">第 18–26 讲 · 动画仿真 / 可视化 / 交互</div>
+  </div>
+  <div class="sidebar-tools">
+    <a href="../index.html">首页</a>
+    <a href="../checklist.html">知识清单</a>
+    <button type="button" id="search-open">搜索 (Ctrl+K)</button>
+  </div>
+  <div class="toc">
+    <details><summary>01 动画与物理仿真总览</summary><a href="../chapters/01-sim-overview.html">本章首页</a></details><details open><summary>02 弹簧质点系统与时间积分</summary><a href="../chapters/02-spring-mass.html">本章首页</a><a class="lv3" href="#spring-spatial-discretization">2.1 空间离散化：把连续物体变成粒子和弹簧</a><a class="lv3" href="#spring-energy-hooke">2.2 弹簧势能与胡克定律</a><a class="lv3" href="#spring-temporal-discretization">2.3 时间离散化：把积分变成代数更新</a><a class="lv3" href="#spring-explicit-euler">2.4 显式欧拉</a><a class="lv3" href="#spring-explicit-instability">2.5 显式欧拉为什么会&quot;爆炸&quot;</a><a class="lv3" href="#sec-2">2.5.1 力学直觉：力平衡被打破</a><a class="lv3" href="#sec-3">2.5.2 定量分析：每步能量被精确放大 \((1+h^2\omega^2)\)</a><a class="lv3" href="#spring-error-evaluation">2.6 如何评价一个离散与积分方案</a><a class="lv3" href="#spring-implicit-euler">2.7 隐式欧拉</a><a class="lv3" href="#spring-implicit-derivation">2.7.1 推导：消去速度，得到只含 \(\mathbf{x}^{n+1}\) 的方程</a><a class="lv3" href="#spring-energy-minimization">2.8 隐式欧拉 = 能量最小化</a><a class="lv3" href="#sec-4">2.8.1 构造目标函数</a><a class="lv3" href="#sec-5">2.8.2 为什么 \(\arg\min g\) 就是隐式欧拉</a><a class="lv3" href="#sec-6">2.8.3 为什么这解释了&quot;任意时间步都稳定&quot;</a><a class="lv3" href="#spring-numerical-solver">2.9 数值求解器</a><a class="lv3" href="#spring-newton">2.9.1 牛顿法</a><a class="lv3" href="#spring-newton-bottleneck">2.9.2 牛顿法的三笔代价</a><a class="lv3" href="#spring-linear-solvers">2.9.3 其他求解器</a><a class="lv3" href="#spring-implicit-results">2.9.4 隐式欧拉的效果</a><a class="lv3" href="#spring-worked-example">2.10 自拟示例：两粒子一弹簧的显式欧拉手算</a><a class="lv3" href="#spring-derivatives">2.11 导数附录：梯度、Jacobian、Hessian</a><a class="lv3" href="#spring-gradient">2.11.1 梯度</a><a class="lv3" href="#spring-jacobian-hessian">2.11.2 Jacobian 与 Hessian</a><a class="lv3" href="#spring-hessian-single">2.11.3 单个弹簧的 Hessian</a><a class="lv3" href="#spring-hessian-assembly">2.11.4 多弹簧 Hessian 的组装</a><a class="lv3" href="#spring-lab4">2.12 Lab 4：隐式欧拉 + Hessian 组装的实现</a><a class="lv3" href="#spring-fem-bridge">2.13 与第 3 章的衔接</a></details><details><summary>03 连续介质力学与有限元方法简介</summary><a href="../chapters/03-fem.html">本章首页</a></details><details><summary>04 流体仿真</summary><a href="../chapters/04-fluid.html">本章首页</a></details><details><summary>05 骨骼动画与反向运动学</summary><a href="../chapters/05-skeleton-ik.html">本章首页</a></details><details><summary>06 数据驱动的角色动画</summary><a href="../chapters/06-data-driven-animation.html">本章首页</a></details><details><summary>07 可视化基础与数据类型</summary><a href="../chapters/07-vis-basics.html">本章首页</a></details><details><summary>08 体渲染</summary><a href="../chapters/08-volume-rendering.html">本章首页</a></details><details><summary>09 流场可视化</summary><a href="../chapters/09-flow-vis.html">本章首页</a></details><details><summary>10 信息可视化</summary><a href="../chapters/10-infovis.html">本章首页</a></details><details><summary>11 可视分析</summary><a href="../chapters/11-visual-analytics.html">本章首页</a></details><details><summary>12 交互技术与指点设备</summary><a href="../chapters/12-pointing-devices.html">本章首页</a></details><details><summary>13 交互技术史与可用性评估</summary><a href="../chapters/13-hci-history-usability.html">本章首页</a></details>
+  </div>
+</nav>
+<main class="content">
+  <div class="content-inner">
+<h1 id="sec-1">第 2 章 弹簧质点系统与时间积分</h1>
+<p>上一章把物理仿真拆成&quot;空间离散化 + 时间离散化 + 数值求解器&quot;三块。本章用弹簧质点系统（Spring-Mass System）把这三块完整走一遍：它是课程里第一个能真正跑起来的仿真器，也是布料、软体、有限元（第 3 章）共同的时间积分骨架。本章末尾的 Hessian 组装是 Lab 4 的直接内容。</p>
+<h2 id="spring-spatial-discretization">2.1 空间离散化：把连续物体变成粒子和弹簧<a class="anchor" href="#spring-spatial-discretization" aria-label="链接">#</a></h2>
+<p>真实的布料或软体是连续介质：每一处都有质量、速度、受力，状态是一个无限维的函数，既存不下也算不动。弹簧质点系统的做法是只在有限个采样点上存状态，再用连接采样点的&quot;弹簧&quot;去近似材料内部的弹性。</p>
+<p>每个粒子（particle）是一个四元组：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+<th>维度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\(\mathbf{x}\)</span></td>
+<td>位置（position）</td>
+<td><span class="math-inline">\(\mathbb{R}^3\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\mathbf{v}\)</span></td>
+<td>速度（velocity）</td>
+<td><span class="math-inline">\(\mathbb{R}^3\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(\mathbf{f}\)</span></td>
+<td>力（force calculator）</td>
+<td><span class="math-inline">\(\mathbb{R}^3\)</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\(m\)</span></td>
+<td>质量（mass）</td>
+<td>标量 <span class="math-inline">\(&gt;0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="math-inline">\(n\)</span> 个粒子拼成整个系统：位置、速度、力各自堆成 <span class="math-inline">\(\mathbf{x},\mathbf{v},\mathbf{f}\in\mathbb{R}^{3n}\)</span>，质量写成对角矩阵</p>
+<div class="math-display">\[M=\operatorname{diag}(m_1I_3,\;m_2I_3,\;\dots,\;m_nI_3)\in\mathbb{R}^{3n\times 3n}\]</div>
+<p>之所以叫<strong>空间离散化</strong>（spatial discretization），是因为连续分布的质量被&quot;集中&quot;（lumped）到 <span class="math-inline">\(n\)</span> 个点上，连续分布的弹性势能被&quot;集中&quot;到若干根弹簧上；原本无限维的场 <span class="math-inline">\(\mathbf{x}(\cdot,t)\)</span> 变成了一个 <span class="math-inline">\(3n\)</span> 维向量。离散化的好坏（用多少点、弹簧怎么连、能量公式怎么写）直接决定了仿真&quot;像不像&quot;真实材料，这部分在第 3 章讲有限元（FEM）时会被替换成更物理的版本。</p>
+<figure><img src="../assets/images/ch02-particle-system.png" alt="粒子结构与粒子系统：每个粒子存位置 x、速度 v、力 f、质量 m；n 个粒子按时间步排列成系统状态。课件 18-simulation.pdf p.15" loading="lazy"><figcaption>粒子结构与粒子系统：每个粒子存位置 x、速度 v、力 f、质量 m；n 个粒子按时间步排列成系统状态。<span class="src">课件 18-simulation.pdf p.15</span></figcaption></figure>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>弹簧质点是最简单的仿真器：质量离散在粒子上，势能离散在弹簧上。老师特别指出，&quot;胡克定律本身已经保证了 <span class="math-inline">\(F_{ij}\)</span> 与 <span class="math-inline">\(F_{ji}\)</span> 一定大小相等方向相反，从而保证动量守恒——并不是所有的空间离散化都能保证这一点&quot;。（2026-11-16 讲稿 00:46–00:54）</p>
+</div>
+<h2 id="spring-energy-hooke">2.2 弹簧势能与胡克定律<a class="anchor" href="#spring-energy-hooke" aria-label="链接">#</a></h2>
+<p>记粒子 <span class="math-inline">\(i\)</span> 与 <span class="math-inline">\(j\)</span> 之间的相对位置向量为</p>
+<div class="math-display">\[\mathbf{x}_{ij}=\mathbf{x}_j-\mathbf{x}_i,\qquad d_{ij}=\left\|\mathbf{x}_{ij}\right\|\]</div>
+<p><span class="math-inline">\(\mathbf{x}_{ij}\)</span> 从 <span class="math-inline">\(i\)</span> 指向 <span class="math-inline">\(j\)</span>，<span class="math-inline">\(d_{ij}\)</span> 是弹簧当前长度。弹簧的弹性势能（elastic energy）取胡克定律（Hooke's law）的二次型：</p>
+<div class="math-display">\[E_{ij}=\frac{1}{2}k\left(\left\|\mathbf{x}_{ij}\right\|-l_0\right)^2\]</div>
+<ul>
+<li><span class="math-inline">\(k&gt;0\)</span> 是劲度系数 / 刚度（stiffness），由用户指定，代表材料&quot;硬不硬&quot;；</li>
+<li><span class="math-inline">\(l_0\)</span> 是原长 / 自然长度（rest length），弹簧处于该长度时能量为 0；</li>
+<li>无论拉伸（<span class="math-inline">\(d_{ij}&gt;l_0\)</span>）还是压缩（<span class="math-inline">\(d_{ij}&lt;l_0\)</span>），能量都为正——势能是形变量的抛物线，这正是&quot;弹性&quot;的数学表达。</li>
+</ul>
+<p>弹簧力由势能取负梯度得到。对 <span class="math-inline">\(\mathbf{x}_i\)</span> 求导，注意 <span class="math-inline">\(\mathbf{x}_{ij}\)</span> 中含 <span class="math-inline">\(-\mathbf{x}_i\)</span>，且 <span class="math-inline">\(\dfrac{\partial\left\|\mathbf{x}\right\|}{\partial\mathbf{x}}=\dfrac{\mathbf{x}^\top}{\left\|\mathbf{x}\right\|}\)</span>（推导见 2.11.1），于是</p>
+<div class="math-display">\[\nabla_{\mathbf{x}_i}E_{ij}=k\left(\left\|\mathbf{x}_{ij}\right\|-l_0\right)\frac{-\mathbf{x}_{ij}^\top}{\left\|\mathbf{x}_{ij}\right\|}\]</div>
+<div class="math-display">\[\mathbf{f}_{ij}=-\nabla_{\mathbf{x}_i}E_{ij}=k\left(\left\|\mathbf{x}_{ij}\right\|-l_0\right)\frac{\mathbf{x}_{ij}}{\left\|\mathbf{x}_{ij}\right\|}=-\mathbf{f}_{ji}\]</div>
+<p>这是 <span class="math-inline">\(j\)</span> 作用在 <span class="math-inline">\(i\)</span> 上的力。读这个式子要分清两件事：</p>
+<ul>
+<li><strong>方向</strong>：<span class="math-inline">\(\dfrac{\mathbf{x}_{ij}}{\left\|\mathbf{x}_{ij}\right\|}\)</span> 是单位向量，保证力永远沿弹簧轴向。因为能量只依赖长度 <span class="math-inline">\(d_{ij}\)</span>，而长度对 <span class="math-inline">\(\mathbf{x}_i\)</span> 的梯度天然沿 <span class="math-inline">\(\mathbf{x}_{ij}\)</span> 方向，所以&quot;力沿弹簧方向&quot;不是人为规定的，而是&quot;能量只依赖长度&quot;的必然结果。</li>
+<li><strong>大小与正负</strong>：标量 <span class="math-inline">\(k(d_{ij}-l_0)\)</span> 给出大小与方向。拉伸时为正，力把 <span class="math-inline">\(i\)</span> 拉向 <span class="math-inline">\(j\)</span>；压缩时为负，力把 <span class="math-inline">\(i\)</span> 推离 <span class="math-inline">\(j\)</span>。两种情况都是把系统推回 <span class="math-inline">\(d_{ij}=l_0\)</span>，即势能最低点。</li>
+</ul>
+<p><strong>作用力与反作用力</strong>：<span class="math-inline">\(\mathbf{f}_{ji}=-\mathbf{f}_{ij}\)</span> 来自同一个能量项——<span class="math-inline">\(E_{ij}\)</span> 对 <span class="math-inline">\(\mathbf{x}_i\)</span>、<span class="math-inline">\(\mathbf{x}_j\)</span> 的梯度互为相反数。于是所有内部力之和恒为零：</p>
+<div class="math-display">\[\sum_{i}\mathbf{f}_i^{\text{int}}=\sum_{\{i,j\}}\left(\mathbf{f}_{ij}+\mathbf{f}_{ji}\right)=\mathbf{0}\]</div>
+<p>这正是动量守恒的来源：没有外力时系统总动量不变。这也是弹簧质点相对某些&quot;手工指定力&quot;的离散化方案的重要优势。</p>
+<p><span id="spring-momentum"></span>
+粒子 <span class="math-inline">\(i\)</span> 受到的合力是所有相连弹簧的力加上外力：</p>
+<div class="math-display">\[\mathbf{f}_i=\sum_{j\in N(i)}\mathbf{f}_{ij}+\mathbf{f}_i^{\text{ext}}\]</div>
+<p><span class="math-inline">\(N(i)\)</span> 是与 <span class="math-inline">\(i\)</span> 相连的邻居集合，<span class="math-inline">\(\mathbf{f}_i^{\text{ext}}\)</span> 是外力（重力 <span class="math-inline">\(m_i\mathbf{g}\)</span>、碰撞力、用户拖拽力等）。写成整体形式：<span class="math-inline">\(\mathbf{f}(\mathbf{x})=\mathbf{f}^{\text{ext}}+\mathbf{f}^{\text{int}}(\mathbf{x})\)</span>，其中 <span class="math-inline">\(\mathbf{f}^{\text{int}}(\mathbf{x})=-\dfrac{\mathrm{d}E(\mathbf{x})}{\mathrm{d}\mathbf{x}}\)</span>。</p>
+<figure><img src="../assets/images/ch02-spring-ij.png" alt="弹簧网络与相对位置向量 \mathbf{x}_{ij}：弹簧连接粒子 i、j，x_{ij}=x_j-x_i 从 i 指向 j。课件 18-simulation.pdf p.16" loading="lazy"><figcaption>弹簧网络与相对位置向量 <span class="math-inline">\(\mathbf{x}_{ij}\)</span>：弹簧连接粒子 i、j，<span class="math-inline">\(x_{ij}=x_j-x_i\)</span> 从 i 指向 j。<span class="src">课件 18-simulation.pdf p.16</span></figcaption></figure>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p><span class="math-inline">\(\mathbf{x}_{ij}=\mathbf{x}_j-\mathbf{x}_i\)</span> 是<strong>从 <span class="math-inline">\(i\)</span> 指向 <span class="math-inline">\(j\)</span></strong>，所以 <span class="math-inline">\(\mathbf{f}_{ij}\)</span> 是 <span class="math-inline">\(j\)</span> 拉/推 <span class="math-inline">\(i\)</span> 的力。如果把下标顺序写反（写成 <span class="math-inline">\(\mathbf{x}_i-\mathbf{x}_j\)</span>），力的大小不变但方向整体反号，仿真会&quot;炸&quot;或者直接散架。课件 p.16 用的是 <span class="math-inline">\(\mathbf{x}_{ij}=\mathbf{x}_j-\mathbf{x}_i\)</span>，而附录 p.36 用的是 <span class="math-inline">\(\mathbf{x}_{01}=\mathbf{x}_0-\mathbf{x}_1\)</span>（此时 <span class="math-inline">\(\mathbf{f}_e\)</span> 是粒子 0 受到的力）——两处约定不同但物理一致，做题时一定要先确认自己用的是哪一套。</p>
+</div>
+<h2 id="spring-temporal-discretization">2.3 时间离散化：把积分变成代数更新<a class="anchor" href="#spring-temporal-discretization" aria-label="链接">#</a></h2>
+<p>空间离散之后，剩下的是一组常微分方程：<span class="math-inline">\(\dot{\mathbf{x}}_p=\mathbf{v}_p\)</span>，<span class="math-inline">\(m_p\dot{\mathbf{v}}_p=\mathbf{f}(\mathbf{x}_p,t)\)</span>。课件把它写成两个积分（p.17）：</p>
+<div class="math-display">\[\mathbf{x}_p(t_n)-\mathbf{x}_p(t_{n-1})=\int_{t_{n-1}}^{t_n}\mathbf{v}_p(t)\,\mathrm{d}t,\qquad \mathbf{v}_p(t_n)-\mathbf{v}_p(t_{n-1})=\frac{1}{m}\int_{t_{n-1}}^{t_n}\mathbf{f}(\mathbf{x}_p,t)\,\mathrm{d}t\]</div>
+<p>我们不想真的算积分。几何上，<span class="math-inline">\(\int v\,\mathrm{d}t\)</span> 就是 <span class="math-inline">\(v(t)\)</span> 曲线下的面积；用&quot;宽 <span class="math-inline">\(\Delta t\)</span> × 高 <span class="math-inline">\(v(\text{某个时刻})\)</span>&quot;的矩形去近似它，就得到一阶格式。<strong>取哪个时刻的 <span class="math-inline">\(v\)</span> 作矩形的高，正是显式欧拉与隐式欧拉的全部区别</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>矩形取法</th>
+<th>高</th>
+<th>得到的方法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左端点</td>
+<td><span class="math-inline">\(v(t_n)\)</span></td>
+<td>显式欧拉（explicit / forward Euler）</td>
+<td>右端全是已知量，直接算</td>
+</tr>
+<tr>
+<td>右端点</td>
+<td><span class="math-inline">\(v(t_{n+1})\)</span></td>
+<td>隐式欧拉（implicit / backward Euler）</td>
+<td>右端含未知量，需要解方程</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="../assets/images/ch02-explicit-rect.png" alt="显式欧拉的矩形近似：用左端点高度 v(t_{n-1})\Delta t 代替曲线下面积。课件 18-simulation.pdf p.18" loading="lazy"><figcaption>显式欧拉的矩形近似：用左端点高度 <span class="math-inline">\(v(t_{n-1})\Delta t\)</span> 代替曲线下面积。<span class="src">课件 18-simulation.pdf p.18</span></figcaption></figure>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>课件 p.18 的图用 <span class="math-inline">\(t_{n-1}\to t_n\)</span> 标注，p.19 的算法与 p.23 的隐式欧拉用 <span class="math-inline">\(t_n\to t_{n+1}\)</span>。两种下标只是记号，本章统一用 <span class="math-inline">\(t_n\to t_{n+1}\)</span>，并记 <span class="math-inline">\(h=\Delta t\)</span>。</p>
+</div>
+<h2 id="spring-explicit-euler">2.4 显式欧拉<a class="anchor" href="#spring-explicit-euler" aria-label="链接">#</a></h2>
+<p>显式欧拉在 <span class="math-inline">\(t_n\to t_{n+1}\)</span> 这一步里，全部使用 <span class="math-inline">\(t_n\)</span> 时刻的已知量：</p>
+<div class="math-display">\[\mathbf{x}^{n+1}=\mathbf{x}^{n}+h\,\mathbf{v}^{n},\qquad \mathbf{v}^{n+1}=\mathbf{v}^{n}+\frac{h}{m}\mathbf{f}^{n}\]</div>
+<p>整体形式（用质量矩阵 <span class="math-inline">\(M\)</span> 统一所有粒子）：</p>
+<div class="math-display">\[\mathbf{x}^{n+1}=\mathbf{x}^{n}+h\,\mathbf{v}^{n},\qquad \mathbf{v}^{n+1}=\mathbf{v}^{n}+h\,M^{-1}\mathbf{f}\left(\mathbf{x}^{n}\right)\]</div>
+<p>注意 <span class="math-inline">\(\mathbf{f}^n=\mathbf{f}(\mathbf{x}^n)\)</span> 是<strong>当前位置</strong>算出来的力，&quot;显式&quot;（explicit）正是指右端不含任何待求量。完整的仿真循环（课件 p.19）：</p>
+<pre><code class="hl">for 每个时间步 n -&gt; n+1:
+    for 每个粒子 i:
+        f_i = 0
+        for 每根与 i 相连的弹簧 (i, j):
+            x_ij = x_j - x_i
+            f_i += k * (|x_ij| - l0) * x_ij / |x_ij|      # 用当前位置算力
+        f_i += f_i^ext                                    # 重力、碰撞等
+        x_i &lt;- x_i + v_i * dt                             # 先更新位置（用旧速度）
+        v_i &lt;- v_i + (f_i / m_i) * dt                     # 再更新速度（用刚算出的力）
+</code></pre>
+<p><strong>必须先算力、再更新</strong>：位置和速度都要用 <span class="math-inline">\(t_n\)</span> 的旧值。如果先更新位置再用新位置算力、再用新算的力更新速度，就变成了辛欧拉（symplectic Euler），数值行为完全不同（它在一阶精度下能量有界，不会像显式欧拉那样单调爆炸）。</p>
+<p>代价极低是显式欧拉的最大优点：每步只有 <span class="math-inline">\(O(\text{弹簧数})\)</span> 次运算，没有矩阵、没有迭代。但它有一个致命缺陷。</p>
+<figure><img src="../assets/images/ch02-explicit-result.png" alt="显式欧拉的运行结果：钉住 4 个点的布料仍然被甩出尖刺、整体飞走。课件 18-simulation.pdf p.20" loading="lazy"><figcaption>显式欧拉的运行结果：钉住 4 个点的布料仍然被甩出尖刺、整体飞走。<span class="src">课件 18-simulation.pdf p.20</span></figcaption></figure>
+<h2 id="spring-explicit-instability">2.5 显式欧拉为什么会"爆炸"<a class="anchor" href="#spring-explicit-instability" aria-label="链接">#</a></h2>
+<h3 id="sec-2">2.5.1 力学直觉：力平衡被打破<a class="anchor" href="#sec-2" aria-label="链接">#</a></h3>
+<p>考虑一根挂在固定点下方、末端挂质量 <span class="math-inline">\(m\)</span> 的弹簧。真实运动中，粒子会稳定在&quot;重力与弹簧力平衡&quot;的位置：</p>
+<div class="math-display">\[mg=f_k=k\left(d-l_0\right)\]</div>
+<p>显式欧拉的问题在于<strong>位置更新用的是旧速度</strong>。粒子到达平衡位置时速度并不为零（它是被重力加速下来的），于是这一步它会&quot;冲过&quot;平衡位置；冲过去之后弹簧被拉得更长，<span class="math-inline">\(f_k\)</span> 变大；下一步 <span class="math-inline">\(f_k\)</span> 又把速度改得更大，粒子冲得更远。每一步的误差都被弹簧<strong>放大</strong>而不是衰减，弹簧越来越长，粒子越甩越远，直到数值溢出。这就是课件 p.21 标注的 &quot;Explode!&quot;。</p>
+<figure><img src="../assets/images/ch02-explode.png" alt="Δt 过大时弹簧质点&quot;爆炸&quot;：粒子从原长位置（左）被重力拉下，经过力平衡位置 mg=f_k（中，蓝色虚线）后继续冲过头（右），弹簧越拉越长、能量不断增长。课件 18-simulation.pdf p.21" loading="lazy"><figcaption>Δt 过大时弹簧质点&quot;爆炸&quot;：粒子从原长位置（左）被重力拉下，经过力平衡位置 <span class="math-inline">\(mg=f_k\)</span>（中，蓝色虚线）后继续冲过头（右），弹簧越拉越长、能量不断增长。<span class="src">课件 18-simulation.pdf p.21</span></figcaption></figure>
+<h3 id="sec-3">2.5.2 定量分析：每步能量被精确放大 <span class="math-inline">\((1+h^2\omega^2)\)</span><a class="anchor" href="#sec-3" aria-label="链接">#</a></h3>
+<p>把弹簧在平衡位置附近线性化，得到一维谐振子 <span class="math-inline">\(q&#x27;&#x27;=-\omega^2q\)</span>，其中 <span class="math-inline">\(\omega=\sqrt{k/m}\)</span> 是固有角频率。显式欧拉写成</p>
+<div class="math-display">\[q^{n+1}=q^{n}+h\,p^{n},\qquad p^{n+1}=p^{n}-h\omega^{2}q^{n}\]</div>
+<p>其中 <span class="math-inline">\(p=\dot q\)</span>。定义&quot;振动能量&quot; <span class="math-inline">\(Q=p^2+\omega^2q^2\)</span>（动能 + 势能的两倍），直接展开：</p>
+<div class="math-display">\[\begin{aligned}
+Q^{n+1}
+&amp;=\left(p^{n}-h\omega^{2}q^{n}\right)^2+\omega^{2}\left(q^{n}+h p^{n}\right)^2\\
+&amp;=\left(p^{n}\right)^2-2h\omega^{2}p^{n}q^{n}+h^{2}\omega^{4}\left(q^{n}\right)^2
+ +\omega^{2}\left(q^{n}\right)^2+2h\omega^{2}p^{n}q^{n}+h^{2}\omega^{2}\left(p^{n}\right)^2\\
+&amp;=\left(1+h^{2}\omega^{2}\right)\left[\left(p^{n}\right)^2+\omega^{2}\left(q^{n}\right)^2\right]
+=\left(1+h^{2}\omega^{2}\right)Q^{n}
+\end{aligned}\]</div>
+<p>交叉项 <span class="math-inline">\(-2h\omega^2pq\)</span> 与 <span class="math-inline">\(+2h\omega^2pq\)</span> 恰好抵消，剩下的两项同号相加。也就是说<strong>每一步能量都被乘上 <span class="math-inline">\(1+h^2\omega^2&gt;1\)</span></strong>。等价的说法是：更新矩阵</p>
+<div class="math-display">\[A=\begin{pmatrix}1 &amp; h\\ -h\omega^{2} &amp; 1\end{pmatrix}\]</div>
+<p>的特征值为 <span class="math-inline">\(\lambda=1\pm \mathrm{i}h\omega\)</span>，模长 <span class="math-inline">\(|\lambda|=\sqrt{1+h^2\omega^2}&gt;1\)</span> 对<strong>任何</strong> <span class="math-inline">\(h&gt;0\)</span> 都成立。</p>
+<p>结论有三条，都很重要：</p>
+<ol>
+<li><strong>无条件不稳定</strong>：对无阻尼弹簧振子，不存在&quot;安全&quot;的 <span class="math-inline">\(h\)</span>。常见说法&quot;<span class="math-inline">\(h&lt;2/\omega\)</span> 才稳定&quot;只对有阻尼或一阶衰减模态成立，对无阻尼振子是错的。</li>
+<li><strong><span class="math-inline">\(h\)</span> 越小，增长越慢</strong>：走固定时长 <span class="math-inline">\(T\)</span> 需要 <span class="math-inline">\(T/h\)</span> 步，总放大因子</li>
+</ol>
+<div class="math-display">\[\left(1+h^{2}\omega^{2}\right)^{T/h}\approx \mathrm{e}^{h\omega^{2}T}\xrightarrow{h\to 0}1\]</div>
+<p>所以 <span class="math-inline">\(h\to0\)</span> 时误差确实趋于 0（收敛），但任何有限 <span class="math-inline">\(h\)</span> 都不守恒。
+3. <strong><span class="math-inline">\(h\)</span> 越大，越快看到&quot;爆炸&quot;</strong>：<span class="math-inline">\(h\)</span> 大时每步放大因子本身就大，<span class="math-inline">\(h=1\)</span>、<span class="math-inline">\(\omega=3.16\)</span> 时每步放大 <span class="math-inline">\(11\)</span> 倍，几步之内就溢出。</p>
+<p>用纯线性振子（<span class="math-inline">\(\omega=3\)</span>）做精确验证，<span class="math-inline">\(Q^{n+1}/Q^n\)</span> 与理论值完全吻合：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">\(h\)</span></th>
+<th>理论每步因子 <span class="math-inline">\(1+h^2\omega^2\)</span></th>
+<th>实测 <span class="math-inline">\(Q^{n+1}/Q^n\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>1.00090000</td>
+<td>1.00090000</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>1.02250000</td>
+<td>1.02250000</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>1.09000000</td>
+<td>1.09000000</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>1.81000000</td>
+<td>1.81000000</td>
+</tr>
+</tbody>
+</table></div>
+<p>再用 2.10 节的两粒子算例（<span class="math-inline">\(k=10,m=1\)</span>，<span class="math-inline">\(\omega=3.1623\)</span>，平衡位置总机械能 <span class="math-inline">\(-15\)</span>）跑 50 步，看总机械能：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">\(h\)</span></th>
+<th>显式欧拉 50 步后总机械能</th>
+<th>隐式欧拉 50 步后总机械能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.05</td>
+<td><span class="math-inline">\(+2.19\)</span></td>
+<td><span class="math-inline">\(-13.55\)</span></td>
+</tr>
+<tr>
+<td>0.10</td>
+<td><span class="math-inline">\(+166.4\)</span></td>
+<td><span class="math-inline">\(-14.96\)</span></td>
+</tr>
+<tr>
+<td>0.30</td>
+<td><span class="math-inline">\(+3.3\times10^{14}\)</span></td>
+<td><span class="math-inline">\(-15.00\)</span></td>
+</tr>
+<tr>
+<td>0.60</td>
+<td><span class="math-inline">\(+6.4\times10^{33}\)</span></td>
+<td><span class="math-inline">\(-15.00\)</span></td>
+</tr>
+<tr>
+<td>1.00</td>
+<td><span class="math-inline">\(+5.8\times10^{61}\)</span></td>
+<td><span class="math-inline">\(-15.00\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>显式欧拉从 <span class="math-inline">\(-10\)</span> 起步一路增长，<span class="math-inline">\(h\)</span> 越大涨得越快；隐式欧拉单调下降到平衡值 <span class="math-inline">\(-15\)</span>，<span class="math-inline">\(h\)</span> 越大数值阻尼越强，但始终不会爆炸。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;显式欧拉它其实能量并不守恒……弹簧质点是一个无条件不守恒、无条件爆炸的仿真显示积分器，哪怕 <span class="math-inline">\(\Delta t\)</span> 非常趋近于零，它必然能量爆炸。&quot;（2026-11-16 讲稿 01:07–01:14）</p>
+<p>老师还给出过一个很实用的直觉：<strong>显式欧拉固定的是&quot;当前&quot;的势能，把它全部转换成动能，所以机械能爆炸；隐式欧拉固定的是&quot;未来&quot;（步末）的势能，动能攒得越多，步末的势能就被压得越低，所以机械能守恒之后只会减少。</strong>（2026-11-16 讲稿 01:47–01:49）</p>
+</div>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>&quot;把 <span class="math-inline">\(h\)</span> 调小就能让显式欧拉稳定&quot;是错的。<span class="math-inline">\(h\)</span> 小只是让爆炸变慢；同时步数 <span class="math-inline">\(T/h\)</span> 变多，累积的总误差 <span class="math-inline">\(\approx \mathrm{e}^{h\omega^2T}\)</span> 仍然大于 1。要真正稳定，必须换积分器（隐式欧拉），或者改用保结构格式（如辛欧拉 / symplectic Euler，课程只在讲稿中一带而过）。</p>
+</div>
+<h2 id="spring-error-evaluation">2.6 如何评价一个离散与积分方案<a class="anchor" href="#spring-error-evaluation" aria-label="链接">#</a></h2>
+<p>课件 p.22 给出的评价框架（考试常以简答形式出现）：</p>
+<p><strong>离散化带来截断误差（truncation error）</strong>。用 <span class="math-inline">\(n\)</span> 阶近似替代原方程时，每一步引入 <span class="math-inline">\(O(h^{n+1})\)</span> 的截断误差。显式欧拉与隐式欧拉都是<strong>一阶</strong>精度。</p>
+<p><strong>积分让误差累积</strong>。单步误差小不代表整体对，必须回答三个问题：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>问题</th>
+<th>弹簧质点 + 显式欧拉的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳定性（stability）</td>
+<td>误差会不会累积？有没有上界？（误差传播、能量保持）</td>
+<td>差：能量单调增长，无上界</td>
+</tr>
+<tr>
+<td>收敛性 / 相容性（convergence / consistency）</td>
+<td><span class="math-inline">\(h\to0\)</span> 时误差是否 <span class="math-inline">\(\to0\)</span>？</td>
+<td>时间上收敛；但<strong>空间上不收敛</strong></td>
+</tr>
+<tr>
+<td>精度（accuracy）</td>
+<td>几阶？误差以多快的速度下降？</td>
+<td>一阶，<span class="math-inline">\(O(h^2)\)</span> 单步误差</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>弹簧质点在<strong>空间</strong>意义上没有收敛性：把弹簧加密、网格变细，能量公式本身就变了（弹簧越短越硬），并不是&quot;越来越接近真实&quot;。所以弹簧质点只是&quot;看起来像&quot;的近似，不物理——这正是第 3 章引入有限元（FEM）的动机。（2026-11-16 讲稿 01:14–01:19）</p>
+</div>
+<h2 id="spring-implicit-euler">2.7 隐式欧拉<a class="anchor" href="#spring-implicit-euler" aria-label="链接">#</a></h2>
+<p>既然左端点矩形不稳定，最自然的改法就是把矩形的高换成右端点的值：</p>
+<div class="math-display">\[\mathbf{x}^{n+1}=\mathbf{x}^{n}+h\,\mathbf{v}^{n+1},\qquad \mathbf{v}^{n+1}=\mathbf{v}^{n}+\frac{h}{m}\mathbf{f}^{n+1}\]</div>
+<div class="math-display">\[\mathbf{x}^{n+1}=\mathbf{x}^{n}+h\,\mathbf{v}^{n+1},\qquad \mathbf{v}^{n+1}=\mathbf{v}^{n}+h\,M^{-1}\mathbf{f}\left(\mathbf{x}^{n+1}\right)\]</div>
+<p>右端出现了待求的 <span class="math-inline">\(\mathbf{x}^{n+1}\)</span>，所以叫<strong>隐式</strong>（implicit）：不能直接算，必须先解一个方程。好处是它用&quot;步末&quot;的力来决定这一步走多远，天然带阻尼。</p>
+<figure><img src="../assets/images/ch02-implicit-rect.png" alt="隐式欧拉的矩形近似：改用右端点高度 v(t_{n+1})\Delta t 代替曲线下面积。课件 18-simulation.pdf p.23" loading="lazy"><figcaption>隐式欧拉的矩形近似：改用右端点高度 <span class="math-inline">\(v(t_{n+1})\Delta t\)</span> 代替曲线下面积。<span class="src">课件 18-simulation.pdf p.23</span></figcaption></figure>
+<h3 id="spring-implicit-derivation">2.7.1 推导：消去速度，得到只含 <span class="math-inline">\(\mathbf{x}^{n+1}\)</span> 的方程<a class="anchor" href="#spring-implicit-derivation" aria-label="链接">#</a></h3>
+<p>把速度方程代入位置方程：</p>
+<div class="math-display">\[\mathbf{x}^{n+1}=\mathbf{x}^{n}+h\left(\mathbf{v}^{n}+hM^{-1}\mathbf{f}\left(\mathbf{x}^{n+1}\right)\right)=\mathbf{x}^{n}+h\mathbf{v}^{n}+h^{2}M^{-1}\mathbf{f}\left(\mathbf{x}^{n+1}\right)\]</div>
+<p>再把力拆成外力与内部力 <span class="math-inline">\(\mathbf{f}=\mathbf{f}^{\text{ext}}+\mathbf{f}^{\text{int}}\)</span>：</p>
+<div class="math-display">\[\mathbf{x}^{n+1}=\underbrace{\mathbf{x}^{n}+h\left(\mathbf{v}^{n}+hM^{-1}\mathbf{f}^{\text{ext}}\right)}_{\text{与 }\mathbf{x}^{n+1}\text{ 无关，已知}}\;+\;\underbrace{h^{2}M^{-1}\mathbf{f}^{\text{int}}\left(\mathbf{x}^{n+1}\right)}_{\text{是 }\mathbf{x}^{n+1}\text{ 的函数}}\]</div>
+<p>课件把第一项记为 <span class="math-inline">\(\mathbf{y}\)</span>：</p>
+<div class="math-display">\[\boxed{\;\mathbf{y}=\mathbf{x}^{n}+h\mathbf{v}^{n}+h^{2}M^{-1}\mathbf{f}^{\text{ext}}\;}\]</div>
+<div class="math-display">\[\boxed{\;\mathbf{x}^{n+1}=\mathbf{y}+h^{2}M^{-1}\mathbf{f}^{\text{int}}\left(\mathbf{x}^{n+1}\right)\;}\]</div>
+<p><strong><span class="math-inline">\(\mathbf{y}\)</span> 逐符号怎么读</strong>：</p>
+<ul>
+<li><span class="math-inline">\(\mathbf{x}^{n}\)</span>：当前时刻所有粒子的位置；</li>
+<li><span class="math-inline">\(h\mathbf{v}^{n}\)</span>：如果不受任何力，粒子按当前速度&quot;滑行&quot; <span class="math-inline">\(h\)</span> 时间会走到的位置——<strong>惯性</strong>的贡献；</li>
+<li><span class="math-inline">\(h^{2}M^{-1}\mathbf{f}^{\text{ext}}\)</span>：<strong>外力</strong>在这一步内造成的位移。注意它带 <span class="math-inline">\(h^2\)</span>：外力先改变速度（<span class="math-inline">\(\propto h\)</span>），改变后的速度再改变位置（又 <span class="math-inline">\(\propto h\)</span>），所以是 <span class="math-inline">\(h^2\)</span> 量级；</li>
+<li>所以 <span class="math-inline">\(\mathbf{y}\)</span> 是&quot;<strong>假如弹簧不存在</strong>，粒子在这一步结束时会在的位置&quot;，也叫惯性预测位置（inertial prediction）。</li>
+</ul>
+<p><span class="math-inline">\(\mathbf{y}\)</span> 完全由 <span class="math-inline">\(t_n\)</span> 的已知量算出，可以在牛顿迭代开始前一次性算好并缓存；真正需要迭代求解的只有含 <span class="math-inline">\(\mathbf{f}^{\text{int}}\)</span> 的那一项。这也是为什么牛顿法的初值常取 <span class="math-inline">\(\mathbf{x}^{(1)}:=\mathbf{y}\)</span>（见 2.9.2 的 Algorithm 2）。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;<span class="math-inline">\(\mathbf{y}\)</span> 就是显式欧拉积分再加上外力在这一段时间内的作用——近似于粒子在不考虑内部力的情况下想要去的位置。&quot;（2026-11-16 讲稿 01:20–01:26）</p>
+</div>
+<h2 id="spring-energy-minimization">2.8 隐式欧拉 = 能量最小化<a class="anchor" href="#spring-energy-minimization" aria-label="链接">#</a></h2>
+<p>这是本章最重要的一个洞察：<strong>隐式欧拉不是&quot;另一种近似积分&quot;，而是每一步解一个能量最小化问题。</strong></p>
+<h3 id="sec-4">2.8.1 构造目标函数<a class="anchor" href="#sec-4" aria-label="链接">#</a></h3>
+<div class="math-display">\[g(\mathbf{x})=\frac{1}{2h^{2}}\left\|\mathbf{x}-\mathbf{y}\right\|_{M}^{2}+E(\mathbf{x}),\qquad \left\|\mathbf{x}\right\|_{M}^{2}=\mathbf{x}^{\top}M\mathbf{x}\]</div>
+<p>其中 <span class="math-inline">\(E(\mathbf{x})=\sum_{\{i,j\}}E_{ij}\)</span> 是所有弹簧势能之和。</p>
+<ul>
+<li><strong>第一项是惯性项（inertia）</strong>：<span class="math-inline">\(\tfrac{1}{2h^2}\|\mathbf{x}-\mathbf{y}\|_M^2\)</span> 度量&quot;最终位置 <span class="math-inline">\(\mathbf{x}\)</span> 偏离惯性预测位置 <span class="math-inline">\(\mathbf{y}\)</span> 有多远&quot;，并按质量加权（质量大的粒子更&quot;不愿意&quot;偏离）。<span class="math-inline">\(1/h^2\)</span> 是量纲上的必要因子：<span class="math-inline">\(h\)</span> 越小，惯性项越重，<span class="math-inline">\(\mathbf{x}\)</span> 被钉在 <span class="math-inline">\(\mathbf{y}\)</span> 附近（时间步越小越接近显式欧拉）。</li>
+<li><strong>第二项是弹性项（elasticity）</strong>：弹簧势能，<span class="math-inline">\(\mathbf{x}\)</span> 越偏离原长越大。</li>
+</ul>
+<h3 id="sec-5">2.8.2 为什么 <span class="math-inline">\(\arg\min g\)</span> 就是隐式欧拉<a class="anchor" href="#sec-5" aria-label="链接">#</a></h3>
+<p>对 <span class="math-inline">\(g\)</span> 求梯度，用到 <span class="math-inline">\(\mathbf{f}^{\text{int}}(\mathbf{x})=-\dfrac{\mathrm{d}E}{\mathrm{d}\mathbf{x}}\)</span>：</p>
+<div class="math-display">\[\nabla g(\mathbf{x})=\frac{1}{h^{2}}M\left(\mathbf{x}-\mathbf{y}\right)-\mathbf{f}^{\text{int}}(\mathbf{x})\]</div>
+<p>令 <span class="math-inline">\(\nabla g(\mathbf{x})=\mathbf{0}\)</span>：</p>
+<div class="math-display">\[\frac{1}{h^{2}}M\left(\mathbf{x}-\mathbf{y}\right)=\mathbf{f}^{\text{int}}(\mathbf{x})
+\;\Longleftrightarrow\;
+\mathbf{x}-\mathbf{y}-h^{2}M^{-1}\mathbf{f}^{\text{int}}(\mathbf{x})=\mathbf{0}
+\;\Longleftrightarrow\;
+\mathbf{x}=\mathbf{y}+h^{2}M^{-1}\mathbf{f}^{\text{int}}(\mathbf{x})\]</div>
+<p>最后一式正是 2.7 推导出的隐式欧拉方程。因此</p>
+<div class="math-display">\[\boxed{\;\mathbf{x}^{n+1}=\arg\min_{\mathbf{x}}g(\mathbf{x})=\arg\min_{\mathbf{x}}\left[\frac{1}{2h^{2}}\left\|\mathbf{x}-\mathbf{y}\right\|_{M}^{2}+E(\mathbf{x})\right]\;}\]</div>
+<p>&quot;令梯度为零&quot;与&quot;求极小&quot;等价，前提是 <span class="math-inline">\(g\)</span> 在该点附近是凸的——这一点在 2.11.3 讨论 Hessian 时会再回到。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>课件 p.26 与 p.37 把 <span class="math-inline">\(\mathbf{f}^{\text{int}}\)</span> 写成了 <span class="math-inline">\(\dfrac{\mathrm{d}E}{\mathrm{d}x}\)</span>，<strong>漏了负号</strong>。正确关系是 <span class="math-inline">\(\mathbf{f}^{\text{int}}=-\dfrac{\mathrm{d}E}{\mathrm{d}x}\)</span>。做题时若照抄正号，<span class="math-inline">\(\nabla g\)</span> 的第二项会变成 <span class="math-inline">\(+\mathbf{f}^{\text{int}}\)</span>，整个方程反号。课件 p.37 的 <span class="math-inline">\(\nabla g\)</span> 一行排版也有错乱（印成了 <span class="math-inline">\(\tfrac{1}{h^2}M-\left(\mathbf{x}^{(k)}-\mathbf{y}\right)\mathbf{f}(\mathbf{x}^{(k)})\)</span>），正确形式是 <span class="math-inline">\(\tfrac{1}{h^2}M\left(\mathbf{x}^{(k)}-\mathbf{y}\right)-\mathbf{f}^{\text{int}}\left(\mathbf{x}^{(k)}\right)\)</span>。</p>
+</div>
+<h3 id="sec-6">2.8.3 为什么这解释了"任意时间步都稳定"<a class="anchor" href="#sec-6" aria-label="链接">#</a></h3>
+<p><span class="math-inline">\(g\)</span> 的两项都是<strong>非负</strong>的（<span class="math-inline">\(\|\cdot\|_M^2\ge0\)</span>，<span class="math-inline">\(E\ge0\)</span>），所以 <span class="math-inline">\(g\)</span> 有下界 <span class="math-inline">\(0\)</span>，最小值一定存在。课件 p.26 因此直接给出结论：<strong>Stable under any timestep size（任意时间步长下都稳定）</strong>。<span class="math-inline">\(h\)</span> 大只会让惯性项变轻、解更偏向&quot;让弹簧松弛&quot;，而不会让能量无限增长。</p>
+<p>更严格地说，隐式欧拉每一步都在<strong>消耗</strong>机械能。对凸势能 <span class="math-inline">\(U\)</span> 可以证明（记 <span class="math-inline">\(\mathbf{f}_{n+1}=\mathbf{f}(\mathbf{x}^{n+1})\)</span>，<span class="math-inline">\(\mathbf{v}^{n}=\mathbf{v}^{n+1}-hM^{-1}\mathbf{f}_{n+1}\)</span>）：</p>
+<div class="math-display">\[\begin{aligned}
+E^{n+1}-E^{n}
+&amp;=\tfrac12\left\|\mathbf{v}^{n+1}\right\|_M^2-\tfrac12\left\|\mathbf{v}^{n}\right\|_M^2+U(\mathbf{x}^{n+1})-U(\mathbf{x}^{n})\\
+&amp;\le \Big[h\left(\mathbf{v}^{n+1}\right)^{\top}\mathbf{f}_{n+1}-\tfrac12h^{2}\mathbf{f}_{n+1}^{\top}M^{-1}\mathbf{f}_{n+1}\Big]
+   +\Big[-h\,\mathbf{f}_{n+1}^{\top}\mathbf{v}^{n+1}\Big]\\
+&amp;=-\tfrac12h^{2}\mathbf{f}_{n+1}^{\top}M^{-1}\mathbf{f}_{n+1}\le 0
+\end{aligned}\]</div>
+<p>第一个括号来自展开 <span class="math-inline">\(\mathbf{v}^n\)</span> 的动能项，第二个括号来自凸性 <span class="math-inline">\(U(\mathbf{x}^n)\ge U(\mathbf{x}^{n+1})+\nabla U(\mathbf{x}^{n+1})^\top(\mathbf{x}^n-\mathbf{x}^{n+1})\)</span>。所以机械能单调不增，耗散量恰好是 <span class="math-inline">\(\tfrac12h^2\|\mathbf{f}\|_{M^{-1}}^2\)</span>：<span class="math-inline">\(h\)</span> 越大，每步耗散越多——隐式欧拉是一个&quot;数值阻尼&quot;。</p>
+<p>（弹簧势能 <span class="math-inline">\(\tfrac12k(\|\mathbf{x}_{ij}\|-l_0)^2\)</span> 在压缩时并非凸函数，所以上式是&quot;凸势能下严格成立、弹簧质点情形数值上观察到单调下降&quot;，见 2.5 的验证表。）</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;隐式欧拉是无条件稳定的，机械能一定不会增加，一定是减少。&quot;（2026-11-16 讲稿 01:26–01:32）</p>
+<p>&quot;现在整体软体都是倾向于用隐式欧拉方法去做，这适用于我们后续软体方向的比如说 FEM……其他跟碰撞相关的一些势能的方法。&quot;（2026-11-24 讲稿 00:39–00:41）</p>
+<p>老师还强调这个构造&quot;适用于任何系统，不只是弹簧质点&quot;——只要能写出能量 <span class="math-inline">\(E(\mathbf{x})\)</span>，就能用同一套隐式欧拉框架。（2026-11-16 讲稿 01:26–01:32）</p>
+</div>
+<div class="callout callout-exam"><span class="label">【可能考法】</span><p>给出一个两粒子一弹簧系统，写出 <span class="math-inline">\(g(\mathbf{x})\)</span>，求 <span class="math-inline">\(\nabla g\)</span> 并验证 <span class="math-inline">\(\nabla g=\mathbf{0}\)</span> 等价于隐式欧拉方程；或解释 <span class="math-inline">\(g\)</span> 的两项各代表什么、为什么隐式欧拉无条件稳定。</p>
+</div>
+<h2 id="spring-numerical-solver">2.9 数值求解器<a class="anchor" href="#spring-numerical-solver" aria-label="链接">#</a></h2>
+<p><span class="math-inline">\(g\)</span> 是 <span class="math-inline">\(3n\)</span> 维的非线性函数，<span class="math-inline">\(\arg\min\)</span> 没有闭式解，必须迭代。</p>
+<h3 id="spring-newton">2.9.1 牛顿法<a class="anchor" href="#spring-newton" aria-label="链接">#</a></h3>
+<p>从初值 <span class="math-inline">\(\mathbf{x}^{(1)}\)</span> 出发，反复做</p>
+<div class="math-display">\[\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}-H(g)^{-1}\nabla g\left(\mathbf{x}^{(k)}\right),\qquad H(g)=\nabla^{2}g\]</div>
+<p>直到收敛。一维图像是：令 <span class="math-inline">\(f(x)=\dfrac{\mathrm{d}g}{\mathrm{d}x}=\nabla g\)</span>，我们要找 <span class="math-inline">\(f(x)=0\)</span> 的根；牛顿法用当前点的<strong>切线</strong>与 <span class="math-inline">\(x\)</span> 轴的交点作为下一个猜测。</p>
+<figure><img src="../assets/images/ch02-newton.png" alt="牛顿法的几何解释：f(x)=\mathrm{d}g/\mathrm{d}x=\nabla g 的曲线与横轴的交点就是极小点，牛顿法用切线逼近该交点。课件 18-simulation.pdf p.27" loading="lazy"><figcaption>牛顿法的几何解释：<span class="math-inline">\(f(x)=\mathrm{d}g/\mathrm{d}x=\nabla g\)</span> 的曲线与横轴的交点就是极小点，牛顿法用切线逼近该交点。<span class="src">课件 18-simulation.pdf p.27</span></figcaption></figure>
+<p><span class="math-inline">\(H(g)^{-1}\nabla g\)</span> 的含义是&quot;把梯度按各方向的曲率重新缩放&quot;：曲率大的方向（势能很&quot;陡&quot;）走一小步，曲率小的方向走一大步。对比梯度下降 <span class="math-inline">\(\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}-\alpha\nabla g\)</span>，步长 <span class="math-inline">\(\alpha\)</span> 要人工调，3n 维问题里常需要上百次迭代；牛顿法用 Hessian 自动给出各方向该走多远，通常几次迭代就收敛。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;梯度下降可能需要一百次迭代才能收敛，牛顿法用 Hessian 当步长……Lab 要求大家自己把 Hessian 组装出来，框架已经提供了矩阵求解器/求逆，大家主要就是构造这个 <span class="math-inline">\(3n\times3n\)</span> 的 Hessian。&quot;（2026-11-16 讲稿 01:32–01:40）</p>
+</div>
+<h3 id="spring-newton-bottleneck">2.9.2 牛顿法的三笔代价<a class="anchor" href="#spring-newton-bottleneck" aria-label="链接">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代价</th>
+<th>内容</th>
+<th>为什么贵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算 Hessian</td>
+<td>每一步（每个牛顿迭代）都要算 <span class="math-inline">\(H(g)\in\mathbb{R}^{3n\times3n}\)</span></td>
+<td>维度随粒子数<strong>平方</strong>增长；每根弹簧贡献 4 个 <span class="math-inline">\(3\times3\)</span> 块</td>
+</tr>
+<tr>
+<td>解矩阵方程</td>
+<td>每一步都要解 <span class="math-inline">\(H(g)\,\delta\mathbf{x}=-\nabla g\)</span></td>
+<td>课件原文：Solve Matrix equation at every step (<strong>main bottleneck</strong>)</td>
+</tr>
+<tr>
+<td>线搜索</td>
+<td>沿牛顿方向做回溯线搜索，防止过冲</td>
+<td>牛顿方向只是局部近似，跨步太大会让 <span class="math-inline">\(g\)</span> 反而变大</td>
+</tr>
+</tbody>
+</table></div>
+<p>完整的带线搜索牛顿求解器（课件 p.28 的 Algorithm 2）：</p>
+<figure><img src="../assets/images/ch02-newton-alg.png" alt="Algorithm 2：带回溯线搜索的牛顿求解器。课件 18-simulation.pdf p.28" loading="lazy"><figcaption>Algorithm 2：带回溯线搜索的牛顿求解器。<span class="src">课件 18-simulation.pdf p.28</span></figcaption></figure>
+<pre><code class="hl">x^(1) := y                                  # 用惯性预测位置作初值
+g(x^(1)) := evalObjective(x^(1))
+for k = 1, ..., numIterations:
+    grad  := evalGradient(x^(k))            # (1/h^2) M (x^(k) - y) - f_int(x^(k))
+    H     := evalHessian(x^(k))             # (1/h^2) M + H_E(x^(k))
+    dx    := -H^{-1} grad                   # 解线性方程组，实际中用 CG 等迭代法
+    alpha := 1 / beta
+    repeat                                # 回溯线搜索
+        alpha  := beta * alpha
+        x^(k+1) := x^(k) + alpha * dx
+        g(x^(k+1)) := evalObjective(x^(k+1))
+    until g(x^(k+1)) &lt;= g(x^(k)) + gamma * alpha * grad^T dx
+</code></pre>
+<p>线搜索的判据 <span class="math-inline">\(g(\mathbf{x}^{(k+1)})\le g(\mathbf{x}^{(k)})+\gamma\alpha\nabla g^\top\delta\mathbf{x}\)</span> 是 Armijo 充分下降条件：要求新点的函数值至少下降到&quot;沿方向线性外推&quot;的程度。<span class="math-inline">\(\beta\in(0,1)\)</span> 是回溯因子（每次把步长乘 <span class="math-inline">\(\beta\)</span>），<span class="math-inline">\(\gamma\in(0,1)\)</span>（常取 <span class="math-inline">\(10^{-4}\)</span>）控制&quot;要求下降多少&quot;。</p>
+<h3 id="spring-linear-solvers">2.9.3 其他求解器<a class="anchor" href="#spring-linear-solvers" aria-label="链接">#</a></h3>
+<p>课件 p.29 把求解器分成两类：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>求解对象</th>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非线性方程组</td>
+<td>牛顿法（Newton's methods）</td>
+<td>二阶收敛，但要算 Hessian 并解方程</td>
+</tr>
+<tr>
+<td></td>
+<td>拟牛顿法（Quasi-Newton）、BFGS</td>
+<td>不显式构造 Hessian，用梯度差分逐步近似，省内存</td>
+</tr>
+<tr>
+<td>矩阵方程（线性 / 二次方程组）</td>
+<td>Jacobi / Gauss-Seidel 迭代</td>
+<td>逐元素更新，实现简单，并行性好（Jacobi）</td>
+</tr>
+<tr>
+<td></td>
+<td>共轭梯度（Conjugate Gradient, CG）</td>
+<td>只需矩阵-向量乘，适合稀疏对称正定系统</td>
+</tr>
+<tr>
+<td></td>
+<td>多重网格（Multigrid）</td>
+<td>粗细网格交替，快速消除低频误差</td>
+</tr>
+</tbody>
+</table></div>
+<p>结论一句话：<strong>No one general optimal solver for all problems</strong>（不存在对所有问题都最优的通用求解器）。实际工程中常见组合是&quot;牛顿法做外层非线性迭代 + CG 做内层线性求解&quot;。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;数值仿真在这个方向上发展出了无数多 solver……Lab 里直接调用 Eigen 的 CG 迭代器，Taichi 里也有很多 CG 实现。&quot;（2026-11-16 讲稿 01:38–01:40）</p>
+</div>
+<h3 id="spring-implicit-results">2.9.4 隐式欧拉的效果<a class="anchor" href="#spring-implicit-results" aria-label="链接">#</a></h3>
+<figure><img src="../assets/images/ch02-implicit-result.png" alt="隐式欧拉的结果：布料（cloth）与弹性杆（rod）都能稳定下垂、不再飞走。课件 18-simulation.pdf p.30" loading="lazy"><figcaption>隐式欧拉的结果：布料（cloth）与弹性杆（rod）都能稳定下垂、不再飞走。<span class="src">课件 18-simulation.pdf p.30</span></figcaption></figure>
+<figure><img src="../assets/images/ch02-cloth-wrinkles.png" alt="弹簧质点系统在大规模布料仿真中的效果（Huamin Wang, SIGGRAPH 2021，GPU 上实现亚毫米级布料褶皱）。课件 18-simulation.pdf p.31" loading="lazy"><figcaption>弹簧质点系统在大规模布料仿真中的效果（Huamin Wang, SIGGRAPH 2021，GPU 上实现亚毫米级布料褶皱）。<span class="src">课件 18-simulation.pdf p.31</span></figcaption></figure>
+<p>课件还指出游戏 BeamNG 的车辆软体也基于弹簧质点（p.32，纯效果展示，不作考点）。</p>
+<h2 id="spring-worked-example">2.10 自拟示例：两粒子一弹簧的显式欧拉手算<a class="anchor" href="#spring-worked-example" aria-label="链接">#</a></h2>
+<div class="callout callout-convention"><span class="label">【课程约定】</span><p>本例为讲义自拟，用于练习手算；课件未提供对应的数值算例。全部数值由 <code>VCI_Review/work/ch02_example.py</code> 用 numpy 复算验证。</p>
+</div>
+<p><strong>设置</strong>：两个粒子，一根弹簧；<span class="math-inline">\(y\)</span> 轴向上。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>粒子 0</td>
+<td>钉死在原点 <span class="math-inline">\(\mathbf{x}_0=(0,0,0)\)</span>，不运动、不受力</td>
+</tr>
+<tr>
+<td>粒子 1</td>
+<td>初始 <span class="math-inline">\(\mathbf{x}_1=(0,-1,0)\)</span>，<span class="math-inline">\(\mathbf{v}_1=\mathbf{0}\)</span>，<span class="math-inline">\(m=1\)</span></td>
+</tr>
+<tr>
+<td>弹簧</td>
+<td>原长 <span class="math-inline">\(l_0=1\)</span>（所以初始恰为原长，弹簧力为 0），劲度系数 <span class="math-inline">\(k=10\)</span></td>
+</tr>
+<tr>
+<td>重力</td>
+<td><span class="math-inline">\(\mathbf{g}=(0,-10,0)\)</span>，故 <span class="math-inline">\(\mathbf{f}^{\text{ext}}=m\mathbf{g}=(0,-10,0)\)</span></td>
+</tr>
+<tr>
+<td>时间步</td>
+<td><span class="math-inline">\(h=\Delta t=0.1\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>每一步要做的事</strong>（显式欧拉）：</p>
+<ol>
+<li>用<strong>当前</strong>位置算弹簧力：<span class="math-inline">\(\mathbf{x}_{10}=\mathbf{x}_0-\mathbf{x}_1=(0,-y_1,0)\)</span>，<span class="math-inline">\(d=\|\mathbf{x}_{10}\|\)</span>，<span class="math-inline">\(\mathbf{f}_{10}=k(d-l_0)\dfrac{\mathbf{x}_{10}}{d}\)</span>；</li>
+<li>合力 <span class="math-inline">\(\mathbf{f}=\mathbf{f}_{10}+m\mathbf{g}\)</span>；</li>
+<li>位置用<strong>旧速度</strong>更新：<span class="math-inline">\(y_1\leftarrow y_1+h\,v_1\)</span>；</li>
+<li>速度用刚算出的合力更新：<span class="math-inline">\(v_1\leftarrow v_1+h\,f_y/m\)</span>。</li>
+</ol>
+<p><strong>逐步结果</strong>（第 <span class="math-inline">\(n\)</span> 行列出 <span class="math-inline">\(t_n\)</span> 时刻的状态，以及此刻算出的力；第 4 行是走完 4 步后的状态）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步 <span class="math-inline">\(n\)</span></th>
+<th><span class="math-inline">\(y_1\)</span></th>
+<th><span class="math-inline">\(v_1\)</span></th>
+<th><span class="math-inline">\(\|\mathbf{x}_{10}\|\)</span></th>
+<th>弹簧力 <span class="math-inline">\(f_y\)</span></th>
+<th>合力 <span class="math-inline">\(f_y\)</span></th>
+<th>总机械能 <span class="math-inline">\(E\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><span class="math-inline">\(-1.0000\)</span></td>
+<td><span class="math-inline">\(0.0000\)</span></td>
+<td><span class="math-inline">\(1.0000\)</span></td>
+<td><span class="math-inline">\(0.0000\)</span></td>
+<td><span class="math-inline">\(-10.0000\)</span></td>
+<td><span class="math-inline">\(-10.0000\)</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td><span class="math-inline">\(-1.0000\)</span></td>
+<td><span class="math-inline">\(-1.0000\)</span></td>
+<td><span class="math-inline">\(1.0000\)</span></td>
+<td><span class="math-inline">\(0.0000\)</span></td>
+<td><span class="math-inline">\(-10.0000\)</span></td>
+<td><span class="math-inline">\(-9.5000\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">\(-1.1000\)</span></td>
+<td><span class="math-inline">\(-2.0000\)</span></td>
+<td><span class="math-inline">\(1.1000\)</span></td>
+<td><span class="math-inline">\(+1.0000\)</span></td>
+<td><span class="math-inline">\(-9.0000\)</span></td>
+<td><span class="math-inline">\(-8.9500\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">\(-1.3000\)</span></td>
+<td><span class="math-inline">\(-2.9000\)</span></td>
+<td><span class="math-inline">\(1.3000\)</span></td>
+<td><span class="math-inline">\(+3.0000\)</span></td>
+<td><span class="math-inline">\(-7.0000\)</span></td>
+<td><span class="math-inline">\(-8.3450\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">\(-1.5900\)</span></td>
+<td><span class="math-inline">\(-3.6000\)</span></td>
+<td><span class="math-inline">\(1.5900\)</span></td>
+<td>—</td>
+<td>—</td>
+<td><span class="math-inline">\(-7.6795\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>逐步核对（以第 1 步为例）：</p>
+<ul>
+<li><span class="math-inline">\(n=0\)</span>：<span class="math-inline">\(\mathbf{x}_{10}=(0,1,0)\)</span>，<span class="math-inline">\(d=1=l_0\)</span>，弹簧力为 0；合力 <span class="math-inline">\(=0+(-10)=-10\)</span>；</li>
+<li>位置：<span class="math-inline">\(y_1=-1+0.1\times 0=-1.0000\)</span>（<strong>旧速度为 0，所以这一步位置没动</strong>）；</li>
+<li>速度：<span class="math-inline">\(v_1=0+0.1\times(-10)/1=-1.0000\)</span>；</li>
+<li>能量：<span class="math-inline">\(E=\tfrac12mv^2+\tfrac12k(d-l_0)^2-m\mathbf{g}\cdot\mathbf{x}_1=0+0+(-10)=-10\)</span>。</li>
+<li><span class="math-inline">\(n=1\)</span>：位置仍为 <span class="math-inline">\(-1\)</span>，弹簧力仍为 0，合力仍为 <span class="math-inline">\(-10\)</span>；位置 <span class="math-inline">\(-1+0.1\times(-1)=-1.1\)</span>；速度 <span class="math-inline">\(-1+0.1\times(-10)=-2.0\)</span>。此时 <span class="math-inline">\(d=1.1\)</span>，弹簧力 <span class="math-inline">\(=10\times0.1=+1.0\)</span>（向上拉），合力 <span class="math-inline">\(=1-10=-9\)</span>。</li>
+</ul>
+<p>能量从 <span class="math-inline">\(-10\)</span> 一路升到 <span class="math-inline">\(-7.68\)</span>，单调增长——这就是 2.5 节结论的直接体现。平衡位置在 <span class="math-inline">\(y=-2\)</span>（<span class="math-inline">\(k(d-l_0)=mg\Rightarrow d=2\)</span>），此时总机械能 <span class="math-inline">\(E=-15\)</span>。</p>
+<p><strong>同一个系统走隐式欧拉第一步</strong>（单自由度，有闭式解）：惯性预测位置</p>
+<div class="math-display">\[\mathbf{y}=\mathbf{x}^{0}+h\mathbf{v}^{0}+h^{2}\mathbf{g}=(0,-1.1,0)\]</div>
+<p>设 <span class="math-inline">\(s=y_1^{1}&lt;0\)</span>，则 <span class="math-inline">\(E=\tfrac12k(-s-l_0)^2\)</span>，<span class="math-inline">\(g(s)=\tfrac{m}{2h^2}(s-y_s)^2+\tfrac12k(-s-l_0)^2\)</span>，令 <span class="math-inline">\(\mathrm{d}g/\mathrm{d}s=0\)</span>：</p>
+<div class="math-display">\[\frac{m}{h^{2}}(s-y_s)+k(s+l_0)=0\;\Longrightarrow\; s=\frac{\dfrac{m}{h^{2}}y_s-k l_0}{\dfrac{m}{h^{2}}+k}=\frac{100\times(-1.1)-10}{100+10}=-1.090909\]</div>
+<div class="math-display">\[\mathbf{v}^{1}=\frac{\mathbf{x}^{1}-\mathbf{x}^{0}}{h}=(0,-0.909091,0)\]</div>
+<p>对比显式欧拉同一步的 <span class="math-inline">\(y_1=-1.0000\)</span>、<span class="math-inline">\(v_1=-1.0000\)</span>：隐式欧拉<strong>走得更少、更保守</strong>，因为它已经预见到步末弹簧会被拉长、要往回拉。</p>
+<p><strong>隐式欧拉能量验证</strong>（同一系统跑 50 步，见 2.5 的表）：<span class="math-inline">\(h=0.05\)</span> 时能量从 <span class="math-inline">\(-10\)</span> 降到 <span class="math-inline">\(-13.55\)</span>，<span class="math-inline">\(h=0.1\)</span> 时降到 <span class="math-inline">\(-14.96\)</span>，<span class="math-inline">\(h\ge0.3\)</span> 时直接到 <span class="math-inline">\(-15.00\)</span>（平衡值）——步长越大数值阻尼越强，但<strong>始终不会爆炸</strong>。</p>
+<div class="callout callout-pitfall"><span class="label">【易错点】</span><p>手算这类题最容易犯的四个错：</p>
+<ol>
+<li><strong>弹簧力方向</strong>：<span class="math-inline">\(\mathbf{x}_{ij}=\mathbf{x}_j-\mathbf{x}_i\)</span>。本例中 <span class="math-inline">\(\mathbf{x}_{10}=\mathbf{x}_0-\mathbf{x}_1=(0,+1,0)\)</span> 方向向上，粒子 1 在原点下方，所以弹簧被拉伸时 <span class="math-inline">\(\mathbf{f}_{10}\)</span> 向上（<span class="math-inline">\(+y\)</span>）。若误写成 <span class="math-inline">\(\mathbf{x}_1-\mathbf{x}_0\)</span> 就会得到向下的力，符号全反。</li>
+<li><strong>除以质量</strong>：速度更新是 <span class="math-inline">\(v\leftarrow v+h f/m\)</span>。本例 <span class="math-inline">\(m=1\)</span> 才看起来&quot;不用除&quot;，换成 <span class="math-inline">\(m=2\)</span> 或 <span class="math-inline">\(m=0.5\)</span> 时漏除会让结果整体错 <span class="math-inline">\(2\)</span> 倍。</li>
+<li><strong>更新顺序</strong>：位置更新必须用<strong>旧</strong>速度 <span class="math-inline">\(v^n\)</span>，不能用刚算出的新速度。用新速度就变成了辛欧拉，数值行为完全不同。</li>
+<li><strong><span class="math-inline">\(\Delta t\)</span> 的影响</strong>：<span class="math-inline">\(h\)</span> 翻倍，位移项 <span class="math-inline">\(\propto h\)</span>、速度项 <span class="math-inline">\(\propto h\)</span>、而&quot;力→位移&quot;的耦合项 <span class="math-inline">\(\propto h^2\)</span>。所以 <span class="math-inline">\(h\)</span> 越大，位置与力之间的滞后越严重，越容易看到 2.5 节的爆炸。</li>
+</ol>
+</div>
+<div class="callout callout-mastery"><span class="label">【掌握要求】</span><p>需要：记忆（显式/隐式欧拉公式、<span class="math-inline">\(g\)</span> 的两项）、计算（两粒子一弹簧的逐步手算、<span class="math-inline">\(\mathbf{y}\)</span> 的计算）、推导（<span class="math-inline">\(\nabla g=\mathbf{0}\)</span> 等价于隐式欧拉）、辨析（显式 vs 隐式的稳定性与代价）。</p>
+</div>
+<h2 id="spring-derivatives">2.11 导数附录：梯度、Jacobian、Hessian<a class="anchor" href="#spring-derivatives" aria-label="链接">#</a></h2>
+<p>课件第 35–37 页是附录，但 Hessian 的组装是 Lab 4 的核心，必须掌握。</p>
+<h3 id="spring-gradient">2.11.1 梯度<a class="anchor" href="#spring-gradient" aria-label="链接">#</a></h3>
+<p>对标量函数 <span class="math-inline">\(f(\mathbf{x})\in\mathbb{R}\)</span>，<span class="math-inline">\(\mathbf{x}=(x,y,z)^\top\)</span>：</p>
+<div class="math-display">\[\mathrm{d}f=\frac{\partial f}{\partial x}\mathrm{d}x+\frac{\partial f}{\partial y}\mathrm{d}y+\frac{\partial f}{\partial z}\mathrm{d}z=\nabla f(\mathbf{x})^\top\mathrm{d}\mathbf{x},
+\qquad
+\nabla f(\mathbf{x})=\left[\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y},\ \frac{\partial f}{\partial z}\right]^\top\]</div>
+<p>梯度是 <span class="math-inline">\(f\)</span> <strong>增长最快</strong>的方向，并且<strong>垂直于等值面</strong>（isosurface，<span class="math-inline">\(f(\mathbf{x})=c\)</span> 的点集）。原因：沿等值面移动时 <span class="math-inline">\(\mathrm{d}f=0\)</span>，即 <span class="math-inline">\(\nabla f^\top\mathrm{d}\mathbf{x}=0\)</span> 对任意切向位移成立，所以 <span class="math-inline">\(\nabla f\)</span> 沿法向。</p>
+<figure><img src="../assets/images/ch02-gradient.png" alt="梯度与等值面：f=0,1,2,3,4 的等值面（曲线）与梯度向量 \nabla f，梯度垂直于等值面、指向 f 增长最快的方向。课件 18-simulation.pdf p.35" loading="lazy"><figcaption>梯度与等值面：<span class="math-inline">\(f=0,1,2,3,4\)</span> 的等值面（曲线）与梯度向量 <span class="math-inline">\(\nabla f\)</span>，梯度垂直于等值面、指向 <span class="math-inline">\(f\)</span> 增长最快的方向。<span class="src">课件 18-simulation.pdf p.35</span></figcaption></figure>
+<p>本课程反复用到的一个具体导数：</p>
+<div class="math-display">\[\frac{\partial\left\|\mathbf{x}\right\|}{\partial\mathbf{x}}
+=\frac{\partial\left(\mathbf{x}^\top\mathbf{x}\right)^{1/2}}{\partial\mathbf{x}}
+=\frac{1}{2}\left(\mathbf{x}^\top\mathbf{x}\right)^{-1/2}\frac{\partial\mathbf{x}^\top\mathbf{x}}{\partial\mathbf{x}}
+=\frac{1}{2}\cdot\frac{2\mathbf{x}^\top}{\left\|\mathbf{x}\right\|}
+=\frac{\mathbf{x}^\top}{\left\|\mathbf{x}\right\|}\]</div>
+<p>注意结果是一个<strong>行向量</strong>（<span class="math-inline">\(1\times3\)</span>），这正是 2.2 节 <span class="math-inline">\(\mathbf{f}_{ij}\)</span> 里方向归一化因子的来源。</p>
+<h3 id="spring-jacobian-hessian">2.11.2 Jacobian 与 Hessian<a class="anchor" href="#spring-jacobian-hessian" aria-label="链接">#</a></h3>
+<p>对向量函数 <span class="math-inline">\(\mathbf{f}(\mathbf{x})=[f,g,h]^\top\in\mathbb{R}^3\)</span>，<strong>Jacobian</strong> 是它的&quot;导数&quot;：</p>
+<div class="math-display">\[J(\mathbf{x})=\frac{\partial\mathbf{f}}{\partial\mathbf{x}}=
+\begin{bmatrix}
+\partial f/\partial x &amp; \partial f/\partial y &amp; \partial f/\partial z\\
+\partial g/\partial x &amp; \partial g/\partial y &amp; \partial g/\partial z\\
+\partial h/\partial x &amp; \partial h/\partial y &amp; \partial h/\partial z
+\end{bmatrix}\]</div>
+<p>（一般情形下 <span class="math-inline">\(\mathbf{f}:\mathbb{R}^n\to\mathbb{R}^m\)</span> 的 Jacobian 是 <span class="math-inline">\(m\times n\)</span> 矩阵。）</p>
+<p><strong>Hessian</strong> 是标量函数梯度的 Jacobian，即二阶导数矩阵：</p>
+<div class="math-display">\[H=J\left(\nabla f(\mathbf{x})\right)=
+\begin{bmatrix}
+\partial^{2}f/\partial x^{2} &amp; \partial^{2}f/\partial x\partial y &amp; \partial^{2}f/\partial x\partial z\\
+\partial^{2}f/\partial x\partial y &amp; \partial^{2}f/\partial y^{2} &amp; \partial^{2}f/\partial y\partial z\\
+\partial^{2}f/\partial x\partial z &amp; \partial^{2}f/\partial y\partial z &amp; \partial^{2}f/\partial z^{2}
+\end{bmatrix}\]</div>
+<p>在仿真里：<span class="math-inline">\(\nabla g\)</span> 的 Jacobian 就是 <span class="math-inline">\(H(g)=\nabla^2g=\tfrac{1}{h^2}M+H_E\)</span>，其中</p>
+<div class="math-display">\[H_E(\mathbf{x})=\frac{\partial^{2}E}{\partial\mathbf{x}^{2}}=\sum_{\{i,j\}}\begin{bmatrix}\dfrac{\partial^{2}E}{\partial\mathbf{x}_i^{2}} &amp; \dfrac{\partial^{2}E}{\partial\mathbf{x}_i\partial\mathbf{x}_j}\\[2mm] \dfrac{\partial^{2}E}{\partial\mathbf{x}_i\partial\mathbf{x}_j} &amp; \dfrac{\partial^{2}E}{\partial\mathbf{x}_j^{2}}\end{bmatrix}\]</div>
+<p>（课件 p.37 写成 <span class="math-inline">\(\dfrac{\partial^{2}g}{\partial\mathbf{x}^{2}}=\dfrac{1}{h^{2}}M+H(\mathbf{x})\)</span>。）</p>
+<h3 id="spring-hessian-single">2.11.3 单个弹簧的 Hessian<a class="anchor" href="#spring-hessian-single" aria-label="链接">#</a></h3>
+<p>取一根弹簧，<span class="math-inline">\(\mathbf{x}_{01}=\mathbf{x}_0-\mathbf{x}_1\)</span>，<span class="math-inline">\(d=\|\mathbf{x}_{01}\|\)</span>，<span class="math-inline">\(E=\tfrac{k}{2}(d-L)^2\)</span>。课件 p.36 给出（注意这里用 <span class="math-inline">\(L\)</span> 表示原长，<span class="math-inline">\(\mathbf{f}_e\)</span> 是粒子 0 受到的力）：</p>
+<div class="math-display">\[\mathbf{f}(\mathbf{x})=-\nabla E(\mathbf{x})=
+\begin{bmatrix}-\nabla_0E\\ -\nabla_1E\end{bmatrix}
+=\begin{bmatrix}\mathbf{f}_e\\ -\mathbf{f}_e\end{bmatrix},
+\qquad
+\mathbf{f}_e=-k\left(d-L\right)\frac{\mathbf{x}_{01}}{d}\]</div>
+<div class="math-display">\[\frac{\partial^{2}E}{\partial\mathbf{x}^{2}}=
+\begin{bmatrix}
+\dfrac{\partial^{2}E}{\partial\mathbf{x}_0^{2}} &amp; \dfrac{\partial^{2}E}{\partial\mathbf{x}_0\partial\mathbf{x}_1}\\[2mm]
+\dfrac{\partial^{2}E}{\partial\mathbf{x}_0\partial\mathbf{x}_1} &amp; \dfrac{\partial^{2}E}{\partial\mathbf{x}_1^{2}}
+\end{bmatrix}
+=
+\begin{bmatrix}H_e &amp; -H_e\\ -H_e &amp; H_e\end{bmatrix}\]</div>
+<div class="math-display">\[H_e=k\frac{\mathbf{x}_{01}\mathbf{x}_{01}^\top}{d^{2}}+k\left(1-\frac{L}{d}\right)\left(\mathbf{I}-\frac{\mathbf{x}_{01}\mathbf{x}_{01}^\top}{d^{2}}\right)\]</div>
+<figure><img src="../assets/images/ch02-spring-deriv.png" alt="单个弹簧的能量、力与切向刚度（Tangent stiffness）Hessian 的推导框。课件 18-simulation.pdf p.36" loading="lazy"><figcaption>单个弹簧的能量、力与切向刚度（Tangent stiffness）Hessian 的推导框。<span class="src">课件 18-simulation.pdf p.36</span></figcaption></figure>
+<p><strong>闭式怎么来的</strong>：令 <span class="math-inline">\(\mathbf{n}=\mathbf{x}_{01}/d\)</span>。<span class="math-inline">\(\nabla_{\mathbf{x}_{01}}E=k(d-L)\mathbf{n}\)</span>，再对 <span class="math-inline">\(\mathbf{x}_{01}\)</span> 求导，<span class="math-inline">\(\partial\mathbf{n}/\partial\mathbf{x}_{01}=\tfrac{1}{d}(\mathbf{I}-\mathbf{n}\mathbf{n}^\top)\)</span>，于是</p>
+<div class="math-display">\[\frac{\partial^{2}E}{\partial\mathbf{x}_{01}^{2}}
+=k\,\mathbf{n}\mathbf{n}^\top+k(d-L)\frac{1}{d}\left(\mathbf{I}-\mathbf{n}\mathbf{n}^\top\right)
+=k\,\mathbf{n}\mathbf{n}^\top+k\left(1-\frac{L}{d}\right)\left(\mathbf{I}-\mathbf{n}\mathbf{n}^\top\right)\]</div>
+<p>因为 <span class="math-inline">\(\mathbf{x}_{01}\)</span> 对 <span class="math-inline">\(\mathbf{x}_0\)</span> 的导数是 <span class="math-inline">\(+I\)</span>、对 <span class="math-inline">\(\mathbf{x}_1\)</span> 的导数是 <span class="math-inline">\(-I\)</span>，所以 <span class="math-inline">\(\partial^2E/\partial\mathbf{x}_0^2=\partial^2E/\partial\mathbf{x}_1^2=H_e\)</span>，<span class="math-inline">\(\partial^2E/\partial\mathbf{x}_0\partial\mathbf{x}_1=-H_e\)</span>。</p>
+<p><strong><span class="math-inline">\(H_e\)</span> 两项的物理含义</strong>（很容易被问到）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>形式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拉伸/压缩刚度</td>
+<td><span class="math-inline">\(k\,\mathbf{n}\mathbf{n}^\top\)</span>（秩 1）</td>
+<td>沿弹簧轴向的刚度，只在 <span class="math-inline">\(\mathbf{n}\)</span> 方向起作用</td>
+</tr>
+<tr>
+<td>几何刚度</td>
+<td><span class="math-inline">\(k(1-L/d)(\mathbf{I}-\mathbf{n}\mathbf{n}^\top)\)</span></td>
+<td>垂直于弹簧方向、把粒子&quot;拉回轴线&quot;的刚度</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>拉伸（<span class="math-inline">\(d&gt;L\)</span>）：系数为正，<span class="math-inline">\(H_e\)</span> 半正定，<span class="math-inline">\(g\)</span> 局部凸，牛顿法表现好；</li>
+<li>压缩（<span class="math-inline">\(d&lt;L\)</span>）：系数为负，<span class="math-inline">\(H_e\)</span> <strong>不定</strong>（负特征值），<span class="math-inline">\(g\)</span> 非凸，牛顿法可能收敛到鞍点或直接发散——这是实际布料仿真里需要线搜索（2.9.2）的主要原因之一；</li>
+<li><span class="math-inline">\(d=L\)</span>（原长）：几何刚度为 0，<span class="math-inline">\(H_e\)</span> 退化为秩 1 矩阵，<span class="math-inline">\(H(g)\)</span> 接近奇异，解方程会变困难。</li>
+</ul>
+<p>数值验证（<code>ch02_example.py</code> 第 4 项，<span class="math-inline">\(k=7\)</span>、<span class="math-inline">\(L=1.3\)</span>、随机取 <span class="math-inline">\(\mathbf{x}_i,\mathbf{x}_j\)</span>）：闭式 <span class="math-inline">\(H_e\)</span> 与中心差分得到的数值 Hessian 最大误差 <span class="math-inline">\(2.5\times10^{-7}\)</span>；解析梯度与数值梯度误差 <span class="math-inline">\(2.2\times10^{-11}\)</span>；<span class="math-inline">\(\mathbf{f}_{ij}=-\nabla_{\mathbf{x}_i}E_{ij}\)</span> 误差为 0。</p>
+<h3 id="spring-hessian-assembly">2.11.4 多弹簧 Hessian 的组装<a class="anchor" href="#spring-hessian-assembly" aria-label="链接">#</a></h3>
+<p>系统有 <span class="math-inline">\(n\)</span> 个粒子、若干弹簧时，<span class="math-inline">\(H_E\in\mathbb{R}^{3n\times3n}\)</span> 是所有弹簧 Hessian 的<strong>累加</strong>：</p>
+<div class="math-display">\[H_E(\mathbf{x})=\sum_{e=\{i,j\}}
+\begin{bmatrix}
+\dfrac{\partial^{2}E_e}{\partial\mathbf{x}_i^{2}} &amp; \dfrac{\partial^{2}E_e}{\partial\mathbf{x}_i\partial\mathbf{x}_j}\\[2mm]
+\dfrac{\partial^{2}E_e}{\partial\mathbf{x}_i\partial\mathbf{x}_j} &amp; \dfrac{\partial^{2}E_e}{\partial\mathbf{x}_j^{2}}
+\end{bmatrix}
+=\sum_{e=\{i,j\}}\begin{bmatrix}H_e &amp; -H_e\\ -H_e &amp; H_e\end{bmatrix}\]</div>
+<figure><img src="../assets/images/ch02-hessian-assemble.png" alt="多弹簧 Hessian 的组装：每根弹簧贡献 [H_e,-H_e;-H_e,H_e] 四个 3\times3 块，累加到 3n\times3n 矩阵的对应位置。课件 18-simulation.pdf p.37" loading="lazy"><figcaption>多弹簧 Hessian 的组装：每根弹簧贡献 <span class="math-inline">\([H_e,-H_e;-H_e,H_e]\)</span> 四个 <span class="math-inline">\(3\times3\)</span> 块，累加到 <span class="math-inline">\(3n\times3n\)</span> 矩阵的对应位置。<span class="src">课件 18-simulation.pdf p.37</span></figcaption></figure>
+<p><strong>关键实现逻辑</strong>（Lab 4 的核心）：对每根弹簧 <span class="math-inline">\(e=(i,j)\)</span>，算出 <span class="math-inline">\(3\times3\)</span> 的 <span class="math-inline">\(H_e\)</span>，然后<strong>加</strong>到全局矩阵的四个位置：</p>
+<pre><code class="hl">for 每根弹簧 e = (i, j):
+    He = k * (x_ij x_ij^T)/|x_ij|^2 + k*(1 - L/|x_ij|) * (I - (x_ij x_ij^T)/|x_ij|^2)
+    H[3i:3i+3, 3i:3i+3] +=  He        # 粒子 i 的对角块
+    H[3j:3j+3, 3j:3j+3] +=  He        # 粒子 j 的对角块
+    H[3i:3i+3, 3j:3j+3] -=  He        # (i, j) 交叉块
+    H[3j:3j+3, 3i:3i+3] -=  He        # (j, i) 交叉块
+</code></pre>
+<p>注意&quot;<strong>加</strong>&quot;而不是&quot;赋值&quot;：一个粒子可能连着多根弹簧，它的对角块要累加所有相连弹簧的 <span class="math-inline">\(H_e\)</span>。数值验证（3 粒子、2 根弹簧）：组装结果与数值 Hessian 最大误差 <span class="math-inline">\(1.3\times10^{-6}\)</span>，块稀疏结构为</p>
+<pre><code class="hl"># # .
+# # #
+. # #
+</code></pre>
+<p>即粒子 1 的对角块被弹簧 (0,1) 与 (1,2) 各贡献一次，交叉块只在有弹簧直接相连的粒子之间非零。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;单个弹簧的 Hessian 是 <span class="math-inline">\([H_e,-H_e;-H_e,H_e]\)</span> 这样一个 <span class="math-inline">\(2\times2\)</span> 块结构；很多弹簧的时候，就把每个弹簧的 Hessian 累加到 <span class="math-inline">\(\mathbf{x}_i\)</span>、<span class="math-inline">\(\mathbf{x}_j\)</span> 对应的对角位置上。&quot;（2026-11-16 讲稿 01:51–01:54）</p>
+</div>
+<h2 id="spring-lab4">2.12 Lab 4：隐式欧拉 + Hessian 组装的实现<a class="anchor" href="#spring-lab4" aria-label="链接">#</a></h2>
+<p>Lab 4 的物理仿真部分要求：实现弹簧质点系统的隐式欧拉求解，组装并求解 Hessian，最终得到一个布料仿真（cloth simulation）。框架已经提供矩阵求解器，需要自己写的是能量、梯度、Hessian 的计算与组装。</p>
+<p>一个时间步的完整流程：</p>
+<pre><code class="hl"><span class="k">def</span><span class="w"> </span><span class="nf">implicit_euler_step</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">l0</span><span class="p">,</span> <span class="n">f_ext</span><span class="p">):</span>
+    <span class="c1"># 1) 惯性预测位置：y = x + h v + h^2 M^{-1} f_ext</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">h</span> <span class="o">*</span> <span class="n">v</span> <span class="o">+</span> <span class="n">h</span> <span class="o">*</span> <span class="n">h</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">f_ext</span><span class="p">)</span>
+
+    <span class="c1"># 2) 牛顿迭代求 argmin g(x) = (1/2h^2)||x-y||_M^2 + E(x)</span>
+    <span class="n">xk</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iters</span><span class="p">):</span>
+        <span class="n">E</span><span class="p">,</span> <span class="n">grad_E</span> <span class="o">=</span> <span class="n">energy_and_gradient</span><span class="p">(</span><span class="n">xk</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">l0</span><span class="p">)</span>   <span class="c1"># grad_E = dE/dx = -f_int</span>
+        <span class="n">grad</span> <span class="o">=</span> <span class="p">(</span><span class="n">M</span> <span class="o">@</span> <span class="p">(</span><span class="n">xk</span> <span class="o">-</span> <span class="n">y</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span> <span class="o">+</span> <span class="n">grad_E</span>             <span class="c1"># nabla g = (1/h^2)M(x-y) - f_int</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">grad</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">n</span><span class="p">))</span>
+        <span class="n">H</span> <span class="o">+=</span> <span class="n">M</span> <span class="o">/</span> <span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span>                                     <span class="c1"># 惯性项的 Hessian</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>                                 <span class="c1"># 逐弹簧累加</span>
+            <span class="n">He</span> <span class="o">=</span> <span class="n">spring_hessian_block</span><span class="p">(</span><span class="n">xk</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">xk</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">k</span><span class="p">,</span> <span class="n">l0</span><span class="p">)</span>
+            <span class="n">si</span><span class="p">,</span> <span class="n">sj</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="p">,</span> <span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="o">+</span><span class="mi">3</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="p">,</span> <span class="mi">3</span><span class="o">*</span><span class="n">j</span><span class="o">+</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">H</span><span class="p">[</span><span class="n">si</span><span class="p">,</span> <span class="n">si</span><span class="p">]</span> <span class="o">+=</span> <span class="n">He</span><span class="p">;</span>  <span class="n">H</span><span class="p">[</span><span class="n">sj</span><span class="p">,</span> <span class="n">sj</span><span class="p">]</span> <span class="o">+=</span> <span class="n">He</span>
+            <span class="n">H</span><span class="p">[</span><span class="n">si</span><span class="p">,</span> <span class="n">sj</span><span class="p">]</span> <span class="o">-=</span> <span class="n">He</span><span class="p">;</span>  <span class="n">H</span><span class="p">[</span><span class="n">sj</span><span class="p">,</span> <span class="n">si</span><span class="p">]</span> <span class="o">-=</span> <span class="n">He</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="n">solve</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="o">-</span><span class="n">grad</span><span class="p">)</span>                                 <span class="c1"># 用框架提供的 CG / 稠密求解器</span>
+        <span class="n">g_k</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">xk</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="p">(</span><span class="n">xk</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span> <span class="o">+</span> <span class="n">E</span>    <span class="c1"># 当前目标函数值</span>
+        <span class="n">alpha</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="k">while</span> <span class="n">objective</span><span class="p">(</span><span class="n">xk</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">dx</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">l0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">g_k</span> <span class="o">+</span> <span class="mf">1e-4</span> <span class="o">*</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">grad</span> <span class="o">@</span> <span class="n">dx</span><span class="p">:</span>
+            <span class="n">alpha</span> <span class="o">*=</span> <span class="mf">0.5</span>                                     <span class="c1"># 回溯线搜索</span>
+        <span class="n">xk</span> <span class="o">=</span> <span class="n">xk</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">dx</span>
+
+    <span class="c1"># 3) 由位置反推速度（隐式欧拉的位置方程）</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">(</span><span class="n">xk</span> <span class="o">-</span> <span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">h</span>
+    <span class="k">return</span> <span class="n">xk</span><span class="p">,</span> <span class="n">v</span>
+</code></pre>
+<p>几个实现要点：</p>
+<ul>
+<li><strong>固定点（pinned particles）</strong>：布料被钉住的顶点不参与优化。做法是把它们的 3 个自由度从 <span class="math-inline">\(\mathbf{x}\)</span>、<span class="math-inline">\(\nabla g\)</span>、<span class="math-inline">\(H\)</span> 中剔除（只保留自由粒子），或把对应行/列置为单位行、梯度置 0。</li>
+<li><strong>不要显式求逆</strong>：<span class="math-inline">\(H^{-1}\nabla g\)</span> 要写成&quot;解 <span class="math-inline">\(H\,\delta\mathbf{x}=-\nabla g\)</span>&quot;。<span class="math-inline">\(H\)</span> 规模 <span class="math-inline">\(3n\times3n\)</span>，<span class="math-inline">\(n=10^4\)</span> 时是 <span class="math-inline">\(3\times10^4\)</span> 阶矩阵，稠密求逆完全不可行，必须用 CG 之类的迭代法并利用稀疏性。</li>
+<li><strong><span class="math-inline">\(H\)</span> 对称</strong>：<span class="math-inline">\(H_e\)</span> 对称，<span class="math-inline">\(M\)</span> 对角，所以 <span class="math-inline">\(H\)</span> 对称；对称性是 CG 成立的前提，也可以只存上三角。</li>
+<li><strong>牛顿法初值</strong>：取 <span class="math-inline">\(\mathbf{x}^{(1)}=\mathbf{y}\)</span>（课件 Algorithm 2 就是这么写的），因为 <span class="math-inline">\(h\)</span> 不大时 <span class="math-inline">\(\mathbf{y}\)</span> 已经很接近解。</li>
+</ul>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;Lab 4 要实现我们弹簧质点算法它的 Hessian——就是一个隐式欧拉的一个求解，组装一下它的 Hessian，能够得到一个比较好的一个布料仿真。&quot;（2026-12-07 讲稿 00:05–00:16）</p>
+<p>老师还提到一个加速思路：有人（如刘天天老师的工作）用<strong>固定的 Hessian</strong>（不每步重算）来加速隐式欧拉。（2026-12-07 讲稿 00:15:14–00:16:13）</p>
+<p>&quot;代价是收敛变慢但省掉每步的组装开销&quot;这一句是讲义的补充说明，讲稿只说了&quot;算一个固定的海神而不是每一步就根据它的这个情况去改一下海神……来去加速我们的隐式欧拉&quot;，没有讨论代价。</p>
+</div>
+<h2 id="spring-fem-bridge">2.13 与第 3 章的衔接<a class="anchor" href="#spring-fem-bridge" aria-label="链接">#</a></h2>
+<p>弹簧质点的&quot;空间离散化&quot;很粗糙：能量被写成&quot;弹簧长度偏离原长的平方&quot;，而真实材料的能量来自<strong>形变梯度</strong>（deformation gradient）<span class="math-inline">\(\mathbf{F}\)</span>。有限元方法（Finite Element Method, FEM）换掉的就是这一块：</p>
+<ul>
+<li>能量来自形变：<span class="math-inline">\(\Psi(\mathbf{F})=\mu\mathbf{F}:\mathbf{F}+\dfrac{\lambda}{2}\operatorname{tr}^2\mathbf{F}\)</span>（StVK、Neo-Hookean 等本构模型）；</li>
+<li>力来自应力张量：<span class="math-inline">\(\rho\ddot{\mathbf{x}}=\nabla\cdot\boldsymbol{\sigma}+\mathbf{f}^{\text{ext}}\)</span>；</li>
+<li>空间离散单元：一维用区间、二维用三角形/四边形、三维用四面体/立方体。</li>
+</ul>
+<p><strong>时间离散化与数值求解器完全不变</strong>——仍然是显式欧拉或隐式欧拉，仍然是&quot;<span class="math-inline">\(\arg\min g\)</span> + 牛顿法 + 解矩阵方程&quot;。课件 p.34 的总结也是这三块：spatial discretization、temporal discretization、numerical solver。</p>
+<div class="callout callout-teacher"><span class="label">【教师强调】</span><p>&quot;FEM 跟弹簧质点的区别只在空间离散化这一块……所有的仿真系统时间积分上都只用显式欧拉、隐式欧拉（以及辛欧拉），隐式欧拉是软体主流；流体甚至不需要隐式欧拉。&quot;（2026-11-16 讲稿 01:49–01:50）</p>
+</div>
+
+<nav class="pager"><a class="prev" href="01-sim-overview.html">← 第 01 章 动画与物理仿真总览</a><a class="next" href="03-fem.html">第 03 章 连续介质力学与有限元方法简介 →</a></nav>
+  </div>
+</main>
+</div>
+<div class="search-panel" id="search-panel">
+  <div class="search-box">
+    <div class="search-input-row">
+      <input id="search-input" type="search" placeholder="搜索全课程内容…" autocomplete="off">
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词…</div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+<script src="../assets/math/katex.min.js"></script>
+<script src="../assets/math/contrib/auto-render.min.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>
